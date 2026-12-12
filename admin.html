@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: ACCA Study Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/icon.webp">
+<style>
+:root{--ink:#16202f;--muted:#5d6b82;--line:#dfe5ef;--brand:#0b2a5b;--bg:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:17px}header .sp{flex:1}header a,header button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:7px 12px;font:inherit;text-decoration:none;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 12px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0 10px}
+.go{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
+.hide{display:none!important}.err{color:#b42318;margin-top:8px}
+.login{max-width:380px;margin:60px auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{cursor:pointer;color:var(--muted);font-weight:600;user-select:none}.wrap{overflow-x:auto}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:24px;display:block}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tools input{margin:0;max-width:280px}
+</style>
+</head>
+<body>
+<header><b>ACCA Study Hub · Admin</b><span class="sp"></span><span id="me"></span><a href="index.html">Student site</a><button id="out" class="hide">Log out</button></header>
+<main>
+ <div id="login" class="card login hide">
+  <h1>Admin log in</h1><p class="sub">Only accounts marked as admin can see this page.</p>
+  <form id="f"><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label>
+  <button class="go">Log in</button><div id="le" class="err"></div></form>
+ </div>
+ <div id="denied" class="card hide"><h1>Not an admin account</h1><p class="sub">You are logged in as <b id="dm"></b>, but this account is not marked as admin yet. See SETUP_FIREBASE.md (step “Make an admin”).</p></div>
+ <div id="dash" class="hide">
+  <div class="stats"><div class="stat"><span>Students</span><b id="sN">–</b></div><div class="stat"><span>Active today</span><b id="sA">–</b></div><div class="stat"><span>Total time today</span><b id="sT">–</b></div></div>
+  <div class="card" style="margin-top:16px">
+   <h1>Students and daily usage</h1><p class="sub">Active time only (page open, tab visible, student interacting). Click a column to sort.</p>
+   <div class="tools"><input id="q" type="search" placeholder="Search name or email…"><button class="go" id="rf">Refresh</button></div>
+   <div class="wrap"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="joined">Joined</th><th data-k="last">Last login</th><th data-k="today">Today</th><th data-k="week">Last 7 days</th><th data-k="all">All time</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <p id="em2" class="sub"></p>
+  </div>
+ </div>
+</main>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/vendor/cloud.bundle.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},rows=[],sk='today',asc=false;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fm=function(sec){sec=Math.round(sec||0);if(!sec)return '0 m';var h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+' h '+m+' m':m+' m'};
+var fd=function(t){return t&&t.toDate?t.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'–'};
+var ts=function(t){return t&&t.toMillis?t.toMillis():0};
+function view(v){['login','denied','dash'].forEach(function(x){$('#'+x).classList.toggle('hide',x!==v)});$('#out').classList.toggle('hide',v==='login')}
+function draw(){
+ var q=$('#q').value.trim().toLowerCase();
+ var r=rows.filter(function(x){return !q||(x.name+' '+x.email).toLowerCase().indexOf(q)>-1}).sort(function(a,b){var A=a[sk],B=b[sk];if(typeof A==='string')return asc?A.localeCompare(B):B.localeCompare(A);return asc?A-B:B-A});
+ $('#tb').innerHTML=r.map(function(x){return '<tr><td>'+esc(x.name||'–')+'</td><td>'+esc(x.email)+'</td><td>'+fd(x.createdAt)+'</td><td>'+fd(x.lastLogin)+'</td><td>'+fm(x.today)+'</td><td>'+fm(x.week)+'</td><td>'+fm(x.all)+'</td></tr>'}).join('')||'<tr><td colspan="7">No students yet.</td></tr>';
+ $('#em2').textContent=r.length+' student'+(r.length===1?'':'s');
+}
+async function load(){
+ var td=new Date().toLocaleDateString('en-CA'),wk=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');
+ var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage()]),users=res[0],usage=res[1],by={};
+ usage.forEach(function(u){var o=by[u.uid]||(by[u.uid]={today:0,week:0,all:0});o.all+=u.seconds||0;if(u.date>=wk)o.week+=u.seconds||0;if(u.date===td)o.today+=u.seconds||0});
+ rows=users.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all}});
+ $('#sN').textContent=rows.length;$('#sA').textContent=rows.filter(function(r){return r.today>0}).length;$('#sT').textContent=fm(rows.reduce(function(a,r){return a+r.today},0));draw();
+}
+document.querySelectorAll('th').forEach(function(t){t.onclick=function(){var k=t.dataset.k;asc=sk===k?!asc:false;sk=k;draw()}});
+$('#q').oninput=draw;$('#rf').onclick=function(){load().catch(function(e){$('#em2').textContent='Could not load: '+e.message})};
+$('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};
+$('#out').onclick=function(){CLOUD.logout()};
+CLOUD.onUser(async function(u){
+ if(!u){view('login');return}
+ $('#me').textContent=u.email;
+ if(!(await CLOUD.isAdmin(u.uid))){$('#dm').textContent=u.email;view('denied');return}
+ view('dash');load().catch(function(e){$('#em2').textContent='Could not load: '+e.message})});
+})();
+</script>
+</body>
+</html>

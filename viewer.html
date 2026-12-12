@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF: ACCA Study Hub</title>
+<link rel="icon" href="assets/img/icon.webp">
+<link rel="stylesheet" href="assets/css/viewer.css">
+<link rel="stylesheet" href="assets/vendor/pdfjs/pdf_viewer.css">
+</head>
+<body>
+<header class="vbar">
+  <a class="vb" id="back" href="index.html" title="Back to library">← Library</a>
+  <img class="vlogo" src="assets/img/icon.webp" alt="ACCA Study Hub">
+  <div class="vtitle"><b id="vt">Loading…</b><small id="vs"></small></div>
+  <div class="vtools" role="toolbar" aria-label="PDF tools">
+    <button id="prev" title="Previous page (←)" aria-label="Previous page">‹</button>
+    <input id="pn" type="number" min="1" value="1" aria-label="Page number"><span id="pc">/ –</span>
+    <button id="next" title="Next page (→)" aria-label="Next page">›</button>
+    <span class="sep"></span>
+    <button id="zo" title="Zoom out (−)" aria-label="Zoom out">−</button>
+    <span id="zl">100%</span>
+    <button id="zi" title="Zoom in (+)" aria-label="Zoom in">+</button>
+    <button id="fw" title="Fit width">Fit width</button>
+    <button id="fp" title="Fit page">Fit page</button>
+    <span class="sep"></span>
+    <button id="sb" title="Search (Ctrl+F)" aria-label="Search">Search</button>
+    <button id="fs" title="Full screen (F)">Full screen</button>
+    <button id="pr" title="Print">Print</button>
+    <a class="vb dl" id="dl" href="#" download title="Download PDF">Download</a>
+  </div>
+</header>
+<div class="sbar hide" id="sbar">
+  <input id="sq" type="search" placeholder="Find in this PDF…" aria-label="Find in PDF"><button id="sgo">Find</button><button id="sprev" aria-label="Previous match">↑</button><button id="snext" aria-label="Next match">↓</button><span id="sst"></span><button id="sx" aria-label="Close search">✕</button>
+</div>
+<main id="scroller" tabindex="0"><div id="pages"></div></main>
+<div id="status" class="status"><div class="spin" aria-hidden="true"></div><div><b id="st1">Opening PDF…</b><small id="st2"></small><div class="pbar"><i id="pb"></i></div></div></div>
+<div id="errbox" class="errbox hide" role="alert"><h2 id="eh">This PDF could not be opened</h2><p id="em"></p><button id="retry" class="vb">Try again</button> <a class="vb" id="edl" href="#" download>Download instead</a></div>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/vendor/cloud.bundle.js"></script>
+<script>try{CLOUD.onUser(function(u){if(u)CLOUD.startUsage(u)})}catch(e){}</script>
+<script type="module" src="assets/js/viewer.js"></script>
+</body>
+</html>
