@@ -1146,7 +1146,7 @@ function renderB(n){
   <div class="grid"><aside class="panel scen scen-desk"><span class="tag">${esc(q.topic)}</span><h3>${esc(q.title)}</h3><div class="rich">${blocks(q.blocks)}</div></aside><section class="bwork">`;
   const gr=b.grade, graded=!!(done&&gr);
   if(done&&!graded){
-    h+=`<div class="rcard" style="border-color:var(--flag);background:var(--flagSoft)"><b>⏳ Submitted — awaiting your tutor's marking</b><div style="color:var(--muted);font-size:14px;margin-top:4px">Your answer has been sent to your tutor. Your marks, feedback and the model answer will appear on this page as soon as it has been marked.${ST.name?'':' (Add your name so your tutor knows who you are.)'}</div><div style="margin-top:10px"><button class="btn ghost" data-act="bpull">↻ Check for marks</button></div></div>`;
+    h+=`<div class="rcard" style="border-color:var(--flag);background:var(--flagSoft)"><b>⏳ Submitted — awaiting your tutor's marking</b><div style="color:var(--muted);font-size:14px;margin-top:4px">Your answer has been sent to your tutor and is saved to your account. Your marks, feedback and the model answer will appear on this page as soon as it has been marked.${ST.name?'':' (Add your name so your tutor knows who you are.)'}</div><div style="margin-top:10px"><button class="btn ghost" data-act="bpull">↻ Check for marks</button></div></div>`;
   }
   if(graded){
     h+=`<div class="rcard" style="border-color:var(--ok);background:var(--okSoft)"><b>✅ Marked by your tutor: ${gr.score} / ${q.marks}</b>${gr.overall?`<div class="rich" style="margin-top:8px;font-size:14.5px"><div class="lbl">Tutor's overall comment</div><div style="white-space:pre-wrap">${esc(gr.overall)}</div></div>`:''}</div>`;
@@ -1185,7 +1185,7 @@ function bAnswerText(n){
 function bSubmit(n){
   const q=BQ[n], b=bState(n);
   const empty=reqsOf(q).filter(r=>!wcount(b.ans[r.id])).length;
-  const go=()=>{ flushTime(); active=null; b.secs=Math.round((ST.tOn['B'+n]||0)/1000); b.submitted=true; b.subAt=Date.now(); save(); renderB(n); };
+  const go=()=>{ flushTime(); active=null; b.secs=Math.round((ST.tOn['B'+n]||0)/1000); b.submitted=true; b.subAt=Date.now(); b.synced=false; save(); renderB(n); bPush(n); };
   if(empty) confirmBox('Submit now?',`${empty} requirement${empty>1?'s have':' has'} no answer yet. Once you submit, your answer goes to your tutor for marking and your time stops.`,'Submit',go); else go();
 }
 function bPlain(bs){ return (bs||[]).map(b=>{ if(b.p!=null) return String(b.p); if(b.h!=null) return String(b.h).toUpperCase(); if(b.list) return b.list.map(x=>'• '+x).join('\n'); if(b.table) return b.table.map(r=>r.join(' | ')).join('\n'); if(b.note!=null) return 'Note: '+b.note; return ''; }).filter(Boolean).join('\n\n'); }
@@ -1797,6 +1797,16 @@ function mountDoubtFab(){
 
 if(ST.session && ST.session.exam && ST.session.end && !ST.session.finished && Date.now()>ST.session.end){ finishMock(); }
 else renderHome();
+
+/* ---------- Firebase bridge: send Section B answers to the admin, receive released marks ---------- */
+function bPush(n){ try{ if(parent===window) return; const b=ST.bAns[n], q=BQ[n]; if(!q||!b||!b.submitted||b.scored||b.synced||!b.subAt) return;
+  parent.postMessage({ash:'bsubmit',n:String(n),subAt:b.subAt,label:bLabel(n),title:q.title||'',topic:q.topic||'',max:q.marks,secs:b.secs||0,reqs:bReqPack(n)},'*'); }catch(e){} }
+function bPushAll(){ Object.keys(ST.bAns||{}).forEach(bPush); }
+window.addEventListener('message',e=>{ const d=e.data; if(!d||e.source!==parent) return;
+  if(d.ash==='bsubmitted'){ const b=ST.bAns[d.n]; if(b&&+b.subAt===+d.subAt){ b.synced=true; save(); } }
+  if(d.ash==='grades'&&Array.isArray(d.list)&&d.list.length){ try{ bApplyGrades(d.list); }catch(x){ console.warn(x); } } });
+window.addEventListener('aa-pull-grades',()=>{ try{ parent.postMessage({ash:'pullgrades'},'*'); }catch(e){} });
+setInterval(bPushAll,60000); setTimeout(bPushAll,1500);
 
 /* ---------- hooks used by the Firebase / admin module ---------- */
 window.__aaHooks={

@@ -2,7 +2,7 @@
    Rebuild: see tools/cloud-src/README.txt */
 import {initializeApp} from 'firebase/app';
 import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile} from 'firebase/auth';
-import {getFirestore,doc,getDoc,setDoc,getDocs,collection,increment,serverTimestamp} from 'firebase/firestore';
+import {getFirestore,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp} from 'firebase/firestore';
 
 const app=initializeApp(window.FIREBASE_CONFIG);
 const auth=getAuth(app);
@@ -74,6 +74,16 @@ window.CLOUD={
   addEventListener('pagehide',flushUsage)},
  flushUsage,
  /* admin lists */
+ /* Section B submissions -> admin marking -> release */
+ submitB(uid,name,email,d){const id=uid+'_'+d.n+'_'+d.subAt;
+  return setDoc(doc(db,'submissions',id),{uid,name:name||'',email:email||'',n:String(d.n),subAt:+d.subAt,label:d.label||'',title:d.title||'',topic:d.topic||'',max:+d.max||0,secs:+d.secs||0,reqs:d.reqs||[],status:'submitted',released:false,createdAt:serverTimestamp()})},
+ async fetchResults(uid){const q=await getDocs(query(collection(db,'results'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
+ async listSubmissions(){return (await getDocs(collection(db,'submissions'))).docs.map(d=>({id:d.id,...d.data()}))},
+ async saveGrade(id,grade){await updateDoc(doc(db,'submissions',id),{grade,status:'graded',released:false,updatedAt:serverTimestamp()});try{await deleteDoc(doc(db,'results',id))}catch(e){}},
+ async release(id,sub){const g=sub.grade;
+  await setDoc(doc(db,'results',id),{uid:sub.uid,n:String(sub.n),subAt:+sub.subAt,score:g.score,marks:g.marks||{},feedback:g.feedback||{},overall:g.overall||'',gradedAt:g.gradedAt,releasedAt:Date.now()});
+  await updateDoc(doc(db,'submissions',id),{released:true,releasedAt:serverTimestamp()})},
+ async unrelease(id){await deleteDoc(doc(db,'results',id));await updateDoc(doc(db,'submissions',id),{released:false})},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},
  async listUsage(){return (await getDocs(collection(db,'usage'))).docs.map(d=>d.data())}
 };

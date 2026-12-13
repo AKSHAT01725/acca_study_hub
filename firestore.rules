@@ -2,26 +2,44 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function signedIn()   { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
 
-    // Admins are added by hand in the Firebase console (collection "admins", document id = the user's UID).
+    // Admin = listed in the "admins" collection (added by hand in the console),
+    // OR a verified email from the old list (kept so the older site keeps working).
+    function isAdmin() {
+      return signedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (request.auth.token.email_verified == true
+            && request.auth.token.email.lower() in ['akshat.y.shah1725@gmail.com','yateseducationaccaresource@gmail.com','jaimin9446@gmail.com'])
+      );
+    }
+    function isBanned(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('banned', false) == true;
+    }
+    function banKeys() { return ['banned','bannedAt','bannedBy']; }
+
     match /admins/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if false;
     }
 
-    // Student profile + saved progress (practice answers, topics ticked, last subject)
     match /users/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if signedIn() && request.auth.uid == uid;
-      match /state/{docId} {
-        allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-        allow write: if signedIn() && request.auth.uid == uid;
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && !request.resource.data.keys().hasAny(banKeys());
+      allow update: if (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(banKeys()))
+                    || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(banKeys()));
+      allow delete: if isAdmin();
+
+      match /{sub=**} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid) && !isBanned(uid);
+        allow delete: if isAdmin();
       }
     }
 
-    // Daily usage time: one document per student per day
+    // Daily usage time (one document per student per day)
     match /usage/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if signedIn()
@@ -33,6 +51,54 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.date == resource.data.date
         && request.resource.data.seconds - resource.data.seconds <= 600;
+    }
+
+    // Section B written answers sent by students. Only admins can read them,
+    // so a student can never see marks before they are released.
+    match /submissions/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && !isBanned(request.auth.uid)
+        && request.resource.data.uid == request.auth.uid
+        && id.matches('^' + request.auth.uid + '_.*')
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.released == false
+        && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','label','title','topic','max','secs','reqs','status','released','createdAt']);
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && resource.data.status == 'submitted'
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'submitted'
+            && request.resource.data.released == false
+            && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','label','title','topic','max','secs','reqs','status','released','createdAt']));
+      allow delete: if isAdmin();
+    }
+
+    // Marks the admin has RELEASED to a student (students read only their own)
+    match /results/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ---- older site collections (kept unchanged) ----
+    match /pdfs/{id} {
+      allow read: if isAdmin() || (signedIn() && !isBanned(request.auth.uid));
+      allow create, update, delete: if isAdmin();
+    }
+    match /attempts/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if signedIn()
+        && !isBanned(request.auth.uid)
+        && request.resource.data.uid == request.auth.uid
+        && id.matches('^' + request.auth.uid + '_.*');
+      allow delete: if isAdmin();
+    }
+    match /gradings/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
     }
   }
 }

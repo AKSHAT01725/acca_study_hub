@@ -3,7 +3,7 @@
 "use strict";
 
 const mem={};
-let U=null,NAME='';
+let U=null,NAME='',EMAIL='',poll=null;
 const dirty={};let dTimer=null;
 function cloudQueue(k,v){if(!U||!window.CLOUD)return;dirty[k]=JSON.stringify(v);clearTimeout(dTimer);dTimer=setTimeout(cloudFlush,2000)}
 function cloudFlush(){clearTimeout(dTimer);const m=Object.assign({},dirty);if(!U||!Object.keys(m).length)return;Object.keys(m).forEach(k=>delete dirty[k]);CLOUD.saveProgress(U,m).catch(()=>Object.assign(dirty,m,dirty))}
@@ -90,10 +90,15 @@ function launchAA(){
  if(!U)return;
  const f=document.createElement('iframe');f.title='AA Exam Practice';
  f.src='practice/aa.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
- const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);f.addEventListener('load',()=>{try{CLOUD.watch(f.contentDocument)}catch(e){}});
+ const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);f.addEventListener('load',()=>{try{CLOUD.watch(f.contentDocument)}catch(e){}setTimeout(pullGrades,1500)});
  document.querySelector('main').classList.add('hide');document.querySelector('footer').classList.add('hide');
  w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px';w.classList.remove('hide');scrollTo(0,0)}
-addEventListener('message',e=>{const f=document.querySelector('#aaWrap iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='back')closeAA();if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='state'&&U&&typeof e.data.json==='string'){aaPending={json:e.data.json,ts:e.data.ts||Date.now()};clearTimeout(aaTimer);aaTimer=setTimeout(aaFlush,3000)}});
+function aaSend(m){const f=document.querySelector('#aaWrap iframe');try{f&&f.contentWindow.postMessage(m,'*')}catch(e){}}
+function pullGrades(){if(!U)return;CLOUD.fetchResults(U).then(list=>{if(list&&list.length)aaSend({ash:'grades',list})}).catch(()=>{})}
+setInterval(()=>{if(document.querySelector('#aaWrap iframe'))pullGrades()},60000);
+addEventListener('message',e=>{const f=document.querySelector('#aaWrap iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='bsubmit'&&U){const d=e.data;CLOUD.submitB(U,NAME,EMAIL,d).then(()=>aaSend({ash:'bsubmitted',n:d.n,subAt:d.subAt})).catch(x=>console.warn('submit',x))}
+ if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='pullgrades')pullGrades();
+ if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='back')closeAA();if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='state'&&U&&typeof e.data.json==='string'){aaPending={json:e.data.json,ts:e.data.ts||Date.now()};clearTimeout(aaTimer);aaTimer=setTimeout(aaFlush,3000)}});
 addEventListener('resize',()=>{const w=$('#aaWrap');if(!w.classList.contains('hide'))w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px'});
 $('#logout').onclick=async()=>{closeAA();cloudFlush();aaFlush();try{await CLOUD.logout()}catch(e){}U=null;NAME='';tab('login');show('auth')};
 
@@ -105,7 +110,7 @@ async function begin(user){
  enter(user)}
 async function enter(user){
  if(U===user.uid&&!$('#app').classList.contains('hide'))return;
- U=user.uid;NAME=user.displayName||(user.email||'Student').split('@')[0];
+ U=user.uid;EMAIL=user.email||'';NAME=user.displayName||(user.email||'Student').split('@')[0];
  $('#uname').textContent=NAME;$('#av').textContent=NAME.trim().charAt(0).toUpperCase();
  $('#hello').textContent='Hello, '+NAME.split(' ')[0]+'! 👋';
  CLOUD.startUsage(user);
