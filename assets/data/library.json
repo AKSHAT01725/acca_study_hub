@@ -1,8 +1,8 @@
 {
  "subjects": {
+  "aa": "Audit and Assurance (AA)",
   "pm": "Performance Management (PM)",
-  "fm": "Financial Management (FM)",
-  "aa": "Audit and Assurance (AA)"
+  "fm": "Financial Management (FM)"
  },
  "extra": [],
  "documents": [
