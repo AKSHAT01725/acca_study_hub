@@ -79,6 +79,61 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---------- Timed mock exams ----------
+    function mockOf(m) { return get(/databases/$(database)/documents/mocks/$(m)).data; }
+    function attemptKeys() { return ['uid','mockId','name','email','startedAt','lastSeen','answers','status','submittedAt']; }
+
+    // Mock details (no answer key). Students see published mocks only.
+    match /mocks/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.published == true);
+      allow write: if isAdmin();
+
+      // The question paper PDF, stored as binary chunks. A student can read it only
+      // after pressing Start (attempt exists) and only inside the mock's time window.
+      match /chunks/{c} {
+        allow read: if isAdmin() || (signedIn()
+          && exists(/databases/$(database)/documents/mockAttempts/$(id + '_' + request.auth.uid))
+          && mockOf(id).published == true
+          && request.time >= mockOf(id).startAt
+          && request.time <= mockOf(id).endAt + duration.value(20, 's'));
+        allow write: if isAdmin();
+      }
+    }
+    // Answer key: admins only
+    match /mockKeys/{id} {
+      allow read, write: if isAdmin();
+    }
+    // One attempt per student per mock. Time is enforced here with the SERVER clock (request.time).
+    match /mockAttempts/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && !isBanned(request.auth.uid)
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.mockId + '_' + request.auth.uid
+        && mockOf(request.resource.data.mockId).published == true
+        && request.time >= mockOf(request.resource.data.mockId).startAt
+        && request.time <= mockOf(request.resource.data.mockId).endAt
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.status == 'in-progress'
+        && request.resource.data.keys().hasOnly(attemptKeys());
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'in-progress'
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.mockId == resource.data.mockId
+        && request.resource.data.startedAt == resource.data.startedAt
+        && request.resource.data.keys().hasOnly(attemptKeys())
+        && request.time <= resource.data.startedAt + duration.value(mockOf(resource.data.mockId).durationMin, 'm') + duration.value(20, 's')
+        && request.time <= mockOf(resource.data.mockId).endAt + duration.value(20, 's');
+    }
+    // Marks entered by the admin (hidden from students)
+    match /mockGrades/{id} {
+      allow read, write: if isAdmin();
+    }
+    // Marks RELEASED to the student
+    match /mockResults/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
     // ---- older site collections (kept unchanged) ----
     match /pdfs/{id} {
       allow read: if isAdmin() || (signedIn() && !isBanned(request.auth.uid));

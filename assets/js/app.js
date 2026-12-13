@@ -118,6 +118,36 @@ async function enter(user){
  const cur=ld('ash_sub_'+U,null),lib=ld('ash_lib_'+U,null);
  if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app')}
 
+
+/* ---------- timed mock exams (admin-scheduled) ---------- */
+const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+function mkModal(html){const o=document.createElement('div');o.className='mkov';o.innerHTML='<div class="mkbox">'+html+'</div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
+function viewResult(r){
+ const rows=(r.review||[]).map(x=>`<tr><td>${esc(x.q)}</td><td>${esc(x.your||'–')}</td><td>${esc(x.key||'–')}</td><td>${x.ok?'✓':'✗'}</td></tr>`).join('');
+ const o=mkModal(`<h2>${esc(r.title||'Mock result')}</h2><p class="mkbig">${esc(r.total)} / ${esc(r.max)}</p><p>Objective: ${esc(r.mcqScore)} / ${esc(r.mcqMax)}${r.writtenMax?` · Written: ${esc(r.writtenScore)} / ${esc(r.writtenMax)}`:''}</p>${r.overall?`<p style="white-space:pre-wrap"><b>Tutor comment:</b> ${esc(r.overall)}</p>`:''}${rows?`<div style="overflow:auto;max-height:40vh"><table class="mkt"><thead><tr><th>Q</th><th>Your answer</th><th>Correct</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<div class="mkrow"><button class="mkb" id="mkx">Close</button></div>`);
+ o.querySelector('#mkx').onclick=()=>o.remove()}
+async function loadMocks(code){
+ const box=$('#mockBox');if(!box||!U||!window.CLOUD)return;
+ let mocks=[],att=[],res=[];
+ try{[mocks,att,res]=await Promise.all([CLOUD.listMocks(code),CLOUD.myAttempts(U),CLOUD.myMockResults(U)])}catch(e){return}
+ if(CUR!==code||!$('#mockBox'))return;
+ mocks=mocks.sort((x,y)=>y.startMs-x.startMs);if(!mocks.length){box.innerHTML='';return}
+ const AT={},RS={};att.forEach(x=>AT[x.mockId]=x);res.forEach(x=>RS[x.mockId]=x);const t=Date.now();let live=null;
+ box.innerHTML='<h2 class="s">Mock exams</h2><div class="mklist">'+mocks.map(m=>{
+  const at=AT[m.id],rs=RS[m.id],open=t>=m.startMs&&t<=m.endMs;let st,btn='';
+  if(rs){st='Result released: <b>'+esc(rs.total)+' / '+esc(rs.max)+'</b>';btn='<button class="mkb" data-r="'+esc(m.id)+'">View result</button>'}
+  else if(at&&at.status!=='in-progress'){st='Submitted · waiting for your tutor to release marks'}
+  else if(at){st='In progress';btn=(t<=m.endMs?'<a class="mkb" href="mock.html?id='+encodeURIComponent(m.id)+'">Resume</a>':'')}
+  else if(open){st='<b style="color:#0b6b3a">Open now</b> until '+fdt(m.endMs);btn='<a class="mkb pri" href="mock.html?id='+encodeURIComponent(m.id)+'">Start mock</a>';if(!live)live=m}
+  else if(t<m.startMs){st='Opens '+fdt(m.startMs)}else{st='Closed '+fdt(m.endMs)}
+  return `<div class="mkitem"><div><b>${esc(m.title)}</b><small>${esc(m.durationMin)} minutes · window ${fdt(m.startMs)} to ${fdt(m.endMs)}</small><span>${st}</span></div>${btn}</div>`}).join('')+'</div>';
+ box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>viewResult(RS[b.dataset.r]));
+ let seen={};try{seen=JSON.parse(sessionStorage.getItem('ash_mkseen')||'{}')}catch(e){}
+ if(live&&!seen[live.id]){
+  const o=mkModal(`<h2>📝 Mock exam available</h2><p><b>${esc(live.title)}</b> (${esc(code)}) is open now until ${fdt(live.endMs)}.</p><p>It lasts <b>${esc(live.durationMin)} minutes</b>. The timer starts when you press Start and cannot be paused. Your answers save automatically and the mock closes by itself when time is up.</p><p>Do you want to give this mock now?</p><div class="mkrow"><button class="mkb" id="mkno">Not now</button><a class="mkb pri" href="mock.html?id=${encodeURIComponent(live.id)}">Yes, start mock</a></div>`);
+  o.querySelector('#mkno').onclick=()=>{seen[live.id]=1;try{sessionStorage.setItem('ash_mkseen',JSON.stringify(seen))}catch(e){}o.remove()}}
+}
+
 function pick(){
  closeAA();
  sv('ash_sub_'+U,null);sv('ash_lib_'+U,null);$('#subj').classList.add('hide');$('#pick').classList.remove('hide');
@@ -137,10 +167,12 @@ function openSub(code){
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
  <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Timed exam simulation','engine'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Accuracy and progress','engine']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+<div id="mockBox"></div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
+ loadMocks(code);
  $('#bk').onclick=pick;
  el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  el.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{let d=ld(key,[]);const i=+c.dataset.i;d=c.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);sv(key,d);c.parentElement.classList.toggle('d',c.checked);upd()});

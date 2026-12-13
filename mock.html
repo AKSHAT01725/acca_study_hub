@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock exam: ACCA Study Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/icon.webp">
+<style>
+:root{--ink:#16202f;--muted:#5d6b82;--line:#dfe5ef;--brand:#0b2a5b;--bg:#eef2f8;--ok:#0b6b3a;--bad:#b42318;--warn:#8a5a00}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
+.hide{display:none!important}
+header{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:16px}header .sp{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:8px}.timer.low{background:#b42318}
+.btn{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.pri{background:#1f8f55;color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.msg{max-width:620px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.msg h1{margin:0 0 6px;font-size:21px}.msg p{color:var(--muted)}.msg .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.msg .btn{border:1px solid var(--brand)}
+#exam{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:0}
+#paper{overflow:auto;background:#6b7385;padding:12px;user-select:none;-webkit-user-select:none}
+#paper canvas{display:block;margin:0 auto 12px;background:#fff;max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#ans{overflow:auto;background:#fff;border-left:1px solid var(--line);padding:14px}
+#ans h3{margin:14px 0 8px;font-size:15px}
+.q{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f2f7}.q .n{width:34px;font-weight:600;color:var(--muted)}
+.q button{width:38px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.q button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+textarea{width:100%;min-height:160px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical}
+.tabs{display:none}.save{font-size:12px;color:#cfe0ff}
+.warn{background:#fff2d6;color:var(--warn);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:14px}
+@media(max-width:820px){#exam{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tabs{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--line)}.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit}.tabs button.on{background:var(--brand);color:#fff}#exam.t-paper #ans,#exam.t-ans #paper{display:none}}
+@media print{body{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" href="index.html" id="back" style="text-decoration:none">← Back</a>
+  <b id="ttl">Mock exam</b><span class="sp"></span>
+  <span class="save" id="sv"></span><span class="timer hide" id="tm">--:--</span>
+  <button class="btn pri hide" id="sub">Submit</button>
+</header>
+<div id="msg" class="msg"><h1>Loading…</h1></div>
+<div id="exam" class="hide t-paper">
+  <div class="tabs" id="tabs"><button data-t="paper" class="on">Question paper</button><button data-t="ans">My answers</button></div>
+  <div id="paper" oncontextmenu="return false"></div>
+  <div id="ans"></div>
+</div>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/vendor/cloud.bundle.js"></script>
+<script type="module">
+import * as pdfjsLib from './assets/vendor/pdfjs/pdf.min.mjs';
+const BASE=new URL('./assets/vendor/pdfjs/',location.href).href;
+pdfjsLib.GlobalWorkerOptions.workerSrc=BASE+'pdf.worker.min.mjs';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const fd=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+const id=new URLSearchParams(location.search).get('id');
+const back=new URLSearchParams(location.search).get('back');
+if(back)$('#back').href='index.html';
+function say(h,btns){$('#exam').classList.add('hide');$('#msg').classList.remove('hide');$('#msg').innerHTML=h+(btns||'')}
+let USER=null,MOCK=null,A={mcq:{},written:{}},dirty=false,locked=false,deadline=0,offset=0,tick=null,saving=false;
+const now=()=>Date.now()+offset;
+
+CLOUD.onUser(async u=>{
+ if(!u){say('<h1>Please log in</h1><p>Log in on the main page, then open the mock again.</p>','<div class="row"><a class="btn" href="index.html">Go to log in</a></div>');return}
+ if(USER&&USER.uid===u.uid)return;USER=u;CLOUD.startUsage(u);
+ try{
+  if(!id)throw new Error('No mock selected.');
+  MOCK=await CLOUD.getMock(id);
+  if(!MOCK||!MOCK.published){say('<h1>Mock not available</h1><p>This mock was not found or is not open.</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>');return}
+  $('#ttl').textContent=MOCK.title;
+  const at=await CLOUD.getAttempt(id,u.uid);
+  if(at&&at.status!=='in-progress'){return done(at.status==='timeup'?'Your time was up and your answers were saved.':'You have submitted this mock.')}
+  if(at&&at.status==='in-progress')return begin();
+  const t=Date.now();
+  const when=t<MOCK.startMs?'<p><b>This mock opens on '+fd(MOCK.startMs)+'.</b></p>':t>MOCK.endMs?'<p><b>This mock closed on '+fd(MOCK.endMs)+'.</b></p>':'';
+  const open=t>=MOCK.startMs&&t<=MOCK.endMs;
+  say('<h1>'+esc(MOCK.title)+'</h1><p>'+esc(MOCK.subject)+' · '+MOCK.durationMin+' minutes · open '+fd(MOCK.startMs)+' to '+fd(MOCK.endMs)+'</p>'+(MOCK.instructions?'<p style="white-space:pre-wrap;color:var(--ink)">'+esc(MOCK.instructions)+'</p>':'')+
+   '<p>Once you press Start, the timer begins and <b>cannot be paused</b>. Your answers save automatically. When time ends the mock closes by itself and your answers are saved.</p>'+when,
+   '<div class="row">'+(open?'<button class="btn pri" id="go" style="background:#1f8f55;color:#fff;border-color:#1f8f55">Start mock now</button>':'')+'<a class="btn" href="index.html">Not now</a></div>');
+  if(open)$('#go').onclick=()=>begin();
+ }catch(e){say('<h1>Could not open the mock</h1><p>'+esc(e.code||e.message)+'</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>')}
+});
+
+async function begin(){
+ say('<h1>Starting…</h1><p>Loading your question paper.</p>');
+ let r;try{r=await CLOUD.startMock(id,USER.uid,USER.displayName,USER.email)}
+ catch(e){return say('<h1>Could not start</h1><p>'+(e.code==='permission-denied'?'The mock is not open right now, or time is over.':esc(e.message))+'</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>')}
+ offset=r.offset;const at=r.attempt;
+ if(at.status!=='in-progress')return done(at.status==='timeup'?'Your time was up and your answers were saved.':'You have submitted this mock.');
+ A=Object.assign({mcq:{},written:{}},at.answers||{});A.mcq=A.mcq||{};A.written=A.written||{};
+ deadline=Math.min(at.startedAt.toMillis()+MOCK.durationMin*60000,MOCK.endMs);
+ buildAnswers();$('#msg').classList.add('hide');$('#exam').classList.remove('hide');$('#tm').classList.remove('hide');$('#sub').classList.remove('hide');
+ runTimer();
+ try{const bytes=await CLOUD.getPaper(id);await showPaper(bytes)}catch(e){$('#paper').innerHTML='<div class="warn" style="margin:20px">Could not load the question paper ('+esc(e.code||e.message)+'). Ask your tutor. Your timer is running.</div>'}
+}
+async function showPaper(bytes){
+ const doc=await pdfjsLib.getDocument({data:bytes,cMapUrl:BASE+'cmaps/',cMapPacked:true,standardFontDataUrl:BASE+'standard_fonts/'}).promise;
+ const box=$('#paper');box.innerHTML='';const holders=[];
+ const W=()=>Math.max(300,box.clientWidth-24);
+ for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const v=p.getViewport({scale:1});const c=document.createElement('canvas');const sc=W()/v.width;c.style.width=W()+'px';c.style.height=Math.round(v.height*sc)+'px';c.width=1;c.height=1;box.appendChild(c);holders.push({p,c,done:false})}
+ const draw=async h=>{if(h.done)return;h.done=true;const dpr=Math.min(2,window.devicePixelRatio||1),v0=h.p.getViewport({scale:1}),sc=W()/v0.width*dpr,v=h.p.getViewport({scale:sc});h.c.width=Math.floor(v.width);h.c.height=Math.floor(v.height);await h.p.render({canvasContext:h.c.getContext('2d'),viewport:v}).promise};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)draw(holders[+e.target.dataset.i])}),{root:box,rootMargin:'600px'});
+ holders.forEach((h,i)=>{h.c.dataset.i=i;io.observe(h.c)});
+}
+function buildAnswers(){
+ const M=MOCK,opts='ABCDEFGH'.slice(0,M.optionCount||4).split('');let h='<div class="warn" id="wn" style="display:none"></div>';
+ if(M.mcqCount>0){h+='<h3>Objective questions</h3>';for(let i=1;i<=M.mcqCount;i++){h+='<div class="q"><span class="n">'+i+'</span>'+opts.map(o=>'<button data-q="'+i+'" data-o="'+o+'" class="'+(A.mcq[i]===o?'on':'')+'">'+o+'</button>').join('')+'</div>'}}
+ if(M.writtenCount>0){h+='<h3>Written answers</h3>';for(let i=1;i<=M.writtenCount;i++){h+='<p style="margin:10px 0 4px"><b>Written answer '+i+'</b>'+(M.writtenMax?' <span style="color:var(--muted)">('+M.writtenMax+' marks)</span>':'')+'</p><textarea data-w="'+i+'" placeholder="Type your answer here…">'+esc(A.written[i]||'')+'</textarea>'}}
+ if(!M.mcqCount&&!M.writtenCount)h+='<p>Answer on your own paper as instructed by your tutor.</p>';
+ $('#ans').innerHTML=h;
+ $('#ans').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b||locked)return;const q=b.dataset.q,o=b.dataset.o;if(A.mcq[q]===o)delete A.mcq[q];else A.mcq[q]=o;document.querySelectorAll('button[data-q="'+q+'"]').forEach(x=>x.classList.toggle('on',A.mcq[q]===x.dataset.o));dirty=true;saveSoon()};
+ $('#ans').oninput=e=>{const t=e.target;if(t.dataset.w&&!locked){A.written[t.dataset.w]=t.value;dirty=true;saveSoon()}};
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#exam').className=(' t-'+b.dataset.t).trim()};
+let sT=null;const saveSoon=()=>{clearTimeout(sT);sT=setTimeout(()=>save(),2500)};
+async function save(status){
+ if(saving&&!status)return;if(!dirty&&!status)return;saving=true;const snap=JSON.parse(JSON.stringify(A));dirty=false;$('#sv').textContent='Saving…';
+ try{await CLOUD.saveMock(id,USER.uid,snap,status);$('#sv').textContent='Saved '+new Date().toLocaleTimeString();saving=false;return true}
+ catch(e){dirty=true;saving=false;$('#sv').textContent='Not saved ('+(e.code||'error')+')';return false}
+}
+setInterval(()=>{if(!locked&&dirty)save()},15000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!locked&&dirty)save()});
+addEventListener('pagehide',()=>{if(!locked&&dirty)save()});
+function runTimer(){clearInterval(tick);const f=()=>{const left=deadline-now();$('#tm').textContent=fmt(left);$('#tm').classList.toggle('low',left<5*60000);if(left<=0){clearInterval(tick);finish('timeup')}};f();tick=setInterval(f,1000)}
+async function finish(status){
+ if(locked)return;locked=true;clearInterval(tick);clearTimeout(sT);
+ const ok=await save(status);
+ done(status==='timeup'?'Time is up. The mock has closed'+(ok?' and your answers are saved.':'. We saved your answers up to your last automatic save.'):'Your mock has been submitted and your answers are saved.');
+}
+function done(text){
+ locked=true;clearInterval(tick);$('#tm').classList.add('hide');$('#sub').classList.add('hide');
+ say('<h1>'+esc(MOCK?MOCK.title:'Mock')+'</h1><p style="color:var(--ink)">'+esc(text)+'</p><p>Your tutor will check your answers. Your marks will appear in your account once your tutor releases them.</p>','<div class="row"><a class="btn" href="index.html">Back to my subjects</a></div>');
+}
+$('#sub').onclick=()=>{if(locked)return;const left=(MOCK.mcqCount||0)-Object.keys(A.mcq).length;if(confirm((left>0?left+' objective question(s) are unanswered.\n':'')+'Submit your mock now? You cannot change answers after this.'))finish('submitted')};
+addEventListener('beforeunload',e=>{if(!locked&&MOCK&&deadline){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>

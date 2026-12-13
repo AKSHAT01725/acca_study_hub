@@ -2,7 +2,7 @@
    Rebuild: see tools/cloud-src/README.txt */
 import {initializeApp} from 'firebase/app';
 import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile} from 'firebase/auth';
-import {getFirestore,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp} from 'firebase/firestore';
+import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp} from 'firebase/firestore';
 
 const app=initializeApp(window.FIREBASE_CONFIG);
 const auth=getAuth(app);
@@ -84,6 +84,43 @@ window.CLOUD={
   await setDoc(doc(db,'results',id),{uid:sub.uid,n:String(sub.n),subAt:+sub.subAt,score:g.score,marks:g.marks||{},feedback:g.feedback||{},overall:g.overall||'',gradedAt:g.gradedAt,releasedAt:Date.now()});
   await updateDoc(doc(db,'submissions',id),{released:true,releasedAt:serverTimestamp()})},
  async unrelease(id){await deleteDoc(doc(db,'results',id));await updateDoc(doc(db,'submissions',id),{released:false})},
+ /* ---------- timed mock exams ---------- */
+ /* student */
+ async listMocks(subject){const q=await getDocs(query(collection(db,'mocks'),where('subject','==',subject),where('published','==',true)));
+  return q.docs.map(d=>{const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}})},
+ async getMock(id){const d=await getDoc(doc(db,'mocks',id));if(!d.exists())return null;const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}},
+ async getAttempt(mockId,uid){const d=await getDoc(doc(db,'mockAttempts',mockId+'_'+uid));return d.exists()?d.data():null},
+ async myAttempts(uid){const q=await getDocs(query(collection(db,'mockAttempts'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
+ /* start (or resume) an attempt; returns {attempt, offset} where offset = serverTime - clientTime in ms */
+ async startMock(mockId,uid,name,email){
+  const id=mockId+'_'+uid,r=doc(db,'mockAttempts',id);let ex=await getDoc(r),t0=Date.now();
+  if(!ex.exists()){await setDoc(r,{uid,mockId,name:name||'',email:email||'',startedAt:serverTimestamp(),lastSeen:serverTimestamp(),answers:{},status:'in-progress'});}
+  else if(ex.data().status==='in-progress'){await updateDoc(r,{lastSeen:serverTimestamp()})}
+  const a=(await getDoc(r)).data(),t1=Date.now();
+  const srv=(a.lastSeen||a.startedAt).toMillis();
+  return {attempt:a,offset:srv-Math.round((t0+t1)/2)}},
+ saveMock(mockId,uid,answers,status){const d={answers,lastSeen:serverTimestamp()};if(status){d.status=status;d.submittedAt=serverTimestamp()}return updateDoc(doc(db,'mockAttempts',mockId+'_'+uid),d)},
+ /* The paper is stored free inside Firestore as 700 KB binary chunks (no Storage / Blaze plan needed) */
+ async getPaper(mockId){const q=await getDocs(collection(db,'mocks',mockId,'chunks'));
+  const parts=q.docs.map(d=>d.data()).sort((x,y)=>x.i-y.i).map(x=>x.data.toUint8Array());
+  if(!parts.length)throw Object.assign(new Error('Paper not found'),{code:'not-found'});
+  const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out},
+ async myMockResults(uid){const q=await getDocs(query(collection(db,'mockResults'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
+ /* admin */
+ async uploadPaper(mockId,file,onProgress){
+  const CH=700000,buf=new Uint8Array(await file.arrayBuffer()),n=Math.ceil(buf.length/CH);
+  const old=await getDocs(collection(db,'mocks',mockId,'chunks')).catch(()=>({docs:[]}));
+  for(const d of old.docs)await deleteDoc(d.ref);
+  for(let i=0;i<n;i++){await setDoc(doc(db,'mocks',mockId,'chunks',String(i).padStart(3,'0')),{i,data:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});onProgress&&onProgress((i+1)/n)}
+  return {chunks:n,size:buf.length}},
+ async saveMockMeta(id,meta,key){await setDoc(doc(db,'mocks',id),meta,{merge:true});if(key!==undefined)await setDoc(doc(db,'mockKeys',id),{key},{merge:true})},
+ async listAllMocks(){return (await getDocs(collection(db,'mocks'))).docs.map(d=>{const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}})},
+ async getMockKey(id){const d=await getDoc(doc(db,'mockKeys',id));return d.exists()?d.data().key:{}},
+ async listMockAttempts(mockId){const q=await getDocs(query(collection(db,'mockAttempts'),where('mockId','==',mockId)));return q.docs.map(d=>({id:d.id,...d.data()}))},
+ async listMockGrades(mockId){const q=await getDocs(query(collection(db,'mockGrades'),where('mockId','==',mockId)));return q.docs.map(d=>({id:d.id,...d.data()}))},
+ saveMockGrade(id,g){return setDoc(doc(db,'mockGrades',id),g)},
+ async releaseMock(id,res){await setDoc(doc(db,'mockResults',id),res);await updateDoc(doc(db,'mockGrades',id),{released:true,releasedAt:Date.now()})},
+ async unreleaseMock(id){await deleteDoc(doc(db,'mockResults',id));await updateDoc(doc(db,'mockGrades',id),{released:false})},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},
  async listUsage(){return (await getDocs(collection(db,'usage'))).docs.map(d=>d.data())}
 };

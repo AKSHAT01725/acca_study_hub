@@ -25,3 +25,18 @@ Notes
 - **Withdraw release** hides the marks again. Saving new marks also withdraws the release, so release again.
 - Admin → Students → click a student to see mocks, practice summary, Section B and daily usage.
 - Section A (MCQ) mock scores still show to the student straight away. Timed mocks with release come in phase 3.
+
+## Timed mock exams (phase 3)
+One-time setup (everything stays on the FREE Spark plan; no Storage and no Blaze needed):
+1. **Firestore → Rules**: paste the new `firestore.rules` again → Publish.
+2. Make sure your admin account is in the `admins` collection.
+3. Mock PDFs must be **10 MB or smaller** (compress big scans first). They are stored inside Firestore and are private.
+
+Using it (Admin → **Timed mocks**):
+- **New mock**: subject code (AA, PM, FM…), title, window opens/closes, duration in minutes, number of objective questions + answer key, written answer boxes + max marks, and the question paper PDF.
+- When a student opens that subject while the window is open, a popup asks “Do you want to give this mock now?”. The paper is private: it can be read only after the student presses Start and only inside the window.
+- The timer is checked by Firebase's server clock (rules), not the student's device. Answers autosave every few seconds. When time ends the mock closes itself and answers are saved; any save after time + 20 s is refused by the server.
+- Click a mock → see every attempt. Objective questions are auto-marked from your key. Enter marks for written answers, then **Save & release** (or **Mark & release all ready**). Students see marks only after release.
+- Unpublish (untick “Visible to students”) to hide a mock. **Edit / reschedule** changes times; students who already started keep their own deadline = min(start + duration, window close).
+
+Limits to know: a student could photograph the screen; the site only makes copying harder (no download/print/right-click on the paper).
