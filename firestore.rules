@@ -123,6 +123,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(attemptKeys())
         && request.time <= resource.data.startedAt + duration.value(mockOf(resource.data.mockId).durationMin, 'm') + duration.value(20, 's')
         && request.time <= mockOf(resource.data.mockId).endAt + duration.value(20, 's');
+      allow delete: if isAdmin();
     }
     // Marks entered by the admin (hidden from students)
     match /mockGrades/{id} {

@@ -119,6 +119,13 @@ window.CLOUD={
  async listMockAttempts(mockId){const q=await getDocs(query(collection(db,'mockAttempts'),where('mockId','==',mockId)));return q.docs.map(d=>({id:d.id,...d.data()}))},
  async listMockGrades(mockId){const q=await getDocs(query(collection(db,'mockGrades'),where('mockId','==',mockId)));return q.docs.map(d=>({id:d.id,...d.data()}))},
  saveMockGrade(id,g){return setDoc(doc(db,'mockGrades',id),g)},
+ /* delete a mock: paper pieces, key, the mock itself; optionally every student's attempt, marks and result */
+ async mockCounts(mockId){const c=async n=>(await getDocs(query(collection(db,n),where('mockId','==',mockId)))).size;return {attempts:await c('mockAttempts'),results:await c('mockResults')}},
+ async deleteMock(mockId,withData){
+  if(withData){for(const n of ['mockAttempts','mockGrades','mockResults']){const q=await getDocs(query(collection(db,n),where('mockId','==',mockId)));for(const d of q.docs)await deleteDoc(d.ref)}}
+  const ch=await getDocs(collection(db,'mocks',mockId,'chunks'));for(const d of ch.docs)await deleteDoc(d.ref);
+  try{await deleteDoc(doc(db,'mockKeys',mockId))}catch(e){}
+  await deleteDoc(doc(db,'mocks',mockId))},
  async releaseMock(id,res){await setDoc(doc(db,'mockResults',id),res);await updateDoc(doc(db,'mockGrades',id),{released:true,releasedAt:Date.now()})},
  async unreleaseMock(id){await deleteDoc(doc(db,'mockResults',id));await updateDoc(doc(db,'mockGrades',id),{released:false})},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},

@@ -151,7 +151,9 @@ $('#relAll').onclick=async function(){var l=SUBS.filter(function(x){return x.sta
  for(var i=0;i<l.length;i++){try{await CLOUD.release(l[i].id,l[i]);l[i].released=true}catch(e){alert('Stopped: '+(e.code||e.message));break}}drawSubs()};
 
 /* ================= timed mocks ================= */
-var MOCKS=[];
+var MOCKS=[],SUBJECTS=[['BT','Business and Technology'],['MA','Management Accounting'],['FA','Financial Accounting'],['LW','Corporate and Business Law'],['PM','Performance Management'],['TX','Taxation'],['FR','Financial Reporting'],['AA','Audit and Assurance'],['FM','Financial Management'],['SBL','Strategic Business Leader'],['SBR','Strategic Business Reporting'],['AFM','Advanced Financial Management'],['APM','Advanced Performance Management'],['ATX','Advanced Taxation'],['AAA','Advanced Audit and Assurance']];
+function partsOf(m){return m.parts&&m.parts.length?m.parts:Array.from({length:m.writtenCount||0},function(_,i){return{label:'Written answer '+(i+1),marks:m.writtenMax||0,text:''}})}
+function partRow(p){return '<div class="req pr"><div class="mk"><input class="pl" style="width:60%" placeholder="Label, e.g. Requirement (a)" value="'+esc(p.label||'')+'"><input class="pm" type="number" min="0" step="0.5" placeholder="Marks" value="'+esc(p.marks==null?'':p.marks)+'"><button type="button" class="btn2 prx">Remove</button></div><textarea class="pt" placeholder="Question / requirement text the student sees above the answer box (optional)">'+esc(p.text||'')+'</textarea></div>'}
 var toLocal=function(ms){var d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)};
 function mstat(m){var t=Date.now();return !m.published?'<span class="pill p-sub">Draft / hidden</span>':t<m.startMs?'<span class="pill p-gr">Scheduled</span>':t<=m.endMs?'<span class="pill p-rel">Open now</span>':'<span class="pill">Closed</span>'}
 async function loadMocks(){MOCKS=(await CLOUD.listAllMocks()).sort(function(a,b){return b.startMs-a.startMs});drawMocks()}
@@ -169,26 +171,30 @@ async function mockForm(id){
  var m=id?MOCKS.filter(function(x){return x.id===id})[0]:null,key={};if(id)key=await CLOUD.getMockKey(id);
  var v=function(x,d){return m&&m[x]!=null?m[x]:d};
  openModal('<h2>'+(m?'Edit mock':'New mock')+'</h2><p class="sub">Students can only start inside the window. The timer is the shorter of “duration after they press Start” and the window end.</p>'+
- '<label>Subject code (e.g. AA, PM, FM)<input id="kS" value="'+esc(v('subject',''))+'" style="text-transform:uppercase"></label>'+
+ '<label>Subject<select id="kS" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0 10px">'+SUBJECTS.concat(m&&!SUBJECTS.some(function(s){return s[0]===m.subject})?[[m.subject,m.subject]]:[]).map(function(s){return '<option value="'+esc(s[0])+'"'+(m&&m.subject===s[0]?' selected':'')+'>'+esc(s[0])+' · '+esc(s[1])+'</option>'}).join('')+'</select></label>'+
  '<label>Title<input id="kT" value="'+esc(v('title',''))+'" placeholder="AA Mock 1 - December"></label>'+
  '<label>Instructions for students (optional)<textarea id="kI">'+esc(v('instructions',''))+'</textarea></label>'+
  '<div class="row"><label>Window opens<input id="kA" type="datetime-local" value="'+(m?toLocal(m.startMs):'')+'"></label><label>Window closes<input id="kB" type="datetime-local" value="'+(m?toLocal(m.endMs):'')+'"></label><label>Duration (minutes)<input id="kD" type="number" min="1" value="'+esc(v('durationMin',180))+'"></label></div>'+
  '<div class="row"><label>Objective questions<input id="kN" type="number" min="0" max="200" value="'+esc(v('mcqCount',0))+'"></label><label>Options per question<input id="kO" type="number" min="2" max="8" value="'+esc(v('optionCount',4))+'"></label><label>Marks per objective<input id="kM" type="number" min="0" step="0.5" value="'+esc(v('mcqMarks',1))+'"></label></div>'+
  '<label>Answer key (letters in order like <code>ABCDDA…</code> or <code>1:A, 2:C, …</code>). Only you can see it.<textarea id="kK">'+esc(keyText(key))+'</textarea></label>'+
- '<div class="row"><label>Written answer boxes<input id="kW" type="number" min="0" max="10" value="'+esc(v('writtenCount',0))+'"></label><label>Max marks per written answer<input id="kX" type="number" min="0" step="0.5" value="'+esc(v('writtenMax',0))+'"></label></div>'+
+ '<h3 style="margin:14px 0 4px">Written worksheet</h3><p class="sub" style="margin:0 0 6px">Each requirement becomes its own answer box on the student’s worksheet (like Section B practice). Leave empty for an objective-only mock.</p><div id="kParts">'+(m?partsOf(m):[]).map(partRow).join('')+'</div><button type="button" class="btn2" id="kAdd">+ Add requirement</button>'+
  '<label>Question paper PDF '+(m?'(leave empty to keep the current one)':'(required)')+'<input id="kF" type="file" accept="application/pdf"></label>'+
  '<label style="display:flex;gap:8px;align-items:center"><input id="kP" type="checkbox" style="width:auto;margin:0" '+(!m||m.published?'checked':'')+'> Visible to students (published)</label>'+
  '<div class="row"><button class="go" id="kSv">'+(m?'Save changes':'Create mock')+'</button><button class="btn2" id="mx">Cancel</button></div><div id="kE" class="err"></div><div id="kPg"></div>');
  $('#mx').onclick=closeModal;
+ $('#kAdd').onclick=function(){var d=document.createElement('div');d.innerHTML=partRow({label:'Requirement ('+String.fromCharCode(97+document.querySelectorAll('#kParts .pr').length)+')',marks:'',text:''});$('#kParts').appendChild(d.firstChild)};
+ $('#kParts').onclick=function(e){var b=e.target.closest('.prx');if(b)b.closest('.pr').remove()};
  $('#kSv').onclick=async function(){
   var e=$('#kE');e.textContent='';
-  var subj=$('#kS').value.trim().toUpperCase(),title=$('#kT').value.trim(),a=$('#kA').value,b=$('#kB').value,dur=parseInt($('#kD').value,10),n=parseInt($('#kN').value,10)||0,w=parseInt($('#kW').value,10)||0,f=$('#kF').files[0];
+  var subj=$('#kS').value.trim().toUpperCase(),title=$('#kT').value.trim(),a=$('#kA').value,b=$('#kB').value,dur=parseInt($('#kD').value,10),n=parseInt($('#kN').value,10)||0,f=$('#kF').files[0],parts=[],pbad=false;
+  document.querySelectorAll('#kParts .pr').forEach(function(r,i){var mk=parseFloat(r.querySelector('.pm').value);if(isNaN(mk)||mk<0)pbad=true;parts.push({label:r.querySelector('.pl').value.trim()||('Requirement '+(i+1)),marks:isNaN(mk)?0:mk,text:r.querySelector('.pt').value.trim()})});
+  if(pbad){e.textContent='Enter marks (0 or more) for every written requirement.';return}
   if(!subj||!title||!a||!b||!(dur>0)){e.textContent='Fill subject, title, window times and duration.';return}
   var sa=new Date(a),sb=new Date(b);if(!(sb>sa)){e.textContent='The window must close after it opens.';return}
   if(!m&&!f){e.textContent='Choose the question paper PDF.';return}
   if(f&&f.size>10*1024*1024){e.textContent='PDF is larger than 10 MB. Compress it first (for example with ilovepdf.com or Adobe Reduce size).';return}
   var mid=m?m.id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  var meta={subject:subj,title:title,instructions:$('#kI').value.trim(),startAt:sa,endAt:sb,durationMin:dur,mcqCount:n,optionCount:parseInt($('#kO').value,10)||4,mcqMarks:parseFloat($('#kM').value)||0,writtenCount:w,writtenMax:parseFloat($('#kX').value)||0,published:$('#kP').checked};
+  var meta={subject:subj,title:title,instructions:$('#kI').value.trim(),startAt:sa,endAt:sb,durationMin:dur,mcqCount:n,optionCount:parseInt($('#kO').value,10)||4,mcqMarks:parseFloat($('#kM').value)||0,parts:parts,writtenCount:parts.length,writtenMax:parts.reduce(function(a,p){return a+p.marks},0),published:$('#kP').checked};
   if(!m)meta.createdAt=Date.now();
   $('#kSv').disabled=true;
   try{
@@ -198,32 +204,44 @@ async function mockForm(id){
   }catch(x){$('#kE').textContent='Could not save: '+(x.code||x.message);$('#kSv').disabled=false}
  };
 }
+async function delMock(m){
+ openModal('<h2>Delete “'+esc(m.title)+'”?</h2><p>Checking…</p>');
+ var c;try{c=await CLOUD.mockCounts(m.id)}catch(e){c={attempts:'?',results:'?'}}
+ openModal('<h2 style="color:#b42318">Delete “'+esc(m.title)+'”?</h2><p>This permanently removes the mock, its question paper and its answer key. Students will no longer see it.</p>'+
+  '<p class="sub">Students who started it: <b>'+c.attempts+'</b> · released results: <b>'+c.results+'</b></p>'+
+  '<label style="display:flex;gap:8px;align-items:flex-start"><input id="dd" type="checkbox" style="width:auto;margin:4px 0 0"> <span>Also delete all students’ answers, marks and released results for this mock. If unticked, they stay stored but are no longer visible anywhere.</span></label>'+
+  '<label>Type <b>DELETE</b> to confirm<input id="dc" autocomplete="off"></label><div class="row"><button class="go" id="dgo" style="background:#b42318">Delete permanently</button><button class="btn2" id="dno">Cancel</button></div><div id="de" class="err"></div>');
+ $('#dno').onclick=function(){manage(m.id)};
+ $('#dgo').onclick=async function(){if($('#dc').value.trim()!=='DELETE'){$('#de').textContent='Type DELETE to confirm.';return}
+  $('#dgo').disabled=true;$('#de').textContent='Deleting…';
+  try{await CLOUD.deleteMock(m.id,$('#dd').checked);closeModal();await loadMocks()}catch(x){$('#de').textContent='Could not delete: '+(x.code||x.message);$('#dgo').disabled=false}}
+}
 function deadlineOf(m,a){return Math.min(a.startedAt.toMillis()+m.durationMin*60000,m.endMs)}
 function astat(m,a){if(a.status==='submitted')return 'Submitted';if(a.status==='timeup')return 'Time up (saved)';return Date.now()>deadlineOf(m,a)+20000?'Time over (auto-closed)':'In progress'}
 function mcqCalc(m,a,key){var ans=(a.answers&&a.answers.mcq)||{},ok=0,rev=[];for(var i=1;i<=m.mcqCount;i++){var y=ans[i]||'',k=key[i]||'',good=!!y&&y===k;if(good)ok++;rev.push({q:i,your:y,key:k,ok:good})}return{ok:ok,score:ok*(m.mcqMarks||0),max:m.mcqCount*(m.mcqMarks||0),rev:rev}}
 async function manage(id){
  var m=MOCKS.filter(function(x){return x.id===id})[0];openModal('<h2>'+esc(m.title)+'</h2><p>Loading…</p>');
  var r=await Promise.all([CLOUD.listMockAttempts(id),CLOUD.listMockGrades(id),CLOUD.getMockKey(id)]),ats=r[0].sort(function(a,b){return b.startedAt.toMillis()-a.startedAt.toMillis()}),G={};r[1].forEach(function(g){G[g.id]=g});var key=r[2];
- var h='<h2>'+esc(m.title)+'</h2><p class="sub">'+esc(m.subject)+' · '+esc(m.durationMin)+' min · '+fn(m.startMs)+' → '+fn(m.endMs)+' · '+mstat(m)+'</p><div class="row" style="margin-top:0"><button class="btn2" id="ed">Edit / reschedule</button><button class="btn2" id="rl">Mark &amp; release all ready</button><button class="btn2" id="mx">Close</button></div>'+
+ var h='<h2>'+esc(m.title)+'</h2><p class="sub">'+esc(m.subject)+' · '+esc(m.durationMin)+' min · '+fn(m.startMs)+' → '+fn(m.endMs)+' · '+mstat(m)+'</p><div class="row" style="margin-top:0"><button class="btn2" id="ed">Edit / reschedule</button><button class="btn2" id="rl">Mark &amp; release all ready</button><button class="btn2" id="dl" style="color:#b42318;border-color:#b42318">Delete mock</button><button class="btn2" id="mx">Close</button></div>'+
  '<h3>Attempts ('+ats.length+')</h3><div class="wrap"><table><thead><tr><th>Student</th><th>Started</th><th>State</th><th>Objective</th><th>Total</th><th>Marks</th></tr></thead><tbody>'+
  ats.map(function(a){var c=mcqCalc(m,a,key),g=G[a.id];return '<tr class="clk" data-a="'+esc(a.id)+'"><td>'+esc(a.name||a.email)+'</td><td>'+fn(a.startedAt.toMillis())+'</td><td>'+esc(astat(m,a))+'</td><td>'+c.score+' / '+c.max+'</td><td>'+(g?g.total+' / '+g.max:'–')+'</td><td>'+(g&&g.released?'<span class="pill p-rel">Released</span>':g?'<span class="pill p-gr">Marked</span>':'<span class="pill p-sub">To mark</span>')+'</td></tr>'}).join('')+(ats.length?'':'<tr><td colspan="6">No student has started yet.</td></tr>')+'</tbody></table></div>';
- openModal(h);$('#mx').onclick=closeModal;$('#ed').onclick=function(){mockForm(id)};
+ openModal(h);$('#mx').onclick=closeModal;$('#ed').onclick=function(){mockForm(id)};$('#dl').onclick=function(){delMock(m)};
  document.querySelectorAll('#mbox tr[data-a]').forEach(function(t){t.onclick=function(){mgrade(m,ats.filter(function(a){return a.id===t.dataset.a})[0],key,G[t.dataset.a],function(){manage(id)})}});
  $('#rl').onclick=async function(){
-  var todo=ats.filter(function(a){var g=G[a.id];return Date.now()>0&&a.status!=='in-progress'||Date.now()>deadlineOf(m,a)+20000}).filter(function(a){var g=G[a.id];return !(g&&g.released)&&(g||!m.writtenCount)});
+  var todo=ats.filter(function(a){var g=G[a.id];return Date.now()>0&&a.status!=='in-progress'||Date.now()>deadlineOf(m,a)+20000}).filter(function(a){var g=G[a.id];return !(g&&g.released)&&(g||!partsOf(m).length)});
   if(!todo.length){alert('Nothing is ready. Written answers need your marks first (open the attempt, enter marks, save).');return}
   if(!confirm('Release marks to '+todo.length+' student(s)?'))return;
   for(var i=0;i<todo.length;i++){var a=todo[i],g=G[a.id];if(!g)g=buildGrade(m,a,key,{},'');try{if(!G[a.id])await CLOUD.saveMockGrade(a.id,g);await CLOUD.releaseMock(a.id,buildResult(m,a,key,g));}catch(x){alert('Stopped: '+(x.code||x.message));break}}
   manage(id)};
 }
-function buildGrade(m,a,key,wm,overall){var c=mcqCalc(m,a,key),ws=0;Object.keys(wm).forEach(function(i){ws+=wm[i]||0});var wmax=m.writtenCount*(m.writtenMax||0);
+function buildGrade(m,a,key,wm,overall){var c=mcqCalc(m,a,key),ws=0;Object.keys(wm).forEach(function(i){ws+=wm[i]||0});var wmax=partsOf(m).reduce(function(a,p){return a+(+p.marks||0)},0);
  return{uid:a.uid,mockId:m.id,mcqScore:c.score,mcqMax:c.max,written:wm,writtenScore:ws,writtenMax:wmax,total:c.score+ws,max:c.max+wmax,overall:overall||'',gradedAt:Date.now(),released:false}}
 function buildResult(m,a,key,g){var c=mcqCalc(m,a,key);return{uid:a.uid,mockId:m.id,title:m.title,subject:m.subject,mcqScore:g.mcqScore,mcqMax:g.mcqMax,writtenScore:g.writtenScore,writtenMax:g.writtenMax,total:g.total,max:g.max,overall:g.overall||'',review:c.rev,releasedAt:Date.now()}}
 function mgrade(m,a,key,g,backFn){
  var c=mcqCalc(m,a,key),wa=(a.answers&&a.answers.written)||{};g=g||{written:{},overall:''};
  var h='<h2>'+esc(a.name||a.email)+'</h2><p class="sub">'+esc(m.title)+' · '+esc(astat(m,a))+' · started '+fn(a.startedAt.toMillis())+'</p>';
  if(m.mcqCount)h+='<h3>Objective: '+c.ok+' / '+m.mcqCount+' correct ('+c.score+' / '+c.max+' marks)</h3><div class="wrap" style="max-height:220px;overflow:auto"><table><thead><tr><th>Q</th><th>Student</th><th>Key</th><th></th></tr></thead><tbody>'+c.rev.map(function(x){return '<tr><td>'+x.q+'</td><td>'+esc(x.your||'–')+'</td><td>'+esc(x.key||'–')+'</td><td>'+(x.ok?'✓':'✗')+'</td></tr>'}).join('')+'</tbody></table></div>';
- for(var i=1;i<=m.writtenCount;i++)h+='<div class="req"><b>Written answer '+i+'</b> <span class="sub">(max '+esc(m.writtenMax)+')</span><div class="ans">'+(esc(wa[i])||'<i>No answer</i>')+'</div><div class="mk"><label>Marks</label><input type="number" min="0" max="'+esc(m.writtenMax)+'" step="0.5" data-w="'+i+'" value="'+(g.written&&g.written[i]!=null?esc(g.written[i]):'')+'"></div></div>';
+ partsOf(m).forEach(function(p,ix){var i=ix+1;h+='<div class="req"><b>'+esc(p.label)+'</b> <span class="sub">(max '+esc(p.marks)+')</span>'+(p.text?'<details><summary>Requirement text</summary><div class="rq">'+esc(p.text)+'</div></details>':'')+'<div class="ans">'+(esc(wa[i])||'<i>No answer</i>')+'</div><div class="mk"><label>Marks</label><input type="number" min="0" max="'+esc(p.marks)+'" step="0.5" data-w="'+i+'" value="'+(g.written&&g.written[i]!=null?esc(g.written[i]):'')+'"></div></div>'});
  h+='<label>Overall comment (optional)</label><textarea id="ov">'+esc(g.overall||'')+'</textarea><div class="row"><button class="go" id="sv">Save marks</button><button class="go" id="sr" style="background:#0b6b3a">Save &amp; release</button>'+(g.released?'<button class="btn2" id="wd">Withdraw release</button>':'')+'<button class="btn2" id="bk">Back</button></div><div id="ge" class="err"></div>';
  openModal(h);$('#bk').onclick=backFn;
  function collect(){var wm={},ok=true;document.querySelectorAll('#mbox [data-w]').forEach(function(i){var v=i.value===''?NaN:parseFloat(i.value);if(isNaN(v)||v<0||v>parseFloat(i.max))ok=false;else wm[i.dataset.w]=Math.round(v*2)/2});if(!ok){$('#ge').textContent='Enter marks for every written answer (0 to the maximum).';return null}return buildGrade(m,a,key,wm,$('#ov').value.trim())}

@@ -40,3 +40,9 @@ Using it (Admin → **Timed mocks**):
 - Unpublish (untick “Visible to students”) to hide a mock. **Edit / reschedule** changes times; students who already started keep their own deadline = min(start + duration, window close).
 
 Limits to know: a student could photograph the screen; the site only makes copying harder (no download/print/right-click on the paper).
+
+## Update 4 (mock area, worksheet, delete)
+- **Firestore → Rules**: paste `firestore.rules` again and publish (it adds permission for admins to delete mock attempts).
+- **Live Mocks** is now a tile inside every subject. All admin-scheduled mocks are listed there only. The subject tile shows "1 open now" and the start popup still appears when a mock is open.
+- **Admin → Timed mocks → New mock**: the subject is now a dropdown of the 15 papers. The written part is a **worksheet**: add as many requirements as you need ("Requirement (a)", marks, optional question text). Each becomes its own answer box for the student, with a word count and a “Focus worksheet” button for a wider writing area. Marking is per requirement.
+- **Delete mock**: open a mock → **Delete mock** → type DELETE. Tick the box to also remove all students' answers, marks and results. Old mocks created before this update still work (they show as “Written answer 1, 2…”).
