@@ -180,6 +180,7 @@ async function mockForm(id){
  '<h3 style="margin:14px 0 4px">Written worksheet</h3><p class="sub" style="margin:0 0 6px">Each requirement becomes its own answer box on the student’s worksheet (like Section B practice). Leave empty for an objective-only mock.</p><div id="kParts">'+(m?partsOf(m):[]).map(partRow).join('')+'</div><button type="button" class="btn2" id="kAdd">+ Add requirement</button>'+
  '<label>Question paper PDF '+(m?'(leave empty to keep the current one)':'(required)')+'<input id="kF" type="file" accept="application/pdf"></label>'+
  '<label style="display:flex;gap:8px;align-items:center"><input id="kP" type="checkbox" style="width:auto;margin:0" '+(!m||m.published?'checked':'')+'> Visible to students (published)</label>'+
+ '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kPr" type="checkbox" style="width:auto;margin:4px 0 0" '+(!m||m.practice!==false?'checked':'')+'> <span>After the window closes, show this mock under <b>Mock Exams</b> so students can practise it again (paper and answer key become visible to them; objective questions are marked instantly, written answers are not marked).</span></label>'+
  '<div class="row"><button class="go" id="kSv">'+(m?'Save changes':'Create mock')+'</button><button class="btn2" id="mx">Cancel</button></div><div id="kE" class="err"></div><div id="kPg"></div>');
  $('#mx').onclick=closeModal;
  $('#kAdd').onclick=function(){var d=document.createElement('div');d.innerHTML=partRow({label:'Requirement ('+String.fromCharCode(97+document.querySelectorAll('#kParts .pr').length)+')',marks:'',text:''});$('#kParts').appendChild(d.firstChild)};
@@ -194,7 +195,7 @@ async function mockForm(id){
   if(!m&&!f){e.textContent='Choose the question paper PDF.';return}
   if(f&&f.size>10*1024*1024){e.textContent='PDF is larger than 10 MB. Compress it first (for example with ilovepdf.com or Adobe Reduce size).';return}
   var mid=m?m.id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  var meta={subject:subj,title:title,instructions:$('#kI').value.trim(),startAt:sa,endAt:sb,durationMin:dur,mcqCount:n,optionCount:parseInt($('#kO').value,10)||4,mcqMarks:parseFloat($('#kM').value)||0,parts:parts,writtenCount:parts.length,writtenMax:parts.reduce(function(a,p){return a+p.marks},0),published:$('#kP').checked};
+  var meta={subject:subj,title:title,instructions:$('#kI').value.trim(),startAt:sa,endAt:sb,durationMin:dur,mcqCount:n,optionCount:parseInt($('#kO').value,10)||4,mcqMarks:parseFloat($('#kM').value)||0,parts:parts,writtenCount:parts.length,writtenMax:parts.reduce(function(a,p){return a+p.marks},0),published:$('#kP').checked,practice:$('#kPr').checked};
   if(!m)meta.createdAt=Date.now();
   $('#kSv').disabled=true;
   try{
@@ -216,8 +217,8 @@ async function delMock(m){
   $('#dgo').disabled=true;$('#de').textContent='Deleting…';
   try{await CLOUD.deleteMock(m.id,$('#dd').checked);closeModal();await loadMocks()}catch(x){$('#de').textContent='Could not delete: '+(x.code||x.message);$('#dgo').disabled=false}}
 }
-function deadlineOf(m,a){return Math.min(a.startedAt.toMillis()+m.durationMin*60000,m.endMs)}
-function astat(m,a){if(a.status==='submitted')return 'Submitted';if(a.status==='timeup')return 'Time up (saved)';return Date.now()>deadlineOf(m,a)+20000?'Time over (auto-closed)':'In progress'}
+function deadlineOf(m,a){if(a.deadlineAt&&a.deadlineAt.toMillis)return a.deadlineAt.toMillis();return Math.min(a.startedAt.toMillis()+m.durationMin*60000,m.endMs)}
+function astat(m,a){if(a.status==='submitted')return 'Submitted';if(a.status==='timeup')return 'Time up (saved)';return Date.now()>deadlineOf(m,a)+20000?'Time over (auto-closed)':(a.deadlineAt?'Unlocked · in progress':'In progress')}
 function mcqCalc(m,a,key){var ans=(a.answers&&a.answers.mcq)||{},ok=0,rev=[];for(var i=1;i<=m.mcqCount;i++){var y=ans[i]||'',k=key[i]||'',good=!!y&&y===k;if(good)ok++;rev.push({q:i,your:y,key:k,ok:good})}return{ok:ok,score:ok*(m.mcqMarks||0),max:m.mcqCount*(m.mcqMarks||0),rev:rev}}
 async function manage(id){
  var m=MOCKS.filter(function(x){return x.id===id})[0];openModal('<h2>'+esc(m.title)+'</h2><p>Loading…</p>');
@@ -234,17 +235,31 @@ async function manage(id){
   for(var i=0;i<todo.length;i++){var a=todo[i],g=G[a.id];if(!g)g=buildGrade(m,a,key,{},'');try{if(!G[a.id])await CLOUD.saveMockGrade(a.id,g);await CLOUD.releaseMock(a.id,buildResult(m,a,key,g));}catch(x){alert('Stopped: '+(x.code||x.message));break}}
   manage(id)};
 }
-function buildGrade(m,a,key,wm,overall){var c=mcqCalc(m,a,key),ws=0;Object.keys(wm).forEach(function(i){ws+=wm[i]||0});var wmax=partsOf(m).reduce(function(a,p){return a+(+p.marks||0)},0);
- return{uid:a.uid,mockId:m.id,mcqScore:c.score,mcqMax:c.max,written:wm,writtenScore:ws,writtenMax:wmax,total:c.score+ws,max:c.max+wmax,overall:overall||'',gradedAt:Date.now(),released:false}}
-function buildResult(m,a,key,g){var c=mcqCalc(m,a,key);return{uid:a.uid,mockId:m.id,title:m.title,subject:m.subject,mcqScore:g.mcqScore,mcqMax:g.mcqMax,writtenScore:g.writtenScore,writtenMax:g.writtenMax,total:g.total,max:g.max,overall:g.overall||'',review:c.rev,releasedAt:Date.now()}}
-function mgrade(m,a,key,g,backFn){
+function buildGrade(m,a,key,wm,overall,fb){var c=mcqCalc(m,a,key),ws=0;Object.keys(wm).forEach(function(i){ws+=wm[i]||0});var wmax=partsOf(m).reduce(function(a,p){return a+(+p.marks||0)},0);
+ return{uid:a.uid,mockId:m.id,mcqScore:c.score,mcqMax:c.max,written:wm,writtenScore:ws,writtenMax:wmax,total:c.score+ws,max:c.max+wmax,overall:overall||'',fb:fb||{},gradedAt:Date.now(),released:false}}
+function buildResult(m,a,key,g){var c=mcqCalc(m,a,key);return{uid:a.uid,mockId:m.id,title:m.title,subject:m.subject,mcqScore:g.mcqScore,mcqMax:g.mcqMax,writtenScore:g.writtenScore,writtenMax:g.writtenMax,total:g.total,max:g.max,overall:g.overall||'',review:c.rev.map(function(x){return{q:x.q,your:x.your,key:x.key,ok:x.ok,marks:x.ok?(m.mcqMarks||0):0,max:m.mcqMarks||0}}),mcqMarks:m.mcqMarks||0,parts:partsOf(m).map(function(p,ix){var i=ix+1,wa=(a.answers&&a.answers.written)||{};return{label:p.label,text:p.text||'',max:+p.marks||0,marks:g.written&&g.written[i]!=null?g.written[i]:0,answer:wa[i]||'',feedback:(g.fb&&g.fb[i])||''}}),releasedAt:Date.now()}}
+function canUnlock(m,a){return a.status!=='in-progress'||Date.now()>deadlineOf(m,a)+20000}
+function unlockForm(m,a,backFn){
+ var left=Math.max(0,Math.round((deadlineOf(m,a)-Date.now())/60000));
+ var def=left>0?left:30;
+ openModal('<h2>Unlock for '+esc(a.name||a.email)+'</h2><p class="sub">'+esc(m.title)+' · currently: '+esc(astat(m,a))+'</p>'+
+  '<p>The student will be able to open the mock again and continue from their saved answers. Their answers so far are kept. Any marks you released for this attempt are withdrawn so you can release again after they finish.</p>'+
+  '<label>Minutes to give the student from now<input id="um" type="number" min="1" max="600" value="'+def+'"></label>'+
+  '<p class="sub">The timer on their screen counts down these minutes and the server refuses saves after that. This ignores the mock window, so it works even if the window has closed.</p>'+
+  '<div class="row"><button class="go" id="uy">Unlock now</button><button class="btn2" id="un">Cancel</button></div><div id="ue" class="err"></div>');
+ $('#un').onclick=function(){mgrade(m,a,KEYC,GC,backFn)};
+ $('#uy').onclick=async function(){var mins=parseInt($('#um').value,10);if(!(mins>0)){$('#ue').textContent='Enter the minutes to give.';return}
+  $('#uy').disabled=true;try{await CLOUD.unlockAttempt(a.id,Date.now()+mins*60000);backFn()}catch(x){$('#ue').textContent='Could not unlock: '+(x.code||x.message);$('#uy').disabled=false}}}
+var KEYC=null,GC=null;
+function mgrade(m,a,key,g,backFn){KEYC=key;GC=g;
  var c=mcqCalc(m,a,key),wa=(a.answers&&a.answers.written)||{};g=g||{written:{},overall:''};
  var h='<h2>'+esc(a.name||a.email)+'</h2><p class="sub">'+esc(m.title)+' · '+esc(astat(m,a))+' · started '+fn(a.startedAt.toMillis())+'</p>';
  if(m.mcqCount)h+='<h3>Objective: '+c.ok+' / '+m.mcqCount+' correct ('+c.score+' / '+c.max+' marks)</h3><div class="wrap" style="max-height:220px;overflow:auto"><table><thead><tr><th>Q</th><th>Student</th><th>Key</th><th></th></tr></thead><tbody>'+c.rev.map(function(x){return '<tr><td>'+x.q+'</td><td>'+esc(x.your||'–')+'</td><td>'+esc(x.key||'–')+'</td><td>'+(x.ok?'✓':'✗')+'</td></tr>'}).join('')+'</tbody></table></div>';
- partsOf(m).forEach(function(p,ix){var i=ix+1;h+='<div class="req"><b>'+esc(p.label)+'</b> <span class="sub">(max '+esc(p.marks)+')</span>'+(p.text?'<details><summary>Requirement text</summary><div class="rq">'+esc(p.text)+'</div></details>':'')+'<div class="ans">'+(esc(wa[i])||'<i>No answer</i>')+'</div><div class="mk"><label>Marks</label><input type="number" min="0" max="'+esc(p.marks)+'" step="0.5" data-w="'+i+'" value="'+(g.written&&g.written[i]!=null?esc(g.written[i]):'')+'"></div></div>'});
- h+='<label>Overall comment (optional)</label><textarea id="ov">'+esc(g.overall||'')+'</textarea><div class="row"><button class="go" id="sv">Save marks</button><button class="go" id="sr" style="background:#0b6b3a">Save &amp; release</button>'+(g.released?'<button class="btn2" id="wd">Withdraw release</button>':'')+'<button class="btn2" id="bk">Back</button></div><div id="ge" class="err"></div>';
+ partsOf(m).forEach(function(p,ix){var i=ix+1;h+='<div class="req"><b>'+esc(p.label)+'</b> <span class="sub">(max '+esc(p.marks)+')</span>'+(p.text?'<details><summary>Requirement text</summary><div class="rq">'+esc(p.text)+'</div></details>':'')+'<div class="ans">'+(esc(wa[i])||'<i>No answer</i>')+'</div><div class="mk"><label>Marks</label><input type="number" min="0" max="'+esc(p.marks)+'" step="0.5" data-w="'+i+'" value="'+(g.written&&g.written[i]!=null?esc(g.written[i]):'')+'"></div><label>Comment for this answer (optional, the student sees it)</label><textarea data-f="'+i+'" style="min-height:48px">'+esc((g.fb&&g.fb[i])||'')+'</textarea></div>'});
+ h+='<label>Overall comment (optional)</label><textarea id="ov">'+esc(g.overall||'')+'</textarea><div class="row"><button class="go" id="sv">Save marks</button><button class="go" id="sr" style="background:#0b6b3a">Save &amp; release</button>'+(g.released?'<button class="btn2" id="wd">Withdraw release</button>':'')+(canUnlock(m,a)?'<button class="btn2" id="ul" style="color:#8a5a00;border-color:#8a5a00">🔓 Unlock for student</button>':'')+'<button class="btn2" id="bk">Back</button></div><div id="ge" class="err"></div>';
  openModal(h);$('#bk').onclick=backFn;
- function collect(){var wm={},ok=true;document.querySelectorAll('#mbox [data-w]').forEach(function(i){var v=i.value===''?NaN:parseFloat(i.value);if(isNaN(v)||v<0||v>parseFloat(i.max))ok=false;else wm[i.dataset.w]=Math.round(v*2)/2});if(!ok){$('#ge').textContent='Enter marks for every written answer (0 to the maximum).';return null}return buildGrade(m,a,key,wm,$('#ov').value.trim())}
+ if($('#ul'))$('#ul').onclick=function(){unlockForm(m,a,backFn)};
+ function collect(){var wm={},ok=true;document.querySelectorAll('#mbox [data-w]').forEach(function(i){var v=i.value===''?NaN:parseFloat(i.value);if(isNaN(v)||v<0||v>parseFloat(i.max))ok=false;else wm[i.dataset.w]=Math.round(v*2)/2});var fb={};document.querySelectorAll('#mbox [data-f]').forEach(function(t){if(t.value.trim())fb[t.dataset.f]=t.value.trim()});if(!ok){$('#ge').textContent='Enter marks for every written answer (0 to the maximum).';return null}return buildGrade(m,a,key,wm,$('#ov').value.trim(),fb)}
  async function save(rel){var gr=collect();if(!gr)return;$('#ge').textContent='Saving…';try{await CLOUD.saveMockGrade(a.id,gr);if(rel)await CLOUD.releaseMock(a.id,buildResult(m,a,key,gr));backFn()}catch(x){$('#ge').textContent='Could not save: '+(x.code||x.message)}}
  $('#sv').onclick=function(){save(false)};$('#sr').onclick=function(){save(true)};
  if($('#wd'))$('#wd').onclick=async function(){try{await CLOUD.unreleaseMock(a.id);backFn()}catch(x){$('#ge').textContent=(x.code||x.message)}};

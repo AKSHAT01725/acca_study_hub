@@ -46,3 +46,9 @@ Limits to know: a student could photograph the screen; the site only makes copyi
 - **Live Mocks** is now a tile inside every subject. All admin-scheduled mocks are listed there only. The subject tile shows "1 open now" and the start popup still appears when a mock is open.
 - **Admin → Timed mocks → New mock**: the subject is now a dropdown of the 15 papers. The written part is a **worksheet**: add as many requirements as you need ("Requirement (a)", marks, optional question text). Each becomes its own answer box for the student, with a word count and a “Focus worksheet” button for a wider writing area. Marking is per requirement.
 - **Delete mock**: open a mock → **Delete mock** → type DELETE. Tick the box to also remove all students' answers, marks and results. Old mocks created before this update still work (they show as “Written answer 1, 2…”).
+
+## Update (Dec 23): unlock, Mock Exams, My Performance, adjustable split, detailed results
+1. **Publish the new `firestore.rules`** (Firebase console → Firestore → Rules → paste → Publish). Required for unlock, practice and paper access after the window.
+2. Replace the changed code files on GitHub (list in the delivery note). `assets/vendor/cloud.bundle.js` was rebuilt.
+3. Marks released BEFORE this update have no per-answer detail. In Admin → mock → open the attempt → "Withdraw release" → "Save & release" again to give the student the full answer-by-answer view.
+4. Per-mock switch "show under Mock Exams after the window closes" is in Edit mock (on by default, also for old mocks).

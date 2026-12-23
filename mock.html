@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mock exam: ACCA Study Hub</title>
+<title>ACCA Study Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/icon.webp">
@@ -11,32 +11,34 @@
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
 .hide{display:none!important}
 header{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header b{font-size:16px}header .sp{flex:1}
+header b{font-size:15px}.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}.brand img{height:32px;background:#fff;border-radius:8px;padding:2px}.brand i{font-style:normal;color:#5fd6dc}.ttlw{border-left:1px solid rgba(255,255,255,.35);padding-left:12px;min-width:0}header .sp{flex:1}
 .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;background:rgba(255,255,255,.14);padding:5px 12px;border-radius:8px}.timer.low{background:#b42318}
 .btn{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.pri{background:#1f8f55;color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .msg{max-width:620px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
 .msg h1{margin:0 0 6px;font-size:21px}.msg p{color:var(--muted)}.msg .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .msg .btn{border:1px solid var(--brand)}
-#exam{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:0}
+#exam{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--pw,60%)) 12px minmax(280px,1fr);gap:0}
+#gut{cursor:col-resize;background:#d5dcea;position:relative;touch-action:none;user-select:none;outline:none}#gut:before{content:'';position:absolute;left:4px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:3px;background:#7b88a3}#gut:hover,#gut.drag,#gut:focus-visible{background:#b8c4dd}body.dragging{cursor:col-resize;user-select:none}body.dragging #paper,body.dragging #ans{pointer-events:none}
 #paper{overflow:auto;background:#6b7385;padding:12px;user-select:none;-webkit-user-select:none}
-#paper canvas{display:block;margin:0 auto 12px;background:#fff;max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#ans{overflow:auto;background:#fff;border-left:1px solid var(--line);padding:14px}
+#paper canvas{display:block;width:100%;margin:0 auto 12px;background:#fff;max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#ans{overflow:auto;background:#fff;padding:14px}
+.rv table{border-collapse:collapse;width:100%;font-size:14px}.rv th,.rv td{border-bottom:1px solid #eef1f7;padding:5px 8px;text-align:left}.big{font-size:30px;font-weight:800;color:var(--brand);margin:6px 0}.pbadge{background:#fff2d6;color:var(--warn);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
 #ans h3{margin:14px 0 8px;font-size:15px}
 .q{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f2f7}.q .n{width:34px;font-weight:600;color:var(--muted)}
 .q button{width:38px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.q button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 textarea{width:100%;min-height:220px;line-height:1.55;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical}
 .ws{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fbfcff}.ws h4{margin:0 0 2px;font-size:15px}.ws .mkq{color:var(--muted);font-size:13px}.ws .rqt{white-space:pre-wrap;background:#f1f5fc;border-radius:8px;padding:9px 10px;margin:8px 0;font-size:14px}.ws .wc{text-align:right;color:var(--muted);font-size:12px;margin-top:2px}
-#exam.wide{grid-template-columns:1fr}#exam.wide #paper{display:none}
+#exam.wide{grid-template-columns:1fr}#exam.wide #paper,#exam.wide #gut{display:none}
 .tabs{display:none}.save{font-size:12px;color:#cfe0ff}
 .warn{background:#fff2d6;color:var(--warn);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:14px}
-@media(max-width:820px){#exam{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tabs{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--line)}.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit}.tabs button.on{background:var(--brand);color:#fff}#exam.t-paper #ans,#exam.t-ans #paper{display:none}}
+@media(max-width:820px){#gut{display:none}#exam{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.tabs{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--line)}.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit}.tabs button.on{background:var(--brand);color:#fff}#exam.t-paper #ans,#exam.t-ans #paper{display:none}}
 @media print{body{display:none}}
 </style>
 </head>
 <body>
 <header>
   <a class="btn" href="index.html" id="back" style="text-decoration:none">← Back</a>
-  <b id="ttl">Mock exam</b><span class="sp"></span>
+  <span class="brand"><img src="assets/img/icon.webp" alt="ACCA Study Hub logo"><span>ACCA Study <i>Hub</i></span></span><span class="ttlw"><b id="ttl">Mock exam</b></span><span class="sp"></span>
   <button class="btn hide" id="wide" type="button">⛶ Focus worksheet</button><span class="save" id="sv"></span><span class="timer hide" id="tm">--:--</span>
   <button class="btn pri hide" id="sub">Submit</button>
 </header>
@@ -44,6 +46,7 @@ textarea{width:100%;min-height:220px;line-height:1.55;padding:10px;border:1px so
 <div id="exam" class="hide t-paper">
   <div class="tabs" id="tabs"><button data-t="paper" class="on">Question paper</button><button data-t="ans">My answers</button></div>
   <div id="paper" oncontextmenu="return false"></div>
+  <div id="gut" role="separator" aria-orientation="vertical" aria-label="Drag to resize the question paper and the worksheet. Double-click to reset." tabindex="0" title="Drag to resize · double-click to reset"></div>
   <div id="ans"></div>
 </div>
 <script src="assets/js/firebase-config.js"></script>
@@ -58,6 +61,7 @@ const fmt=ms=>{ms=Math.max(0,Math.ceil(ms/1000));const h=Math.floor(ms/3600),m=M
 const fd=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
 const id=new URLSearchParams(location.search).get('id');
 const back=new URLSearchParams(location.search).get('back');
+const PRAC=new URLSearchParams(location.search).get('practice')==='1';let P=null;
 if(back)$('#back').href='index.html';
 function say(h,btns){$('#exam').classList.add('hide');$('#msg').classList.remove('hide');$('#msg').innerHTML=h+(btns||'')}
 const partsOf=m=>m.parts&&m.parts.length?m.parts:Array.from({length:m.writtenCount||0},(_,i)=>({label:'Written answer '+(i+1),marks:m.writtenMax||0,text:''}));
@@ -71,7 +75,8 @@ CLOUD.onUser(async u=>{
   if(!id)throw new Error('No mock selected.');
   MOCK=await CLOUD.getMock(id);
   if(!MOCK||!MOCK.published){say('<h1>Mock not available</h1><p>This mock was not found or is not open.</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>');return}
-  $('#ttl').textContent=MOCK.title;
+  $('#ttl').textContent=MOCK.title+(PRAC?' (practice)':'');
+  if(PRAC)return practiceEntry();
   const at=await CLOUD.getAttempt(id,u.uid);
   if(at&&at.status!=='in-progress'){return done(at.status==='timeup'?'Your time was up and your answers were saved.':'You have submitted this mock.')}
   if(at&&at.status==='in-progress')return begin();
@@ -92,7 +97,7 @@ async function begin(){
  offset=r.offset;const at=r.attempt;
  if(at.status!=='in-progress')return done(at.status==='timeup'?'Your time was up and your answers were saved.':'You have submitted this mock.');
  A=Object.assign({mcq:{},written:{}},at.answers||{});A.mcq=A.mcq||{};A.written=A.written||{};
- deadline=Math.min(at.startedAt.toMillis()+MOCK.durationMin*60000,MOCK.endMs);
+ deadline=at.deadlineAt?at.deadlineAt.toMillis():Math.min(at.startedAt.toMillis()+MOCK.durationMin*60000,MOCK.endMs);
  buildAnswers();$('#msg').classList.add('hide');$('#exam').classList.remove('hide');$('#tm').classList.remove('hide');$('#sub').classList.remove('hide');if(partsOf(MOCK).length)$('#wide').classList.remove('hide');
  runTimer();
  try{const bytes=await CLOUD.getPaper(id);await showPaper(bytes)}catch(e){$('#paper').innerHTML='<div class="warn" style="margin:20px">Could not load the question paper ('+esc(e.code||e.message)+'). Ask your tutor. Your timer is running.</div>'}
@@ -101,11 +106,30 @@ async function showPaper(bytes){
  const doc=await pdfjsLib.getDocument({data:bytes,cMapUrl:BASE+'cmaps/',cMapPacked:true,standardFontDataUrl:BASE+'standard_fonts/'}).promise;
  const box=$('#paper');box.innerHTML='';const holders=[];
  const W=()=>Math.max(300,box.clientWidth-24);
- for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const v=p.getViewport({scale:1});const c=document.createElement('canvas');const sc=W()/v.width;c.style.width=W()+'px';c.style.height=Math.round(v.height*sc)+'px';c.width=1;c.height=1;box.appendChild(c);holders.push({p,c,done:false})}
- const draw=async h=>{if(h.done)return;h.done=true;const dpr=Math.min(2,window.devicePixelRatio||1),v0=h.p.getViewport({scale:1}),sc=W()/v0.width*dpr,v=h.p.getViewport({scale:sc});h.c.width=Math.floor(v.width);h.c.height=Math.floor(v.height);await h.p.render({canvasContext:h.c.getContext('2d'),viewport:v}).promise};
+ for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const v=p.getViewport({scale:1});const c=document.createElement('canvas');c.style.aspectRatio=v.width+' / '+v.height;c.width=1;c.height=1;box.appendChild(c);holders.push({p,c,done:false})}
+ const draw=async h=>{if(h.done)return;h.done=true;const dpr=Math.min(2,window.devicePixelRatio||1),v0=h.p.getViewport({scale:1}),sc=W()/v0.width*dpr,v=h.p.getViewport({scale:sc});if(h.task){try{h.task.cancel()}catch(e){}}h.c.width=Math.floor(v.width);h.c.height=Math.floor(v.height);h.task=h.p.render({canvasContext:h.c.getContext('2d'),viewport:v});try{await h.task.promise}catch(e){}};
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)draw(holders[+e.target.dataset.i])}),{root:box,rootMargin:'600px'});
  holders.forEach((h,i)=>{h.c.dataset.i=i;io.observe(h.c)});
+ HOLD={holders,draw,box};
 }
+let HOLD=null;
+/* after the divider moves, redraw the pages that are on screen at the new width (sharp text) */
+function redrawPaper(){if(!HOLD)return;const r=HOLD.box.getBoundingClientRect();HOLD.holders.forEach(h=>{const b=h.c.getBoundingClientRect();h.done=false;if(b.bottom>r.top-600&&b.top<r.bottom+600)HOLD.draw(h)})}
+/* adjustable split between question paper and worksheet */
+(function(){
+ const ex=$('#exam'),g=$('#gut'),KEY='ash_mock_split';
+ const set=p=>{p=Math.min(80,Math.max(25,p));ex.style.setProperty('--pw',p+'%');return p};
+ try{const v=parseFloat(localStorage.getItem(KEY));if(v)set(v)}catch(e){}
+ let cur=null;const save=()=>{try{localStorage.setItem(KEY,String(cur))}catch(e){}};
+ const pos=x=>{const r=ex.getBoundingClientRect();cur=set((x-r.left)/r.width*100)};
+ g.addEventListener('pointerdown',e=>{e.preventDefault();g.setPointerCapture(e.pointerId);g.classList.add('drag');document.body.classList.add('dragging');pos(e.clientX)});
+ g.addEventListener('pointermove',e=>{if(g.classList.contains('drag'))pos(e.clientX)});
+ const end=()=>{if(!g.classList.contains('drag'))return;g.classList.remove('drag');document.body.classList.remove('dragging');if(cur)save();redrawPaper()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('dblclick',()=>{cur=set(60);save();redrawPaper()});
+ g.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const r=ex.getBoundingClientRect(),w=$('#paper').getBoundingClientRect().width/r.width*100;cur=set(w+(e.key==='ArrowLeft'?-3:3));save();redrawPaper()});
+ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redrawPaper,250)});
+})();
 const wc=t=>(String(t).trim().match(/\S+/g)||[]).length;
 function buildAnswers(){
  const M=MOCK,opts='ABCDEFGH'.slice(0,M.optionCount||4).split('');let h='<div class="warn" id="wn" style="display:none"></div>';
@@ -118,12 +142,12 @@ function buildAnswers(){
  $('#ans').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b||locked)return;const q=b.dataset.q,o=b.dataset.o;if(A.mcq[q]===o)delete A.mcq[q];else A.mcq[q]=o;document.querySelectorAll('button[data-q="'+q+'"]').forEach(x=>x.classList.toggle('on',A.mcq[q]===x.dataset.o));dirty=true;saveSoon()};
  $('#ans').oninput=e=>{const t=e.target;if(t.dataset.w&&!locked){A.written[t.dataset.w]=t.value;const c=document.querySelector('[data-c="'+t.dataset.w+'"]');if(c)c.textContent=wc(t.value)+' words';dirty=true;saveSoon()}};
 }
-$('#wide').onclick=()=>{const w=$('#exam').classList.toggle('wide');$('#wide').textContent=w?'◧ Show question paper':'⛶ Focus worksheet'};
+$('#wide').onclick=()=>{const w=$('#exam').classList.toggle('wide');$('#wide').textContent=w?'◧ Show question paper':'⛶ Focus worksheet';if(!w)setTimeout(redrawPaper,50)};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#exam').className=(' t-'+b.dataset.t).trim()};
 let sT=null;const saveSoon=()=>{clearTimeout(sT);sT=setTimeout(()=>save(),2500)};
 async function save(status){
  if(saving&&!status)return;if(!dirty&&!status)return;saving=true;const snap=JSON.parse(JSON.stringify(A));dirty=false;$('#sv').textContent='Saving…';
- try{await CLOUD.saveMock(id,USER.uid,snap,status);$('#sv').textContent='Saved '+new Date().toLocaleTimeString();saving=false;return true}
+ try{if(PRAC){P=Object.assign({},P,{answers:snap});if(status){P.status=status;P.submittedMs=Date.now()}await CLOUD.savePractice(id,USER.uid,P)}else await CLOUD.saveMock(id,USER.uid,snap,status);$('#sv').textContent='Saved '+new Date().toLocaleTimeString();saving=false;return true}
  catch(e){dirty=true;saving=false;$('#sv').textContent='Not saved ('+(e.code||'error')+')';return false}
 }
 setInterval(()=>{if(!locked&&dirty)save()},15000);
@@ -132,6 +156,7 @@ addEventListener('pagehide',()=>{if(!locked&&dirty)save()});
 function runTimer(){clearInterval(tick);const f=()=>{const left=deadline-now();$('#tm').textContent=fmt(left);$('#tm').classList.toggle('low',left<5*60000);if(left<=0){clearInterval(tick);finish('timeup')}};f();tick=setInterval(f,1000)}
 async function finish(status){
  if(locked)return;locked=true;clearInterval(tick);clearTimeout(sT);
+ if(PRAC)return practiceFinish(status);
  const ok=await save(status);
  done(status==='timeup'?'Time is up. The mock has closed'+(ok?' and your answers are saved.':'. We saved your answers up to your last automatic save.'):'Your mock has been submitted and your answers are saved.');
 }
@@ -140,6 +165,39 @@ function done(text){
  say('<h1>'+esc(MOCK?MOCK.title:'Mock')+'</h1><p style="color:var(--ink)">'+esc(text)+'</p><p>Your tutor will check your answers. Your marks will appear in your account once your tutor releases them.</p>','<div class="row"><a class="btn" href="index.html">Back to my subjects</a></div>');
 }
 $('#sub').onclick=()=>{if(locked)return;const left=(MOCK.mcqCount||0)-Object.keys(A.mcq).length;if(confirm((left>0?left+' objective question(s) are unanswered.\n':'')+'Submit your mock now? You cannot change answers after this.'))finish('submitted')};
+/* ---------- practice on a finished live mock (not marked by the tutor, not server-timed) ---------- */
+const mcqCalc=(key,ans)=>{const n=MOCK.mcqCount||0,mk=MOCK.mcqMarks||0,rev=[];let ok=0;for(let i=1;i<=n;i++){const y=(ans.mcq||{})[i]||'',k=key[i]||'',g=!!y&&y===k;if(g)ok++;rev.push({q:i,your:y,key:k,ok:g})}return{ok,rev,score:ok*mk,max:n*mk}};
+async function practiceEntry(){
+ const t=Date.now();
+ if(MOCK.practice===false||t<=MOCK.endMs+25000)return say('<h1>Not available yet</h1><p>This mock can be practised after its live window closes'+(MOCK.practice===false?', but your tutor has not opened it for practice.':'.')+'</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>');
+ P=await CLOUD.getPractice(id,USER.uid);
+ if(P&&P.status!=='in-progress')return practiceResult();
+ if(P&&P.startedMs+MOCK.durationMin*60000>t)return startPractice(true);
+ if(P){A=Object.assign({mcq:{},written:{}},P.answers||{});return practiceFinish('timeup')}
+ say('<h1>'+esc(MOCK.title)+' <span class="pbadge">Practice</span></h1><p>'+esc(MOCK.subject)+' · '+MOCK.durationMin+' minutes</p><p>This live mock has finished, so you can practise it again. The timer runs on your own device. Objective answers are marked straight away with the answer key. <b>Written answers are saved but are not marked</b>; only live mocks are marked by your tutor.</p>','<div class="row"><button class="btn pri" id="go" style="background:#1f8f55;color:#fff;border-color:#1f8f55">Start practice</button><a class="btn" href="index.html">Not now</a></div>');
+ $('#go').onclick=()=>startPractice(false)}
+async function startPractice(resume){
+ say('<h1>Starting…</h1><p>Loading your question paper.</p>');
+ if(!resume){P={uid:USER.uid,mockId:id,title:MOCK.title,subject:MOCK.subject,status:'in-progress',startedMs:Date.now(),durationMin:MOCK.durationMin,answers:{mcq:{},written:{}},tries:((P&&P.tries)||0)+1};try{await CLOUD.savePractice(id,USER.uid,P)}catch(e){return say('<h1>Could not start</h1><p>'+esc(e.code||e.message)+'</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>')}}
+ locked=false;A=Object.assign({mcq:{},written:{}},P.answers||{});A.mcq=A.mcq||{};A.written=A.written||{};offset=0;deadline=P.startedMs+MOCK.durationMin*60000;
+ buildAnswers();$('#msg').classList.add('hide');$('#exam').classList.remove('hide');$('#tm').classList.remove('hide');$('#sub').classList.remove('hide');if(partsOf(MOCK).length)$('#wide').classList.remove('hide');
+ runTimer();
+ try{const bytes=await CLOUD.getPaper(id);await showPaper(bytes)}catch(e){$('#paper').innerHTML='<div class="warn" style="margin:20px">Could not load the question paper ('+esc(e.code||e.message)+').</div>'}}
+async function practiceFinish(status){
+ locked=true;clearInterval(tick);let key={};
+ try{key=await CLOUD.getPracticeKey(id)}catch(e){}
+ const c=mcqCalc(key,A);
+ P=Object.assign({},P,{answers:A,status,submittedMs:Date.now(),mcqOk:c.ok,mcqScore:c.score,mcqMax:c.max,mcqCount:MOCK.mcqCount||0});
+ try{await CLOUD.savePractice(id,USER.uid,P)}catch(e){}
+ practiceResult(key)}
+async function practiceResult(key){
+ locked=true;clearInterval(tick);$('#tm').classList.add('hide');$('#sub').classList.add('hide');$('#wide').classList.add('hide');
+ if(!key){try{key=await CLOUD.getPracticeKey(id)}catch(e){key={}}}
+ const c=mcqCalc(key,P.answers||{});
+ const rows=c.rev.map(x=>'<tr><td>'+x.q+'</td><td>'+esc(x.your||'–')+'</td><td>'+esc(x.key||'–')+'</td><td>'+(x.ok?'✓':'✗')+'</td></tr>').join('');
+ const wr=partsOf(MOCK).length?'<p>Your written answers are saved. They are not marked in practice mode, so compare them with the examiner answer or ask your tutor.</p>':'';
+ say('<h1>'+esc(MOCK.title)+' <span class="pbadge">Practice</span></h1>'+(c.max?'<div class="big">'+c.score+' / '+c.max+'</div><p>'+c.ok+' of '+(MOCK.mcqCount||0)+' objective questions correct ('+Math.round(c.score/c.max*100)+'%).</p>':'<p>This mock has no objective questions.</p>')+wr+(rows?'<div class="rv" style="max-height:45vh;overflow:auto"><table><thead><tr><th>Q</th><th>Your answer</th><th>Correct</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':''),'<div class="row"><button class="btn pri" id="again" style="background:#1f8f55;color:#fff;border-color:#1f8f55">Practise again</button><a class="btn" href="index.html">Back to my subjects</a></div>');
+ $('#again').onclick=()=>startPractice(false)}
 addEventListener('beforeunload',e=>{if(!locked&&MOCK&&deadline){e.preventDefault();e.returnValue=''}});
 </script>
 </body>

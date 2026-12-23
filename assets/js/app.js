@@ -123,9 +123,11 @@ async function enter(user){
 const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
 function mkModal(html){const o=document.createElement('div');o.className='mkov';o.innerHTML='<div class="mkbox">'+html+'</div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
 function viewResult(r){
- const rows=(r.review||[]).map(x=>`<tr><td>${esc(x.q)}</td><td>${esc(x.your||'–')}</td><td>${esc(x.key||'–')}</td><td>${x.ok?'✓':'✗'}</td></tr>`).join('');
- const o=mkModal(`<h2>${esc(r.title||'Mock result')}</h2><p class="mkbig">${esc(r.total)} / ${esc(r.max)}</p><p>Objective: ${esc(r.mcqScore)} / ${esc(r.mcqMax)}${r.writtenMax?` · Written: ${esc(r.writtenScore)} / ${esc(r.writtenMax)}`:''}</p>${r.overall?`<p style="white-space:pre-wrap"><b>Tutor comment:</b> ${esc(r.overall)}</p>`:''}${rows?`<div style="overflow:auto;max-height:40vh"><table class="mkt"><thead><tr><th>Q</th><th>Your answer</th><th>Correct</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:''}<div class="mkrow"><button class="mkb" id="mkx">Close</button></div>`);
- o.querySelector('#mkx').onclick=()=>o.remove()}
+ const pct=r.max?Math.round(r.total/r.max*100):0;
+ const rows=(r.review||[]).map(x=>`<tr><td>${esc(x.q)}</td><td>${esc(x.your||'–')}</td><td>${esc(x.key||'–')}</td><td>${x.ok?'✓':'✗'}</td><td>${x.marks!=null?esc(x.marks)+' / '+esc(x.max):''}</td></tr>`).join('');
+ const parts=(r.parts||[]).map(p=>`<div class="rvp"><div class="rvh"><b>${esc(p.label)}</b><span class="rvm">${esc(p.marks)} / ${esc(p.max)} marks</span></div>${p.text?`<details><summary>Question / requirement</summary><div class="rvq">${esc(p.text)}</div></details>`:''}<div class="rvl">Your answer</div><div class="rva">${p.answer?esc(p.answer):'<i>No answer given</i>'}</div>${p.feedback?`<div class="rvl">Tutor comment</div><div class="rvf">${esc(p.feedback)}</div>`:''}</div>`).join('');
+ const o=mkModal(`<h2>${esc(r.title||'Mock result')}</h2><p class="mkbig">${esc(r.total)} / ${esc(r.max)} <small style="font-size:16px;color:#5d6b82">(${pct}%)</small></p><p>Objective: ${esc(r.mcqScore)} / ${esc(r.mcqMax)}${r.writtenMax?` · Written: ${esc(r.writtenScore)} / ${esc(r.writtenMax)}`:''}</p>${r.overall?`<p style="white-space:pre-wrap"><b>Tutor comment:</b> ${esc(r.overall)}</p>`:''}${rows?`<h3 style="margin:14px 0 6px">Objective questions</h3><div style="overflow:auto;max-height:36vh"><table class="mkt"><thead><tr><th>Q</th><th>Your answer</th><th>Correct</th><th></th><th>Marks</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}${parts?`<h3 style="margin:14px 0 6px">Written answers and marks</h3>${parts}`:(r.writtenMax?'<p class="sub" style="color:#5d6b82">Your tutor’s per-answer detail is not available for this older result. Ask your tutor to release it again to see each answer with its marks.</p>':'')}<div class="mkrow"><button class="mkb" id="mkx">Close</button></div>`);
+ o.firstChild.classList.add('wide');o.querySelector('#mkx').onclick=()=>o.remove()}
 async function mockData(code){
  const [mocks,att,res]=await Promise.all([CLOUD.listMocks(code),CLOUD.myAttempts(U),CLOUD.myMockResults(U)]);
  const AT={},RS={};att.forEach(x=>AT[x.mockId]=x);res.forEach(x=>RS[x.mockId]=x);
@@ -134,7 +136,7 @@ function mockCard(m,AT,RS){
  const t=Date.now(),at=AT[m.id],rs=RS[m.id],open=t>=m.startMs&&t<=m.endMs;let st,btn='';
  if(rs){st='Result released: <b>'+esc(rs.total)+' / '+esc(rs.max)+'</b>';btn='<button class="mkb" data-r="'+esc(m.id)+'">View result</button>'}
  else if(at&&at.status!=='in-progress'){st='Submitted · waiting for your tutor to release marks'}
- else if(at){st=t<=m.endMs+20000?'In progress':'Time over · answers saved';btn=(t<=m.endMs?'<a class="mkb pri" href="mock.html?id='+encodeURIComponent(m.id)+'">Resume</a>':'')}
+ else if(at){const dl=at.deadlineAt&&at.deadlineAt.toMillis?at.deadlineAt.toMillis():m.endMs,live=t<=dl;st=live?(at.deadlineAt?'<b style="color:#0b6b3a">Unlocked by your tutor</b> · continue until '+fdt(dl):'In progress'):'Time over · answers saved';btn=(live?'<a class="mkb pri" href="mock.html?id='+encodeURIComponent(m.id)+'">Resume</a>':'')}
  else if(open){st='<b style="color:#0b6b3a">Open now</b> until '+fdt(m.endMs);btn='<a class="mkb pri" href="mock.html?id='+encodeURIComponent(m.id)+'">Start mock</a>'}
  else if(t<m.startMs){st='Opens '+fdt(m.startMs)}else{st='Closed '+fdt(m.endMs)}
  return `<div class="mkitem"><div><b>${esc(m.title)}</b><small>${esc(m.durationMin)} minutes · window ${fdt(m.startMs)} to ${fdt(m.endMs)}</small><span>${st}</span></div>${btn}</div>`}
@@ -147,13 +149,63 @@ async function openLive(code){
  if(CUR!==code||!$('#mkl'))return;
  $('#mkl').innerHTML=d.mocks.length?d.mocks.map(m=>mockCard(m,d.AT,d.RS)).join(''):'<div class="libnote"><b>No mocks yet for '+esc(code)+'.</b><br>When your tutor schedules a mock it will appear here.</div>';
  $('#mkl').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>viewResult(d.RS[b.dataset.r]))}
+/* Mock Exams: every live mock whose window has closed, to practise again */
+async function openMockExams(code){
+ const el=$('#subj');
+ el.innerHTML=`<button class="back" id="bk3">← Back to ${esc(code)}</button><div class="lib-h"><div><h1>${esc(code)} Mock Exams</h1><p class="lead" style="margin:4px 0 0">Live mocks move here after their window closes. Practise them again whenever you like. Objective answers are marked straight away; written answers are saved but not marked.</p></div></div>${code==='AA'?'<div class="mkitem" style="margin-bottom:10px"><div><b>AA built-in timed mocks</b><small>Question-bank mocks with an instant score, inside AA Exam Practice</small></div><button class="mkb" id="aaMk">Open AA mocks</button></div>':''}<div id="mkl" class="mklist"><p>Loading…</p></div>`;
+ $('#bk3').onclick=()=>openSub(code);scrollTo(0,0);
+ if($('#aaMk'))$('#aaMk').onclick=launchAA;
+ let d,pr=[];try{d=await mockData(code);pr=await CLOUD.myPractice(U)}catch(e){if(CUR===code&&$('#mkl'))$('#mkl').innerHTML='<p>Could not load mocks. Please check your internet and try again.</p>';return}
+ if(CUR!==code||!$('#mkl'))return;
+ const PR={};pr.forEach(x=>PR[x.mockId]=x);const t=Date.now();
+ const done=d.mocks.filter(m=>t>m.endMs+20000);
+ $('#mkl').innerHTML=done.length?done.map(m=>{
+  const p=PR[m.id],rs=d.RS[m.id],ok=m.practice!==false;
+  let st=ok?'Not practised yet':'Practice is not open for this mock';
+  if(p&&p.status!=='in-progress'){st='Last practice: '+(p.mcqMax?'<b>'+esc(p.mcqScore)+' / '+esc(p.mcqMax)+'</b> objective':'completed')+' · '+esc(p.tries||1)+' attempt'+((p.tries||1)===1?'':'s')}else if(p){st='Practice in progress'}
+  if(rs)st+='<br>Live result: <b>'+esc(rs.total)+' / '+esc(rs.max)+'</b>';
+  return `<div class="mkitem"><div><b>${esc(m.title)}</b><small>${esc(m.durationMin)} minutes · live window ended ${fdt(m.endMs)}</small><span>${st}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${rs?'<button class="mkb" data-r="'+esc(m.id)+'">Live result</button>':''}${ok?'<a class="mkb pri" href="mock.html?id='+encodeURIComponent(m.id)+'&practice=1">'+(p&&p.status==='in-progress'?'Continue':p?'Practise again':'Practise')+'</a>':''}</div></div>`}).join(''):'<div class="libnote"><b>No finished mocks yet for '+esc(code)+'.</b><br>When a live mock’s window closes it will appear here for practice.</div>';
+ $('#mkl').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>viewResult(d.RS[b.dataset.r]))}
+/* My Performance: one dashboard from live mock marks, mock practice, AA question practice and topic progress */
+async function openPerf(code){
+ const el=$('#subj'),sj=S.find(x=>x.c===code);
+ el.innerHTML=`<button class="back" id="bk3">← Back to ${esc(code)}</button><div class="lib-h"><div><h1>${esc(code)} My Performance</h1><p class="lead" style="margin:4px 0 0">Your marks, accuracy and progress in this subject.</p></div></div><div id="pf"><p>Loading…</p></div>`;
+ $('#bk3').onclick=()=>openSub(code);scrollTo(0,0);
+ let d={mocks:[],RS:{}},pr=[];try{d=await mockData(code);pr=(await CLOUD.myPractice(U)).filter(x=>x.subject===code)}catch(e){}
+ if(CUR!==code||!$('#pf'))return;
+ const pc=(a,b)=>b?Math.round(a/b*100):0,fmtT=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+' h '+m+' min':m+' min'};
+ const res=d.mocks.filter(m=>d.RS[m.id]).map(m=>({m,r:d.RS[m.id]})).sort((a,b)=>(a.r.releasedAt||0)-(b.r.releasedAt||0));
+ const prd=pr.filter(x=>x.status!=='in-progress'&&x.mcqMax);
+ let aa=null;
+ if(code==='AA'){try{const st=JSON.parse(localStorage.getItem('ash-aa-ot-v1-'+U)||'null');if(st&&Array.isArray(st.log)&&st.log.length)aa=st}catch(e){}}
+ const tpDone=ld('ash_prog_'+U+'_'+code,[]).length,tpAll=sj?sj.tp.length:0;
+ const kpi=(v,l,sub)=>`<div class="kpi"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+ const bars=(arr,mx)=>`<div class="pbars">${arr.map(x=>`<div class="pb1" title="${esc(x.t)}"><i style="height:${Math.max(3,Math.round(x.v/(mx||1)*100))}%;background:${x.c||'#08a8b0'}"></i><small>${esc(x.l)}</small></div>`).join('')}</div>`;
+ let h='<div class="kpis">';
+ h+=kpi(res.length?pc(res.reduce((a,x)=>a+x.r.total,0),res.reduce((a,x)=>a+x.r.max,0))+'%':'–','Live mock average',res.length+' released result'+(res.length===1?'':'s'));
+ h+=kpi(prd.length?pc(prd.reduce((a,x)=>a+x.mcqScore,0),prd.reduce((a,x)=>a+x.mcqMax,0))+'%':'–','Mock practice (objective)',prd.length+' practice attempt'+(prd.length===1?'':'s'));
+ if(code==='AA'){const L=aa?aa.log:[],ok=L.filter(x=>x.c).length;h+=kpi(L.length?pc(ok,L.length)+'%':'–','Question practice accuracy',L.length+' question'+(L.length===1?'':'s')+' attempted')}
+ h+=kpi(tpAll?pc(tpDone,tpAll)+'%':'–','Syllabus topics completed',tpDone+' of '+tpAll);
+ h+='</div>';
+ if(res.length){h+='<h3 class="ph">Live mock marks</h3>'+bars(res.map(x=>({v:pc(x.r.total,x.r.max),l:pc(x.r.total,x.r.max)+'%',t:x.m.title+': '+x.r.total+' / '+x.r.max})),100)+'<div class="mklist">'+res.slice().reverse().map(x=>`<div class="mkitem"><div><b>${esc(x.m.title)}</b><small>Objective ${esc(x.r.mcqScore)} / ${esc(x.r.mcqMax)}${x.r.writtenMax?' · Written '+esc(x.r.writtenScore)+' / '+esc(x.r.writtenMax):''}</small></div><div><b style="font-size:18px">${esc(x.r.total)} / ${esc(x.r.max)}</b> <button class="mkb" data-r="${esc(x.m.id)}">Details</button></div></div>`).join('')+'</div>'}
+ if(prd.length){h+='<h3 class="ph">Mock practice</h3><div class="mklist">'+prd.slice().sort((a,b)=>(b.submittedMs||0)-(a.submittedMs||0)).map(x=>`<div class="mkitem"><div><b>${esc(x.title)}</b><small>${esc(x.tries||1)} attempt${(x.tries||1)===1?'':'s'} · ${x.submittedMs?fdt(x.submittedMs):''}</small></div><b style="font-size:18px">${esc(x.mcqScore)} / ${esc(x.mcqMax)}</b></div>`).join('')+'</div>'}
+ if(aa){
+  const L=aa.log,days={};L.forEach(x=>{const k=new Date(x.t).toLocaleDateString('en-CA');(days[k]=days[k]||{n:0,c:0}).n++;if(x.c)days[k].c++});
+  const last=[];for(let i=13;i>=0;i--){const dt=new Date(Date.now()-i*864e5),k=dt.toLocaleDateString('en-CA'),v=days[k]||{n:0,c:0};last.push({v:v.n,l:dt.getDate()+'',t:dt.toDateString()+': '+v.n+' question'+(v.n===1?'':'s')+(v.n?', '+pc(v.c,v.n)+'% correct':''),c:v.n&&pc(v.c,v.n)<50?'#d97706':'#08a8b0'})}
+  const mx=Math.max(1,...last.map(x=>x.v)),pm=L.filter(x=>x.m==='practice'),mm=L.filter(x=>x.m==='mock');
+  h+='<h3 class="ph">Question practice, last 14 days</h3>'+bars(last,mx)+'<p class="sub" style="color:#5d6b82;font-size:12px;margin:4px 0 0">Bar height = questions answered that day. Amber = under 50% correct.</p>';
+  h+='<div class="kpis" style="margin-top:12px">'+kpi(pm.length?pc(pm.filter(x=>x.c).length,pm.length)+'%':'–','Practice mode accuracy',pm.length+' answered')+kpi(mm.length?pc(mm.filter(x=>x.c).length,mm.length)+'%':'–','Built-in mock accuracy',mm.length+' answered')+kpi(fmtT(L.reduce((a,x)=>a+(x.s||0),0)),'Time on questions')+'</div>';
+  if((aa.mocks||[]).length)h+='<h3 class="ph">AA built-in mocks</h3><div class="mklist">'+aa.mocks.slice().reverse().slice(0,8).map(x=>`<div class="mkitem"><div><b>${fdt(x.t)}</b><small>${esc(x.q)} questions · ${fmtT(x.secs)}</small></div><b style="font-size:18px">${esc(x.ok)} / ${esc(x.q)} (${pc(x.ok,x.q)}%)</b></div>`).join('')+'</div>'}
+ if(!res.length&&!prd.length&&!aa)h+=`<div class="libnote"><b>No ${esc(code)} results yet.</b><br>Your marks and accuracy will appear here after you finish a live mock (once your tutor releases the marks), practise a finished mock under Mock Exams${code==='AA'?', or answer questions in Practice Questions':''}.</div>`;
+ $('#pf').innerHTML=h;
+ $('#pf').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>viewResult(d.RS[b.dataset.r]))}
 /* on opening a subject: show how many mocks are open on the tile, and the start popup */
 async function loadMocks(code){
  if(!U||!window.CLOUD)return;let d;
  try{d=await mockData(code)}catch(e){return}
  if(CUR!==code)return;const t=Date.now();
  const live=d.mocks.filter(m=>t>=m.startMs&&t<=m.endMs&&!d.AT[m.id]);
- const resume=d.mocks.filter(m=>d.AT[m.id]&&d.AT[m.id].status==='in-progress'&&t<=m.endMs);
+ const resume=d.mocks.filter(m=>d.AT[m.id]&&d.AT[m.id].status==='in-progress'&&t<=(d.AT[m.id].deadlineAt&&d.AT[m.id].deadlineAt.toMillis?d.AT[m.id].deadlineAt.toMillis():m.endMs));
  const em=$('#liveEm');if(em)em.innerHTML=live.length?'<b style="color:#0b6b3a">'+live.length+' open now ›</b>':resume.length?'In progress ›':d.mocks.length?d.mocks.length+' mock'+(d.mocks.length===1?'':'s')+' ›':'Open ›';
  let seen={};try{seen=JSON.parse(sessionStorage.getItem('ash_mkseen')||'{}')}catch(e){}
  const m=live.find(x=>!seen[x.id]);
@@ -180,14 +232,14 @@ function openSub(code){
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
- <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Timed exam simulation','engine'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Accuracy and progress','engine']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+ <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
- el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  el.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{let d=ld(key,[]);const i=+c.dataset.i;d=c.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);sv(key,d);c.parentElement.classList.toggle('d',c.checked);upd()});
  scrollTo(0,0)}
 

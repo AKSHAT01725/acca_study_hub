@@ -36,7 +36,7 @@ async function open() {
     if (!info) { throw Object.assign(new Error('Not found'), { http: 404 }); }
     DOC = info;
     $('dl').href = fileUrl(); $('edl').href = fileUrl(); $('dl').setAttribute('download', info.file.split('/').pop()); $('edl').setAttribute('download', info.file.split('/').pop());
-    $('vt').textContent = info.title; document.title = info.title + ': ACCA Study Hub';
+    $('vt').textContent = info.title; document.title = 'ACCA Study Hub';
     $('vs').textContent = [(lib.subjects || {})[info.subject] || info.subject.toUpperCase(), info.group].filter(Boolean).join(' · ') + (info.size ? ' · ' + mb(info.size) : '');
     var task = pdfjsLib.getDocument({
       url: fileUrl(),

@@ -2,7 +2,7 @@
    Rebuild: see tools/cloud-src/README.txt */
 import {initializeApp} from 'firebase/app';
 import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile} from 'firebase/auth';
-import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp} from 'firebase/firestore';
+import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp,Timestamp,deleteField} from 'firebase/firestore';
 
 const app=initializeApp(window.FIREBASE_CONFIG);
 const auth=getAuth(app);
@@ -122,10 +122,20 @@ window.CLOUD={
  /* delete a mock: paper pieces, key, the mock itself; optionally every student's attempt, marks and result */
  async mockCounts(mockId){const c=async n=>(await getDocs(query(collection(db,n),where('mockId','==',mockId)))).size;return {attempts:await c('mockAttempts'),results:await c('mockResults')}},
  async deleteMock(mockId,withData){
-  if(withData){for(const n of ['mockAttempts','mockGrades','mockResults']){const q=await getDocs(query(collection(db,n),where('mockId','==',mockId)));for(const d of q.docs)await deleteDoc(d.ref)}}
+  if(withData){for(const n of ['mockAttempts','mockGrades','mockResults','mockPractice']){const q=await getDocs(query(collection(db,n),where('mockId','==',mockId)));for(const d of q.docs)await deleteDoc(d.ref)}}
   const ch=await getDocs(collection(db,'mocks',mockId,'chunks'));for(const d of ch.docs)await deleteDoc(d.ref);
   try{await deleteDoc(doc(db,'mockKeys',mockId))}catch(e){}
   await deleteDoc(doc(db,'mocks',mockId))},
+ /* admin: re-open an attempt the student submitted (or ran out of time on). They continue until deadlineMs. */
+ async unlockAttempt(id,deadlineMs){
+  await updateDoc(doc(db,'mockAttempts',id),{status:'in-progress',deadlineAt:Timestamp.fromMillis(deadlineMs),unlockedAt:serverTimestamp(),submittedAt:deleteField()});
+  try{await deleteDoc(doc(db,'mockResults',id))}catch(e){}
+  try{await updateDoc(doc(db,'mockGrades',id),{released:false})}catch(e){}},
+ /* practice attempts of a finished mock (student's own, not timed by the server, not marked by the tutor) */
+ async getPractice(mockId,uid){const d=await getDoc(doc(db,'mockPractice',mockId+'_'+uid));return d.exists()?d.data():null},
+ async myPractice(uid){const q=await getDocs(query(collection(db,'mockPractice'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
+ savePractice(mockId,uid,data){return setDoc(doc(db,'mockPractice',mockId+'_'+uid),Object.assign({uid,mockId,updatedAt:Date.now()},data))},
+ async getPracticeKey(mockId){const d=await getDoc(doc(db,'mockKeys',mockId));return d.exists()?d.data().key:{}},
  async releaseMock(id,res){await setDoc(doc(db,'mockResults',id),res);await updateDoc(doc(db,'mockGrades',id),{released:true,releasedAt:Date.now()})},
  async unreleaseMock(id){await deleteDoc(doc(db,'mockResults',id));await updateDoc(doc(db,'mockGrades',id),{released:false})},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},
