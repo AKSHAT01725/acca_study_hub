@@ -34,3 +34,10 @@ body{display:flex;flex-direction:column;font-family:"Segoe UI",system-ui,-apple-
 @media(max-width:700px){.vbn{font-size:14px}.vlogo{height:30px}.vtools button#fp,.vtools button#pr,.sep{display:none}.vtitle b{max-width:60vw}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
 :fullscreen .vbar{display:none}
+
+/* phones: toolbar in one scrolling row instead of 3 wrapped rows */
+@media(max-width:700px){
+ .vbar{gap:6px;padding:5px 8px}.vtitle{min-width:0;flex:1 1 40%}.vtitle small{display:none}
+ .vtools{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;-webkit-overflow-scrolling:touch}.vtools>*{flex:none}
+ .vtools button,.vb{padding:8px 11px;min-height:36px}
+}
