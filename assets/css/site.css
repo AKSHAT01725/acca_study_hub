@@ -106,4 +106,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
  .mkbox{padding:16px}.mkitem .mkb{padding:8px 12px}
 }
 @media(max-width:600px){.who .av{display:none}.brand b{font-size:15px}.brand{flex:1 1 auto;overflow:hidden}}
-@media(max-width:400px){.brand b{display:none}}
+@media(max-width:600px){.who span{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}}
+@media(max-width:400px){.brand b{font-size:14px}.brand img{height:30px}.who .out{padding:6px 8px}.top{padding:6px 8px;gap:6px}.who span{max-width:56px}}
+@media(max-width:600px){.brand{flex:none;overflow:visible}.who{flex:1 1 auto;min-width:0;justify-content:flex-end}.who span{flex:0 1 auto;min-width:0;max-width:110px}.brand b{font-size:14.5px}}
+@media(max-width:400px){.brand img{height:28px}.brand{gap:6px}.who{gap:4px}.who .out{padding:6px 7px;font-size:12px}.who span{font-size:12px}}
