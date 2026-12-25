@@ -53,7 +53,7 @@ $('#fLogin').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true)
  try{const u=await CLOUD.login($('#lid').value.trim(),$('#lpw').value,$('#rem').checked);await begin(u)}
  catch(x){note('#mL',CLOUD.nice(x))}busy(f,false)};
 $('#fForgot').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
- try{await CLOUD.reset($('#fid').value.trim());note('#mF','Reset link sent. Check your email inbox (and spam folder).',true)}
+ try{await CLOUD.reset($('#fid').value.trim());note('#mF','Reset link sent to '+$('#fid').value.trim()+'. Wait a minute, then check Inbox, Spam/Junk and Promotions. In Spam, press “Report not spam” so the link is clickable.',true)}
  catch(x){note('#mF',CLOUD.nice(x))}busy(f,false)};
 let LIB={subjects:{},documents:[],extra:[]};
 let CUR='';
