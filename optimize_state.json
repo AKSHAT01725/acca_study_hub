@@ -1,0 +1,350 @@
+{
+ "aa/aa-15-questions-and-keywords-one-page.pdf": {
+  "size_before": 337788,
+  "size_after": 338481,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-15-theory-answers-in-easy-paragraphs.pdf": {
+  "size_before": 351514,
+  "size_after": 352386,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-15-theory-exam-answers.pdf": {
+  "size_before": 366162,
+  "size_after": 367228,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-bpp-exam-kit.pdf": {
+  "size_before": 37540495,
+  "size_after": 40423500,
+  "ocr": true,
+  "status": "ok"
+ },
+ "aa/aa-aa-crqs-pack-2026.pdf": {
+  "size_before": 32535910,
+  "size_after": 32263712,
+  "ocr": true,
+  "status": "ok"
+ },
+ "aa/aa-aa-exam-kit-2025-26.pdf": {
+  "size_before": 4690673,
+  "size_after": 4729786,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-mock-3-answers.pdf": {
+  "size_before": 453206,
+  "size_after": 457062,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-mock-3-questions.pdf": {
+  "size_before": 418908,
+  "size_after": 421390,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-mock-b-march-2020.pdf": {
+  "size_before": 588576,
+  "size_after": 588273,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-mock-c-june-2020.pdf": {
+  "size_before": 482952,
+  "size_after": 482252,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-mock-d-june-2021.pdf": {
+  "size_before": 521743,
+  "size_after": 521164,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-ot-case-pack-2026.pdf": {
+  "size_before": 9285110,
+  "size_after": 8520315,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-pocket-notes-2025-26.pdf": {
+  "size_before": 1623140,
+  "size_after": 1633522,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-aa-theory-mock-1-december-2026.pdf": {
+  "size_before": 531083,
+  "size_after": 538300,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-audit-procedures-practice-to-pass.pdf": {
+  "size_before": 651138,
+  "size_after": 654800,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-audit-procedures-simplified.pdf": {
+  "size_before": 534913,
+  "size_after": 535849,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-audit-risk-and-response-revision-notes.pdf": {
+  "size_before": 868462,
+  "size_after": 882461,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-bookish-knowledge-all-parts-in-one-file.pdf": {
+  "size_before": 746093,
+  "size_after": 762499,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-chapter-3-corporate-governance.pdf": {
+  "size_before": 971524,
+  "size_after": 948455,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-control-mock-september-2026-60-marks.pdf": {
+  "size_before": 761991,
+  "size_after": 752930,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-full-mock-exam-100-marks.pdf": {
+  "size_before": 480900,
+  "size_after": 473554,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-ifrs-and-ias-standards-list.pdf": {
+  "size_before": 618777,
+  "size_after": 619408,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-internal-controls-revision-notes.pdf": {
+  "size_before": 1000089,
+  "size_after": 1021746,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-mock-exam-internal-controls-60-marks.pdf": {
+  "size_before": 368086,
+  "size_after": 337352,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-pre-december-2026-mock-solutions-and-marking-scheme.pdf": {
+  "size_before": 545001,
+  "size_after": 546856,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-progress-test-answers.pdf": {
+  "size_before": 846700,
+  "size_after": 849864,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-progress-test-questions.pdf": {
+  "size_before": 893303,
+  "size_after": 896557,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-read-the-mind-of-the-aa-marker.pdf": {
+  "size_before": 826824,
+  "size_after": 836577,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-review-and-reporting-notes.pdf": {
+  "size_before": 1442004,
+  "size_after": 1429635,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-review-and-reporting-revision-notes.pdf": {
+  "size_before": 706376,
+  "size_after": 712974,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-review-and-reporting-writing-notes.pdf": {
+  "size_before": 414012,
+  "size_after": 416811,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-substantive-procedures-revision-notes.pdf": {
+  "size_before": 943002,
+  "size_after": 962407,
+  "ocr": false,
+  "status": "ok"
+ },
+ "aa/aa-test-of-controls-sheet.pdf": {
+  "size_before": 1490399,
+  "size_after": 1519626,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-14-day-fm-study-plan-june-2026.pdf": {
+  "size_before": 325244,
+  "size_after": 325916,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-bpp-exam-kit-2023-24-p1.pdf": {
+  "size_before": 27265597,
+  "size_after": 27639149,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-bpp-exam-kit-2023-24-p2.pdf": {
+  "size_before": 23396531,
+  "size_after": 24151001,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-bpp-revision-kit-2020-21.pdf": {
+  "size_before": 4238519,
+  "size_after": 4188323,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-integrated-workbook-student-2024-25.pdf": {
+  "size_before": 8047267,
+  "size_after": 6252199,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-integrated-workbook-tutor-2024-25.pdf": {
+  "size_before": 6739565,
+  "size_after": 4941667,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-kaplan-revision-kit-2025-26.pdf": {
+  "size_before": 6603004,
+  "size_after": 6624782,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-plan-handwritten.pdf": {
+  "size_before": 273438,
+  "size_after": 242314,
+  "ocr": false,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p1.pdf": {
+  "size_before": 26393307,
+  "size_after": 21139094,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p2.pdf": {
+  "size_before": 25831519,
+  "size_after": 20120063,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p3.pdf": {
+  "size_before": 29742575,
+  "size_after": 23228402,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p4.pdf": {
+  "size_before": 28137675,
+  "size_after": 22104287,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p5.pdf": {
+  "size_before": 25856995,
+  "size_after": 21809788,
+  "ocr": true,
+  "status": "ok"
+ },
+ "fm/fm-fm-study-text-p6.pdf": {
+  "size_before": 24732699,
+  "size_after": 23782953,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-bpp-exam-kit-2024-25-p1.pdf": {
+  "size_before": 22144755,
+  "size_after": 21645660,
+  "ocr": false,
+  "status": "ok"
+ },
+ "pm/pm-pm-bpp-exam-kit-2024-25-p2.pdf": {
+  "size_before": 22922065,
+  "size_after": 23594687,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-bpp-exam-kit-2024-25-p3.pdf": {
+  "size_before": 18204398,
+  "size_after": 18746979,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-chapters-13-15-quick-revision-notes.pdf": {
+  "size_before": 1368705,
+  "size_after": 1369824,
+  "ocr": false,
+  "status": "ok"
+ },
+ "pm/pm-pm-exam-kit-2025-26.pdf": {
+  "size_before": 5103624,
+  "size_after": 5126522,
+  "ocr": false,
+  "status": "ok"
+ },
+ "pm/pm-pm-kaplan-exam-kit-2022.pdf": {
+  "size_before": 6400352,
+  "size_after": 6425333,
+  "ocr": false,
+  "status": "ok"
+ },
+ "pm/pm-pm-notes-by-jaimin-shah.pdf": {
+  "size_before": 7746538,
+  "size_after": 7748901,
+  "ocr": false,
+  "status": "ok"
+ },
+ "pm/pm-pm-study-text-p1.pdf": {
+  "size_before": 28521148,
+  "size_after": 24262626,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-study-text-p2.pdf": {
+  "size_before": 26559788,
+  "size_after": 21745575,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-study-text-p3.pdf": {
+  "size_before": 26599338,
+  "size_after": 23083586,
+  "ocr": true,
+  "status": "ok"
+ },
+ "pm/pm-pm-study-text-p4.pdf": {
+  "size_before": 25190463,
+  "size_after": 22801149,
+  "ocr": true,
+  "status": "ok"
+ }
+}

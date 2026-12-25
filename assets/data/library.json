@@ -1,8 +1,8 @@
 {
  "subjects": {
-  "aa": "Audit and Assurance (AA)",
   "fm": "Financial Management (FM)",
-  "pm": "Performance Management (PM)"
+  "pm": "Performance Management (PM)",
+  "aa": "Audit and Assurance (AA)"
  },
  "extra": [],
  "documents": [
@@ -15,7 +15,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-15-questions-and-keywords-one-page.pdf",
    "pages": 1,
-   "size": 337788,
+   "size": 338481,
    "thumb": "pdfs/thumbs/aa-15-questions-and-keywords-one-page.jpg",
    "tags": "keywords"
   },
@@ -28,7 +28,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-15-theory-answers-in-easy-paragraphs.pdf",
    "pages": 7,
-   "size": 351514,
+   "size": 352386,
    "thumb": "pdfs/thumbs/aa-15-theory-answers-in-easy-paragraphs.jpg",
    "tags": "theory"
   },
@@ -41,7 +41,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-15-theory-exam-answers.pdf",
    "pages": 13,
-   "size": 366162,
+   "size": 367228,
    "thumb": "pdfs/thumbs/aa-15-theory-exam-answers.jpg",
    "tags": "theory"
   },
@@ -54,7 +54,7 @@
    "group": "Practice Questions",
    "file": "pdfs/aa/aa-aa-bpp-exam-kit.pdf",
    "pages": 552,
-   "size": 37540495,
+   "size": 40423500,
    "thumb": "pdfs/thumbs/aa-aa-bpp-exam-kit.jpg",
    "tags": "bpp,exam kit"
   },
@@ -67,7 +67,7 @@
    "group": "Practice Questions",
    "file": "pdfs/aa/aa-aa-crqs-pack-2026.pdf",
    "pages": 247,
-   "size": 32535910,
+   "size": 32263712,
    "thumb": "pdfs/thumbs/aa-aa-crqs-pack-2026.jpg",
    "tags": "crq"
   },
@@ -80,7 +80,7 @@
    "group": "Practice Questions",
    "file": "pdfs/aa/aa-aa-exam-kit-2025-26.pdf",
    "pages": 696,
-   "size": 4690673,
+   "size": 4729786,
    "thumb": "pdfs/thumbs/aa-aa-exam-kit-2025-26.jpg",
    "tags": "exam kit"
   },
@@ -93,7 +93,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-mock-3-answers.pdf",
    "pages": 5,
-   "size": 453206,
+   "size": 457062,
    "thumb": "pdfs/thumbs/aa-aa-mock-3-answers.jpg",
    "tags": "mock,answers"
   },
@@ -106,7 +106,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-mock-3-questions.pdf",
    "pages": 6,
-   "size": 418908,
+   "size": 421390,
    "thumb": "pdfs/thumbs/aa-aa-mock-3-questions.jpg",
    "tags": "mock"
   },
@@ -119,7 +119,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-mock-b-march-2020.pdf",
    "pages": 12,
-   "size": 588576,
+   "size": 588273,
    "thumb": "pdfs/thumbs/aa-aa-mock-b-march-2020.jpg",
    "tags": "mock"
   },
@@ -132,7 +132,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-mock-c-june-2020.pdf",
    "pages": 12,
-   "size": 482952,
+   "size": 482252,
    "thumb": "pdfs/thumbs/aa-aa-mock-c-june-2020.jpg",
    "tags": "mock"
   },
@@ -145,7 +145,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-mock-d-june-2021.pdf",
    "pages": 12,
-   "size": 521743,
+   "size": 521164,
    "thumb": "pdfs/thumbs/aa-aa-mock-d-june-2021.jpg",
    "tags": "mock"
   },
@@ -158,7 +158,7 @@
    "group": "Practice Questions",
    "file": "pdfs/aa/aa-aa-ot-case-pack-2026.pdf",
    "pages": 77,
-   "size": 9285110,
+   "size": 8520315,
    "thumb": "pdfs/thumbs/aa-aa-ot-case-pack-2026.jpg",
    "tags": "ot case"
   },
@@ -171,7 +171,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-aa-pocket-notes-2025-26.pdf",
    "pages": 130,
-   "size": 1623140,
+   "size": 1633522,
    "thumb": "pdfs/thumbs/aa-aa-pocket-notes-2025-26.jpg",
    "tags": "pocket notes,syllabus"
   },
@@ -184,7 +184,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-aa-theory-mock-1-december-2026.pdf",
    "pages": 9,
-   "size": 531083,
+   "size": 538300,
    "thumb": "pdfs/thumbs/aa-aa-theory-mock-1-december-2026.jpg",
    "tags": "mock,theory"
   },
@@ -197,7 +197,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-audit-procedures-practice-to-pass.pdf",
    "pages": 20,
-   "size": 651138,
+   "size": 654800,
    "thumb": "pdfs/thumbs/aa-audit-procedures-practice-to-pass.jpg",
    "tags": "procedures"
   },
@@ -210,7 +210,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-audit-procedures-simplified.pdf",
    "pages": 2,
-   "size": 534913,
+   "size": 535849,
    "thumb": "pdfs/thumbs/aa-audit-procedures-simplified.jpg",
    "tags": "procedures"
   },
@@ -223,7 +223,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-audit-risk-and-response-revision-notes.pdf",
    "pages": 16,
-   "size": 868462,
+   "size": 882461,
    "thumb": "pdfs/thumbs/aa-audit-risk-and-response-revision-notes.jpg",
    "tags": "risk"
   },
@@ -236,7 +236,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-bookish-knowledge-all-parts-in-one-file.pdf",
    "pages": 30,
-   "size": 746093,
+   "size": 762499,
    "thumb": "pdfs/thumbs/aa-bookish-knowledge-all-parts-in-one-file.jpg",
    "tags": "bookish,knowledge"
   },
@@ -249,7 +249,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-chapter-3-corporate-governance.pdf",
    "pages": 30,
-   "size": 971524,
+   "size": 948455,
    "thumb": "pdfs/thumbs/aa-chapter-3-corporate-governance.jpg",
    "tags": "governance"
   },
@@ -262,7 +262,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-control-mock-september-2026-60-marks.pdf",
    "pages": 7,
-   "size": 761991,
+   "size": 752930,
    "thumb": "pdfs/thumbs/aa-control-mock-september-2026-60-marks.jpg",
    "tags": "mock,controls"
   },
@@ -275,7 +275,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-full-mock-exam-100-marks.pdf",
    "pages": 11,
-   "size": 480900,
+   "size": 473554,
    "thumb": "pdfs/thumbs/aa-full-mock-exam-100-marks.jpg",
    "tags": "mock"
   },
@@ -288,7 +288,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-ifrs-and-ias-standards-list.pdf",
    "pages": 2,
-   "size": 618777,
+   "size": 619408,
    "thumb": "pdfs/thumbs/aa-ifrs-and-ias-standards-list.jpg",
    "tags": "ifrs,ias,standards"
   },
@@ -301,7 +301,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-internal-controls-revision-notes.pdf",
    "pages": 20,
-   "size": 1000089,
+   "size": 1021746,
    "thumb": "pdfs/thumbs/aa-internal-controls-revision-notes.jpg",
    "tags": "controls"
   },
@@ -314,7 +314,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-mock-exam-internal-controls-60-marks.pdf",
    "pages": 7,
-   "size": 368086,
+   "size": 337352,
    "thumb": "pdfs/thumbs/aa-mock-exam-internal-controls-60-marks.jpg",
    "tags": "mock,controls"
   },
@@ -327,7 +327,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-pre-december-2026-mock-solutions-and-marking-scheme.pdf",
    "pages": 24,
-   "size": 545001,
+   "size": 546856,
    "thumb": "pdfs/thumbs/aa-pre-december-2026-mock-solutions-and-marking-scheme.jpg",
    "tags": "mock,solutions"
   },
@@ -340,7 +340,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-progress-test-answers.pdf",
    "pages": 20,
-   "size": 846700,
+   "size": 849864,
    "thumb": "pdfs/thumbs/aa-progress-test-answers.jpg",
    "tags": "progress test,answers"
   },
@@ -353,7 +353,7 @@
    "group": "Mock Exams",
    "file": "pdfs/aa/aa-progress-test-questions.pdf",
    "pages": 14,
-   "size": 893303,
+   "size": 896557,
    "thumb": "pdfs/thumbs/aa-progress-test-questions.jpg",
    "tags": "progress test"
   },
@@ -366,7 +366,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-read-the-mind-of-the-aa-marker.pdf",
    "pages": 18,
-   "size": 826824,
+   "size": 836577,
    "thumb": "pdfs/thumbs/aa-read-the-mind-of-the-aa-marker.jpg",
    "tags": "exam technique"
   },
@@ -379,7 +379,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-review-and-reporting-notes.pdf",
    "pages": 5,
-   "size": 1442004,
+   "size": 1429635,
    "thumb": "pdfs/thumbs/aa-review-and-reporting-notes.jpg",
    "tags": "reporting,opinion"
   },
@@ -392,7 +392,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-review-and-reporting-revision-notes.pdf",
    "pages": 7,
-   "size": 706376,
+   "size": 712974,
    "thumb": "pdfs/thumbs/aa-review-and-reporting-revision-notes.jpg",
    "tags": "reporting"
   },
@@ -405,7 +405,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-review-and-reporting-writing-notes.pdf",
    "pages": 2,
-   "size": 414012,
+   "size": 416811,
    "thumb": "pdfs/thumbs/aa-review-and-reporting-writing-notes.jpg",
    "tags": "reporting,writing"
   },
@@ -418,7 +418,7 @@
    "group": "Revision Notes",
    "file": "pdfs/aa/aa-substantive-procedures-revision-notes.pdf",
    "pages": 20,
-   "size": 943002,
+   "size": 962407,
    "thumb": "pdfs/thumbs/aa-substantive-procedures-revision-notes.jpg",
    "tags": "procedures"
   },
@@ -431,7 +431,7 @@
    "group": "Study Material",
    "file": "pdfs/aa/aa-test-of-controls-sheet.pdf",
    "pages": 37,
-   "size": 1490399,
+   "size": 1519626,
    "thumb": "pdfs/thumbs/aa-test-of-controls-sheet.jpg",
    "tags": "controls,tests of control"
   },
@@ -444,7 +444,7 @@
    "group": "Revision Notes",
    "file": "pdfs/fm/fm-14-day-fm-study-plan-june-2026.pdf",
    "pages": 1,
-   "size": 325244,
+   "size": 325916,
    "thumb": "pdfs/thumbs/fm-14-day-fm-study-plan-june-2026.jpg",
    "tags": "study plan"
   },
@@ -457,7 +457,7 @@
    "group": "Practice Questions",
    "file": "pdfs/fm/fm-fm-bpp-exam-kit-2023-24-p1.pdf",
    "pages": 242,
-   "size": 27265597,
+   "size": 27639149,
    "thumb": "pdfs/thumbs/fm-fm-bpp-exam-kit-2023-24-part-1-of-2-pages-1-242.jpg",
    "tags": "bpp,exam kit"
   },
@@ -470,7 +470,7 @@
    "group": "Practice Questions",
    "file": "pdfs/fm/fm-fm-bpp-exam-kit-2023-24-p2.pdf",
    "pages": 241,
-   "size": 23396531,
+   "size": 24151001,
    "thumb": "pdfs/thumbs/fm-fm-bpp-exam-kit-2023-24-part-2-of-2-pages-243-483.jpg",
    "tags": "bpp,exam kit"
   },
@@ -483,7 +483,7 @@
    "group": "Practice Questions",
    "file": "pdfs/fm/fm-fm-bpp-revision-kit-2020-21.pdf",
    "pages": 372,
-   "size": 4238519,
+   "size": 4188323,
    "thumb": "pdfs/thumbs/fm-fm-bpp-revision-kit-2020-21.jpg",
    "tags": "bpp,revision kit"
   },
@@ -496,7 +496,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-integrated-workbook-student-2024-25.pdf",
    "pages": 518,
-   "size": 8047267,
+   "size": 6252199,
    "thumb": "pdfs/thumbs/fm-fm-integrated-workbook-student-2024-25.jpg",
    "tags": "workbook"
   },
@@ -509,7 +509,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-integrated-workbook-tutor-2024-25.pdf",
    "pages": 440,
-   "size": 6739565,
+   "size": 4941667,
    "thumb": "pdfs/thumbs/fm-fm-integrated-workbook-tutor-2024-25.jpg",
    "tags": "workbook,answers"
   },
@@ -522,7 +522,7 @@
    "group": "Practice Questions",
    "file": "pdfs/fm/fm-fm-kaplan-revision-kit-2025-26.pdf",
    "pages": 502,
-   "size": 6603004,
+   "size": 6624782,
    "thumb": "pdfs/thumbs/fm-fm-kaplan-revision-kit-2025-26.jpg",
    "tags": "kaplan,revision kit"
   },
@@ -535,7 +535,7 @@
    "group": "Revision Notes",
    "file": "pdfs/fm/fm-fm-study-plan-handwritten.pdf",
    "pages": 1,
-   "size": 273438,
+   "size": 242314,
    "thumb": "pdfs/thumbs/fm-fm-study-plan-handwritten.jpg",
    "tags": "study plan"
   },
@@ -548,7 +548,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p1.pdf",
    "pages": 135,
-   "size": 26393307,
+   "size": 21139094,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-1-of-6-pages-1-135.jpg",
    "tags": "study text"
   },
@@ -561,7 +561,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p2.pdf",
    "pages": 135,
-   "size": 25831519,
+   "size": 20120063,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-2-of-6-pages-136-270.jpg",
    "tags": "study text"
   },
@@ -574,7 +574,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p3.pdf",
    "pages": 135,
-   "size": 29742575,
+   "size": 23228402,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-3-of-6-pages-271-405.jpg",
    "tags": "study text"
   },
@@ -587,7 +587,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p4.pdf",
    "pages": 135,
-   "size": 28137675,
+   "size": 22104287,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-4-of-6-pages-406-540.jpg",
    "tags": "study text"
   },
@@ -600,7 +600,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p5.pdf",
    "pages": 135,
-   "size": 25856995,
+   "size": 21809788,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-5-of-6-pages-541-675.jpg",
    "tags": "study text"
   },
@@ -613,7 +613,7 @@
    "group": "Study Material",
    "file": "pdfs/fm/fm-fm-study-text-p6.pdf",
    "pages": 135,
-   "size": 24732699,
+   "size": 23782953,
    "thumb": "pdfs/thumbs/fm-fm-study-text-part-6-of-6-pages-676-810.jpg",
    "tags": "study text"
   },
@@ -626,7 +626,7 @@
    "group": "Practice Questions",
    "file": "pdfs/pm/pm-pm-bpp-exam-kit-2024-25-p1.pdf",
    "pages": 173,
-   "size": 22144755,
+   "size": 21645660,
    "thumb": "pdfs/thumbs/pm-pm-bpp-exam-kit-2024-25-part-1-of-3-pages-1-173.jpg",
    "tags": "bpp,exam kit"
   },
@@ -639,7 +639,7 @@
    "group": "Practice Questions",
    "file": "pdfs/pm/pm-pm-bpp-exam-kit-2024-25-p2.pdf",
    "pages": 173,
-   "size": 22922065,
+   "size": 23594687,
    "thumb": "pdfs/thumbs/pm-pm-bpp-exam-kit-2024-25-part-2-of-3-pages-174-346.jpg",
    "tags": "bpp,exam kit"
   },
@@ -652,7 +652,7 @@
    "group": "Practice Questions",
    "file": "pdfs/pm/pm-pm-bpp-exam-kit-2024-25-p3.pdf",
    "pages": 171,
-   "size": 18204398,
+   "size": 18746979,
    "thumb": "pdfs/thumbs/pm-pm-bpp-exam-kit-2024-25-part-3-of-3-pages-347-517.jpg",
    "tags": "bpp,exam kit"
   },
@@ -665,7 +665,7 @@
    "group": "Revision Notes",
    "file": "pdfs/pm/pm-pm-chapters-13-15-quick-revision-notes.pdf",
    "pages": 12,
-   "size": 1368705,
+   "size": 1369824,
    "thumb": "pdfs/thumbs/pm-pm-chapters-13-15-quick-revision-notes.jpg",
    "tags": "chapters 13-15,performance measurement"
   },
@@ -678,7 +678,7 @@
    "group": "Practice Questions",
    "file": "pdfs/pm/pm-pm-exam-kit-2025-26.pdf",
    "pages": 488,
-   "size": 5103624,
+   "size": 5126522,
    "thumb": "pdfs/thumbs/pm-pm-exam-kit-2025-26.jpg",
    "tags": "exam kit"
   },
@@ -691,7 +691,7 @@
    "group": "Practice Questions",
    "file": "pdfs/pm/pm-pm-kaplan-exam-kit-2022.pdf",
    "pages": 543,
-   "size": 6400352,
+   "size": 6425333,
    "thumb": "pdfs/thumbs/pm-pm-kaplan-exam-kit-2022.jpg",
    "tags": "kaplan,exam kit"
   },
@@ -704,7 +704,7 @@
    "group": "Revision Notes",
    "file": "pdfs/pm/pm-pm-notes-by-jaimin-shah.pdf",
    "pages": 34,
-   "size": 7746538,
+   "size": 7748901,
    "thumb": "pdfs/thumbs/pm-pm-notes-by-jaimin-shah.jpg",
    "tags": "notes"
   },
@@ -717,7 +717,7 @@
    "group": "Study Material",
    "file": "pdfs/pm/pm-pm-study-text-p1.pdf",
    "pages": 145,
-   "size": 28521148,
+   "size": 24262626,
    "thumb": "pdfs/thumbs/pm-pm-study-text-part-1-of-4-pages-1-145.jpg",
    "tags": "study text"
   },
@@ -730,7 +730,7 @@
    "group": "Study Material",
    "file": "pdfs/pm/pm-pm-study-text-p2.pdf",
    "pages": 145,
-   "size": 26559788,
+   "size": 21745575,
    "thumb": "pdfs/thumbs/pm-pm-study-text-part-2-of-4-pages-146-290.jpg",
    "tags": "study text"
   },
@@ -743,7 +743,7 @@
    "group": "Study Material",
    "file": "pdfs/pm/pm-pm-study-text-p3.pdf",
    "pages": 145,
-   "size": 26599338,
+   "size": 23083586,
    "thumb": "pdfs/thumbs/pm-pm-study-text-part-3-of-4-pages-291-435.jpg",
    "tags": "study text"
   },
@@ -756,7 +756,7 @@
    "group": "Study Material",
    "file": "pdfs/pm/pm-pm-study-text-p4.pdf",
    "pages": 145,
-   "size": 25190463,
+   "size": 22801149,
    "thumb": "pdfs/thumbs/pm-pm-study-text-part-4-of-4-pages-436-580.jpg",
    "tags": "study text"
   }
