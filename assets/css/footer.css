@@ -1,0 +1,36 @@
+/* Site footer + legal pages (ACCA Study Hub) */
+#sf{text-align:left;background:#081a33;color:#c9d6ea;margin-top:36px;padding:36px 20px 18px;border-radius:22px 22px 0 0;font-size:14px;line-height:1.55}
+#sf .in{max-width:1180px;margin:0 auto}
+#sf a{color:#c9d6ea;text-decoration:none;transition:color .15s,transform .15s}
+#sf a:hover,#sf a:focus-visible{color:#5fd6dc}
+#sf .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.1fr;gap:28px}
+#sf h2{color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px;font-weight:700}
+#sf ul{list-style:none;margin:0;padding:0}#sf li{margin:0 0 9px}
+#sf .brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+#sf .brand img{height:52px;width:52px;background:#fff;border-radius:13px;padding:5px;object-fit:contain}
+#sf .brand b{display:block;color:#fff;font-size:18px;line-height:1.2}#sf .brand small{color:#9fb3d1;font-size:12.5px}
+#sf p{margin:0 0 10px}
+#sf .ct a{display:inline-flex;align-items:center;gap:8px;border:1px solid #29456f;border-radius:999px;padding:7px 14px;color:#fff}
+#sf .ct a:hover{border-color:#5fd6dc;background:#0d2a4f}
+#sf svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stu{display:none}body.in .stu{display:list-item}body.in .guest{display:none}
+#sf .note{margin-top:26px;border:1px solid #29456f;background:#0b2243;border-radius:14px;padding:16px 18px}
+#sf .note h3{margin:0 0 6px;color:#5fd6dc;font-size:15px}#sf .note p{margin:0;color:#dbe6f6;font-size:13.5px}
+#sf .copy{border-top:1px solid #1f3a63;margin-top:20px;padding-top:14px;text-align:center;font-size:12.5px;color:#9fb3d1}#sf .copy p{margin:2px 0}
+@media(max-width:900px){#sf .cols{grid-template-columns:1fr 1fr}#sf .cols>div:first-child{grid-column:1/-1}}
+@media(max-width:480px){#sf{padding:28px 16px 16px}#sf .cols{gap:22px 16px}}
+/* legal / info pages */
+.lp{margin:0;background:#fff;color:#0e1f3d;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.lh{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid #dbe4f0;background:#fff;position:sticky;top:0;z-index:20}
+.lh a.b{display:flex;align-items:center;gap:10px;text-decoration:none;color:#0b2a5b;font-weight:800;font-size:17px}.lh img{height:38px}.lh i{font-style:normal;color:#08a8b0}
+.lh nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.lh nav a{color:#0b2a5b;text-decoration:none;border:1px solid #dbe4f0;border-radius:999px;padding:6px 14px;font-size:14px}.lh nav a:hover{background:#f1f7fb}
+.lm{max-width:860px;margin:0 auto;padding:34px 20px 10px}
+.lm h1{color:#0b2a5b;font-size:clamp(25px,4vw,34px);line-height:1.25;margin:0 0 6px}.lm .upd{color:#5b6b86;font-size:13.5px;margin:0 0 22px}
+.lm h2{color:#0b2a5b;font-size:21px;margin:30px 0 8px;padding-top:6px;border-top:1px solid #eef2f8}.lm h2:first-of-type{border-top:0}
+.lm p,.lm li{color:#1d2c47}.lm ul{padding-left:22px}.lm a{color:#067b84}
+.lm .box{background:#f1f9fa;border:1px solid #bfe6ea;border-left:5px solid #08a8b0;border-radius:12px;padding:14px 18px;margin:16px 0}
+.lm .box.warn{background:#fff8e8;border-color:#f0d9a0;border-left-color:#d99a1a}
+.lm details{border:1px solid #dbe4f0;border-radius:12px;padding:12px 16px;margin:10px 0}.lm summary{cursor:pointer;font-weight:700;color:#0b2a5b}
+.lm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}.lm .grid div{border:1px solid #dbe4f0;border-radius:12px;padding:14px;background:#fff}
+@media(max-width:600px){.lh nav a:not(:first-child){display:none}.lm{padding:24px 16px 6px}}
+#sf .note{text-align:left}

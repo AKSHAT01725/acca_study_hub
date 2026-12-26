@@ -57,3 +57,9 @@ Limits to know: a student could photograph the screen; the site only makes copyi
 1. Publish the new `firestore.rules` (adds Suspend, Ban and Delete support; admins can delete usage records).
 2. Suspend / Ban block the student at login and at the next page load, and stop their saves. Unsuspend / Unban restores access.
 3. Delete removes the student's progress, usage, mock attempts, answers and marks. The Firebase login itself can only be removed in Firebase Console, Authentication, Users. Until you do, the email stays registered but the account is blocked as "deleted".
+
+## Update (Dec 26): footer, About and legal pages
+New pages: about-us, independence-disclaimer, terms, privacy, cookies, copyright, content-removal, contact, faq (all `.html`), plus `sitemap.xml` and `robots.txt`.
+The footer lives in `assets/js/footer.js`. To change the support email, edit `CONTACT_EMAIL` at the top of that file and re-run nothing else: the legal pages call the same address, so also search the .html files for `info.accastudyhub@gmail.com` and replace it.
+Student-only footer links (Practice Questions, Mock Examinations, Student Dashboard, level shortcuts) show only when a student is logged in.
+The legal texts are templates. Have them reviewed by a lawyer before relying on them.

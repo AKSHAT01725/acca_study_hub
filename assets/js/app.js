@@ -219,7 +219,7 @@ async function loadMocks(code){
 function pick(){
  closeAA();
  sv('ash_sub_'+U,null);sv('ash_lib_'+U,null);$('#subj').classList.add('hide');$('#pick').classList.remove('hide');
- $('#rows').innerHTML=LV.map((v,i)=>`<div class="lvl" style="--c:${v.c}"><i></i>${v.t} <small>· ${v.s}</small></div>
+ $('#rows').innerHTML=LV.map((v,i)=>`<div class="lvl" id="grp-${i}" style="--c:${v.c}"><i></i>${v.t} <small>· ${v.s}</small></div>
  <div class="grid ${v.k||''}">${S.filter(s=>s.l===i).map(s=>`<div class="card" tabindex="0" style="--c:${v.c}" data-c="${s.c}">
  <div class="in"><div class="f"><div><div class="code">${s.c}</div><h3>${s.n}</h3></div><span>Tap to flip ↻</span></div>
  <div class="b"><b>${s.c} · Key areas</b><ul>${s.tp.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul><button data-open="${s.c}">Open ${s.c} →</button></div></div></div>`).join('')}</div>`).join('');

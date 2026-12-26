@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /mock.html
+Disallow: /viewer.html
+Disallow: /pdfs/
+Sitemap: https://akshat01725.github.io/acca_study_hub/sitemap.xml
