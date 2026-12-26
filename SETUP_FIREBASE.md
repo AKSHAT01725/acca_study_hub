@@ -52,3 +52,8 @@ Limits to know: a student could photograph the screen; the site only makes copyi
 2. Replace the changed code files on GitHub (list in the delivery note). `assets/vendor/cloud.bundle.js` was rebuilt.
 3. Marks released BEFORE this update have no per-answer detail. In Admin → mock → open the attempt → "Withdraw release" → "Save & release" again to give the student the full answer-by-answer view.
 4. Per-mock switch "show under Mock Exams after the window closes" is in Edit mock (on by default, also for old mocks).
+
+## Update (Dec 26): new admin panel
+1. Publish the new `firestore.rules` (adds Suspend, Ban and Delete support; admins can delete usage records).
+2. Suspend / Ban block the student at login and at the next page load, and stop their saves. Unsuspend / Unban restores access.
+3. Delete removes the student's progress, usage, mock attempts, answers and marks. The Firebase login itself can only be removed in Firebase Console, Authentication, Users. Until you do, the email stays registered but the account is blocked as "deleted".

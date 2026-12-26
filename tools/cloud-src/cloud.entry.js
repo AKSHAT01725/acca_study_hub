@@ -20,6 +20,9 @@ const ERR={
  'auth/too-many-requests':'Too many attempts. Please wait a few minutes and try again.',
  'auth/network-request-failed':'No internet connection. Please try again.',
  'auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase yet.',
+ 'app/blocked-suspended':'Your account is suspended. Please contact your tutor.',
+ 'app/blocked-banned':'Your account has been blocked. Please contact your tutor.',
+ 'app/blocked-deleted':'This account has been removed. Please contact your tutor.',
  'auth/unauthorized-domain':'This website address is not added to Firebase Authorized domains.'
 };
 const nice=e=>ERR[e&&e.code]||('Something went wrong ('+((e&&e.code)||(e&&e.message)||'error')+').');
@@ -138,6 +141,19 @@ window.CLOUD={
  async getPracticeKey(mockId){const d=await getDoc(doc(db,'mockKeys',mockId));return d.exists()?d.data().key:{}},
  async releaseMock(id,res){await setDoc(doc(db,'mockResults',id),res);await updateDoc(doc(db,'mockGrades',id),{released:true,releasedAt:Date.now()})},
  async unreleaseMock(id){await deleteDoc(doc(db,'mockResults',id));await updateDoc(doc(db,'mockGrades',id),{released:false})},
+ /* ---- account status (admin) and student-site blocking ---- */
+ async userStatus(uid){try{const d=await getDoc(doc(db,'users',uid));const x=d.exists()?d.data():{};const kind=x.deleted?'deleted':x.banned?'banned':x.suspended?'suspended':'';return{blocked:!!kind,kind}}catch(e){return{blocked:false,kind:''}}},
+ setStatus(uid,status){const now=Date.now();return updateDoc(doc(db,'users',uid),{banned:status==='banned',bannedAt:status==='banned'?now:deleteField(),suspended:status==='suspended',suspendedAt:status==='suspended'?now:deleteField()})},
+ async deleteStudent(uid){
+  for(const n of ['usage','submissions','results','mockAttempts','mockGrades','mockResults','mockPractice','attempts']){
+   const q=await getDocs(query(collection(db,n),where('uid','==',uid)));
+   for(const d of q.docs){try{await deleteDoc(d.ref)}catch(e){console.warn('delete',n,e)}}}
+  for(const x of ['progress','aa']){try{await deleteDoc(doc(db,'users',uid,'state',x))}catch(e){}}
+  await updateDoc(doc(db,'users',uid),{deleted:true,deletedAt:Date.now(),banned:true,bannedAt:Date.now()})},
+ async studentMock(uid){
+  const g=async n=>{try{return (await getDocs(query(collection(db,n),where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}};
+  const [attempts,grades,results,practice]=await Promise.all([g('mockAttempts'),g('mockGrades'),g('mockResults'),g('mockPractice')]);
+  return{attempts,grades,results,practice}},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},
  async listUsage(){return (await getDocs(collection(db,'usage'))).docs.map(d=>d.data())}
 };

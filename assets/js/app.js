@@ -104,6 +104,8 @@ $('#logout').onclick=async()=>{closeAA();cloudFlush();aaFlush();try{await CLOUD.
 
 async function begin(user){
  /* bring saved progress from the cloud into this browser, then open the app */
+ const ss=await CLOUD.userStatus(user.uid);
+ if(ss.blocked){await CLOUD.logout();U=null;show('auth');const e=new Error('blocked');e.code='app/blocked-'+ss.kind;throw e}
  const st=await CLOUD.loadState(user.uid);
  Object.keys(st.data||{}).forEach(k=>{try{localStorage.setItem(k,st.data[k]);mem[k]=JSON.parse(st.data[k])}catch(e){}});
  if(st.aa&&st.aa.json){try{const key='ash-aa-ot-v1-'+user.uid,loc=JSON.parse(localStorage.getItem(key)||'null');if(!loc||(loc._ts||0)<=(st.aa.ts||0))localStorage.setItem(key,st.aa.json)}catch(e){}}
@@ -245,6 +247,6 @@ function openSub(code){
 
 loadLib().then(()=>{
  if(!window.CLOUD){note('#mL','Could not load the login service. Please refresh.');show('auth');return}
- CLOUD.onUser(async user=>{if(user){if(U!==user.uid)await begin(user)}else{U=null;show('auth')}})});
+ CLOUD.onUser(async user=>{if(user){if(U!==user.uid){try{await begin(user)}catch(x){if(x&&x.code&&String(x.code).indexOf('app/blocked')===0)note('#mL',CLOUD.nice(x));else throw x}}}else{U=null;show('auth')}})});
 
 })();

@@ -16,9 +16,10 @@ service cloud.firestore {
     }
     function isBanned(uid) {
       return exists(/databases/$(database)/documents/users/$(uid))
-        && get(/databases/$(database)/documents/users/$(uid)).data.get('banned', false) == true;
+        && (get(/databases/$(database)/documents/users/$(uid)).data.get('banned', false) == true
+            || get(/databases/$(database)/documents/users/$(uid)).data.get('suspended', false) == true);
     }
-    function banKeys() { return ['banned','bannedAt','bannedBy']; }
+    function banKeys() { return ['banned','bannedAt','bannedBy','suspended','suspendedAt','deleted','deletedAt']; }
 
     match /admins/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
@@ -51,6 +52,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.date == resource.data.date
         && request.resource.data.seconds - resource.data.seconds <= 600;
+      allow delete: if isAdmin();
     }
 
     // Section B written answers sent by students. Only admins can read them,

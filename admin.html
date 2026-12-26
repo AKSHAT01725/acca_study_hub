@@ -7,64 +7,142 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/icon.webp">
 <style>
-:root{--ink:#16202f;--muted:#5d6b82;--line:#dfe5ef;--brand:#0b2a5b;--bg:#f3f6fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--brand);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header b{font-size:17px}header .sp{flex:1}header a,header button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:7px 12px;font:inherit;text-decoration:none;cursor:pointer}
-main{max-width:1100px;margin:0 auto;padding:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 12px}
-input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0 10px}
-.go{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer}
-.hide{display:none!important}.err{color:#b42318;margin-top:8px}
-.login{max-width:380px;margin:60px auto}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{cursor:pointer;color:var(--muted);font-weight:600;user-select:none}.wrap{overflow-x:auto}
+:root{--ink:#16202f;--muted:#5d6b82;--line:#e3e8f1;--brand:#0b2a5b;--teal:#08a8b0;--bg:#f5f7fb;--ok:#0b8a4a;--warn:#b7791f;--bad:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,32,60,.04)}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:17px}h3{font-size:15px;margin:16px 0 8px}.sub{color:var(--muted);margin:0 0 12px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:4px 0 10px;background:#fff}
+.go{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:10px 16px;font:inherit;cursor:pointer}.go:hover{filter:brightness(1.12)}
+.hide{display:none!important}.err{color:var(--bad);margin-top:8px}
+.login{max-width:380px;margin:60px auto}.plain{padding:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{cursor:pointer;color:var(--muted);font-weight:600;user-select:none;font-size:12.5px;text-transform:none;background:#fafbfe}.wrap{overflow-x:auto}
 .stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:24px;display:block}
-.tabs{display:flex;gap:6px;margin:0 0 14px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-tr.clk{cursor:pointer}tr.clk:hover{background:#f3f7ff}.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}.p-sub{background:#fff2d6;color:#8a5a00}.p-gr{background:#e1ecff;color:#124a9c}.p-rel{background:#dcf5e6;color:#0b6b3a}
-.modal{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:50;overflow:auto;padding:20px}.mbox{background:#fff;border-radius:14px;max-width:880px;margin:0 auto;padding:20px}
+tr.clk{cursor:pointer}tr.clk:hover{background:#f3f8ff}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}.p-sub{background:#fff2d6;color:#8a5a00}.p-gr{background:#e1ecff;color:#124a9c}.p-rel{background:#dcf5e6;color:#0b6b3a}.p-bad{background:#fde4e1;color:#a52a1d}.p-mut{background:#eceff5;color:#4a566b}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:80;overflow:auto;padding:20px}.mbox{background:#fff;border-radius:14px;max-width:880px;margin:0 auto;padding:20px}
 .mbox h2{margin:0 0 4px}.req{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}.req .rq{color:var(--muted);font-size:13px;white-space:pre-wrap}
 .ans{background:#f6f8fc;border-radius:8px;padding:10px;white-space:pre-wrap;margin:8px 0;font-size:14px}.mk{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mk input{width:90px;margin:0}
 textarea{width:100%;min-height:60px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:6px 0}details{margin:6px 0}summary{cursor:pointer;color:var(--brand)}
-.btn2{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tools input{margin:0;max-width:280px}
+.btn2{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}.btn2:hover{background:#f1f5fd}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.tools input{margin:0;max-width:280px}.tools select{margin:0;width:auto}
+/* ---- shell ---- */
+#shell{display:flex;min-height:100vh}
+#side{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;z-index:60}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}.sb-brand img{height:38px}.sb-brand b{display:block;font-size:16px;color:var(--brand);line-height:1.15}.sb-brand small{color:var(--muted);font-size:12px}
+#side nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#2c3a52;text-decoration:none;cursor:pointer;margin:2px 0;position:relative;font-weight:500}
+#side nav a:hover{background:#f1f5fb}#side nav a.on{background:#e8f6f7;color:#06727a;font-weight:700}#side nav a.on:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--teal)}
+#side nav hr{border:0;border-top:1px solid var(--line);margin:10px 4px}
+svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}#side svg{width:19px;height:19px}.ic svg{width:19px;height:19px}.iconbtn svg{width:18px;height:18px}
+.badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;line-height:18px}.badge:empty{display:none}
+.sb-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px 8px}
+#mainc{flex:1;min-width:0}
+.topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:40}
+.topbar .search{flex:1;max-width:520px}.topbar .search input{margin:0;background:#f5f7fb}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px}.me small{display:block;color:var(--muted);font-size:11.5px;line-height:1.1}.me b{font-size:13px;line-height:1.1}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.iconbtn{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;cursor:pointer;color:var(--brand);display:flex;align-items:center}.iconbtn:hover{background:#f1f5fd}
+#burger{display:none}
+main{padding:20px;max-width:1280px}
+.ph{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.ph>div{flex:1;min-width:200px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}.kpi .ic svg{width:22px;height:22px}
+.kpi b{font-size:24px;line-height:1.1;display:block}.kpi span{color:var(--muted);font-size:12.5px}
+.c-teal{background:#e0f5f6;color:#06727a}.c-blue{background:#e4ecfb;color:#1d4fa8}.c-amber{background:#fdf0d5;color:#9a6a0b}.c-green{background:#dff4e7;color:#0b7a42}.c-red{background:#fde6e3;color:#b4372a}.c-purple{background:#eee7fb;color:#5b3aa6}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:#2c3a52}.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:6px}.bars div{flex:1;min-width:14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--teal)}.bars small{font-size:10.5px;color:var(--muted);margin-top:3px}
+.pager{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}.pager button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}.pager button:disabled{opacity:.4;cursor:default}
+.menu{position:absolute;right:8px;top:34px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(16,32,60,.16);z-index:30;min-width:170px;padding:5px;text-align:left}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font:inherit;cursor:pointer}.menu button:hover{background:#f1f5fb}.menu .dng{color:var(--bad)}
+td.act{position:relative;text-align:right;width:84px}
+.pf-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.pf-head .av{width:76px;height:76px;font-size:26px}
+.pf-meta{display:flex;gap:6px 22px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:6px}
+.pf-btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn-w{background:#fff;border:1px solid #d99a1a;color:#8a5a00;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}.btn-w:hover{background:#fff8e8}
+.btn-d{background:#fff;border:1px solid #d65b4d;color:#a52a1d;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}.btn-d:hover{background:#fff1ef}
+.ptabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 16px}.ptabs button{border:0;background:none;padding:11px 16px;font:inherit;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}.ptabs button.on{color:var(--brand);border-bottom-color:var(--teal);font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.acts button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;font:inherit}.acts button:hover{background:#f8faff}.acts b{display:block}.acts span{color:var(--muted);font-size:12.5px}
+.crumb{color:var(--muted);font-size:13px;margin-bottom:10px}.crumb a{color:var(--brand);cursor:pointer;text-decoration:none}
+.scrim{display:none}
+@media(max-width:900px){
+ #side{position:fixed;left:0;top:0;transform:translateX(-102%);transition:transform .2s;box-shadow:6px 0 24px rgba(0,0,0,.18)}#side.open{transform:none}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(10,20,40,.4);z-index:55}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px;gap:8px}.kpi .ic{width:34px;height:34px}.kpi b{font-size:19px}.kpi span{font-size:11.5px}
+ #burger{display:flex}.grid2{grid-template-columns:1fr}.topbar{padding:0 12px}main{padding:14px}.me div{display:none}.pf-btns{margin-left:0}
+}
 </style>
 </head>
 <body>
-<header><b>ACCA Study Hub · Admin</b><span class="sp"></span><span id="me"></span><a href="index.html">Student site</a><button id="out" class="hide" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></header>
-<main>
+<div class="plain">
  <div id="login" class="card login hide">
   <h1>Admin log in</h1><p class="sub">Only accounts marked as admin can see this page.</p>
   <form id="f"><label>Email<input id="em" type="email" required autocomplete="username"></label><label>Password<input id="pw" type="password" required autocomplete="current-password"></label>
   <button class="go">Log in</button><div id="le" class="err"></div></form>
  </div>
- <div id="denied" class="card hide"><h1>Not an admin account</h1><p class="sub">You are logged in as <b id="dm"></b>, but this account is not marked as admin yet. See SETUP_FIREBASE.md (step “Make an admin”).</p></div>
- <div id="dash" class="hide">
-  <div class="tabs"><button id="tS" class="on">Students &amp; usage</button><button id="tM">Marking <span id="tMn"></span></button><button id="tK">Timed mocks</button></div>
-  <div id="pS">
-  <div class="stats"><div class="stat"><span>Students</span><b id="sN">–</b></div><div class="stat"><span>Active today</span><b id="sA">–</b></div><div class="stat"><span>Total time today</span><b id="sT">–</b></div></div>
-  <div class="card" style="margin-top:16px">
-   <h1>Students and daily usage</h1><p class="sub">Active time only. Click a student for details (mocks, practice, usage). Click a column to sort.</p>
-   <div class="tools"><input id="q" type="search" placeholder="Search name or email…"><button class="go" id="rf">Refresh</button></div>
-   <div class="wrap"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="joined">Joined</th><th data-k="last">Last login</th><th data-k="today">Today</th><th data-k="week">Last 7 days</th><th data-k="all">All time</th></tr></thead><tbody id="tb"></tbody></table></div>
-   <p id="em2" class="sub"></p>
-  </div></div>
-  <div id="pK" class="hide"><div class="card">
-   <h1>Timed mock exams</h1><p class="sub">Upload a mock PDF for a subject and set when students may start it. Students see a popup when they open that subject. Time is checked on Firebase’s server clock.</p>
-   <div class="tools"><button class="go" id="nk">+ New mock</button><button class="btn2" id="rf3">Refresh</button></div>
-   <div class="wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Window</th><th>Duration</th><th>Status</th></tr></thead><tbody id="kb"></tbody></table></div>
-   <p id="em4" class="sub"></p>
-  </div></div>
-  <div id="pM" class="hide"><div class="card">
-   <h1>Section B marking</h1><p class="sub">Students’ written answers arrive here. Enter marks, save, then Release. The student sees nothing until you release.</p>
-   <div class="tools"><select id="fl" style="padding:9px;border-radius:8px;border:1px solid var(--line)"><option value="todo">Needs marking</option><option value="graded">Marked, not released</option><option value="released">Released</option><option value="all">All</option></select><button class="go" id="rf2">Refresh</button><button class="btn2" id="relAll">Release all marked</button></div>
-   <div class="wrap"><table><thead><tr><th>Student</th><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody id="mb"></tbody></table></div>
-   <p id="em3" class="sub"></p>
-  </div></div>
+ <div id="denied" class="card hide"><h1>Not an admin account</h1><p class="sub">You are logged in as <b id="dm"></b>, but this account is not marked as admin yet. See SETUP_FIREBASE.md (step “Make an admin”).</p><button class="btn2" id="out2">Log out</button></div>
+</div>
+<div id="dash" class="hide"><div id="shell">
+ <aside id="side">
+  <div class="sb-brand"><img src="assets/img/icon.webp" alt=""><div><b>ACCA Study Hub</b><small>Admin panel</small></div></div>
+  <nav>
+   <a data-nav="D"><i data-ic="home"></i>Dashboard</a>
+   <a data-nav="S" id="tS"><i data-ic="users"></i>Students</a>
+   <a data-nav="M" id="tM"><i data-ic="edit"></i>Section B marking <span id="tMn" class="badge"></span></a>
+   <a data-nav="K" id="tK"><i data-ic="clock"></i>Timed mocks</a>
+   <hr>
+   <a href="index.html"><i data-ic="globe"></i>Student site</a>
+  </nav>
+  <div class="sb-foot">Signed in as<br><b id="me"></b></div>
+ </aside>
+ <div class="scrim" id="scrim"></div>
+ <div id="mainc">
+  <div class="topbar">
+   <button class="iconbtn" id="burger" aria-label="Menu"><i data-ic="menu"></i></button>
+   <div class="search"><input id="gq" type="search" placeholder="Search students by name or email…"></div>
+   <div class="me"><span class="av" id="meav">A</span><div><b>Admin</b><small id="me2"></small></div>
+    <button id="out" class="iconbtn" title="Log out" aria-label="Log out"><i data-ic="logout"></i></button></div>
+  </div>
+  <main>
+   <section id="pD">
+    <div class="ph"><div><h1>Dashboard</h1><p class="sub" style="margin:0">Overview of students, usage and work waiting for you.</p></div><button class="btn2" id="rfD">Refresh</button></div>
+    <div class="kpis">
+     <div class="kpi"><span class="ic c-blue"><i data-ic="users"></i></span><div><b id="sN">–</b><span>Students</span></div></div>
+     <div class="kpi"><span class="ic c-green"><i data-ic="pulse"></i></span><div><b id="sA">–</b><span>Active today</span></div></div>
+     <div class="kpi"><span class="ic c-amber"><i data-ic="clock"></i></span><div><b id="sT">–</b><span>Learning time today</span></div></div>
+     <div class="kpi"><span class="ic c-red"><i data-ic="edit"></i></span><div><b id="dM">–</b><span>Section B to mark</span></div></div>
+     <div class="kpi"><span class="ic c-purple"><i data-ic="target"></i></span><div><b id="dK">–</b><span>Mocks open now</span></div></div>
+    </div>
+    <div class="grid2">
+     <div class="card"><h3 style="margin-top:0">Learning time, last 14 days</h3><div class="bars" id="dBars"></div><p class="sub" id="dBn" style="margin:8px 0 0;font-size:12px"></p></div>
+     <div class="card"><h3 style="margin-top:0">Newest students</h3><div id="dNew"></div></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Waiting for marking</h3><div id="dTodo"></div></div>
+   </section>
+   <section id="pS" class="hide">
+    <div class="ph"><div><h1>Students</h1><p class="sub" style="margin:0">Active time only. Click a student to open their profile.</p></div></div>
+    <div class="card">
+     <div class="tools"><input id="q" type="search" placeholder="Search name or email…">
+      <div class="chips" id="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="active">Active</button><button class="chip" data-f="suspended">Suspended</button><button class="chip" data-f="banned">Banned</button><button class="chip" data-f="deleted">Deleted</button></div>
+      <button class="btn2" id="rf" style="margin-left:auto">Refresh</button></div>
+     <div class="wrap"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="joined">Joined</th><th data-k="last">Last login</th><th data-k="today">Today</th><th data-k="week">Last 7 days</th><th data-k="all">All time</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+     <div class="pager"><span id="em2" class="sub" style="margin:0"></span><div><button id="pg1">‹ Prev</button> <span id="pgn"></span> <button id="pg2">Next ›</button></div></div>
+    </div>
+   </section>
+   <section id="pP" class="hide"></section>
+   <section id="pM" class="hide"><div class="ph"><div><h1>Section B marking</h1><p class="sub" style="margin:0">Students’ written answers arrive here. Enter marks, save, then release. The student sees nothing until you release.</p></div></div><div class="card">
+    <div class="tools"><select id="fl"><option value="todo">Needs marking</option><option value="graded">Marked, not released</option><option value="released">Released</option><option value="all">All</option></select><button class="go" id="rf2">Refresh</button><button class="btn2" id="relAll">Release all marked</button></div>
+    <div class="wrap"><table><thead><tr><th>Student</th><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody id="mb"></tbody></table></div>
+    <p id="em3" class="sub"></p></div></section>
+   <section id="pK" class="hide"><div class="ph"><div><h1>Timed mock exams</h1><p class="sub" style="margin:0">Upload a mock PDF for a subject and set when students may start it. Time is checked on Firebase’s server clock.</p></div></div><div class="card">
+    <div class="tools"><button class="go" id="nk">+ New mock</button><button class="btn2" id="rf3">Refresh</button></div>
+    <div class="wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Window</th><th>Duration</th><th>Status</th></tr></thead><tbody id="kb"></tbody></table></div>
+    <p id="em4" class="sub"></p></div></section>
+  </main>
  </div>
- <div id="modal" class="modal hide"><div class="mbox" id="mbox"></div></div>
-</main>
+</div></div>
+<div id="modal" class="modal hide"><div class="mbox" id="mbox"></div></div>
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/vendor/cloud.bundle.js"></script>
 <script>
@@ -77,37 +155,127 @@ var fd=function(t){return t&&t.toDate?t.toDate().toLocaleString([], {dateStyle:'
 var fn=function(n){return n?new Date(n).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'–'};
 var ts=function(t){return t&&t.toMillis?t.toMillis():0};
 function view(v){['login','denied','dash'].forEach(function(x){$('#'+x).classList.toggle('hide',x!==v)});$('#out').classList.toggle('hide',v==='login')}
+
+var ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.9.7 3 2.4 3.3 5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
+function icons(root){(root||document).querySelectorAll('i[data-ic]').forEach(function(e){e.outerHTML=ic(e.dataset.ic)})}
+var FILT='all',PG=1,PSZ=10,CURU=null;
+function stOf(u){return u.deleted?'deleted':u.banned?'banned':u.suspended?'suspended':'active'}
+function stPill(k){return {active:'<span class="pill p-rel">Active</span>',suspended:'<span class="pill p-sub">Suspended</span>',banned:'<span class="pill p-bad">Banned</span>',deleted:'<span class="pill p-mut">Deleted</span>'}[k]}
+function initials(n){n=(n||'?').trim();var p=n.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
 function draw(){
  var q=$('#q').value.trim().toLowerCase();
- var r=rows.filter(function(x){return !q||(x.name+' '+x.email).toLowerCase().indexOf(q)>-1}).sort(function(a,b){var A=a[sk],B=b[sk];if(typeof A==='string')return asc?A.localeCompare(B):B.localeCompare(A);return asc?A-B:B-A});
- $('#tb').innerHTML=r.map(function(x){return '<tr class="clk" data-u="'+esc(x.id)+'"><td>'+esc(x.name||'–')+'</td><td>'+esc(x.email)+'</td><td>'+fd(x.createdAt)+'</td><td>'+fd(x.lastLogin)+'</td><td>'+fm(x.today)+'</td><td>'+fm(x.week)+'</td><td>'+fm(x.all)+'</td></tr>'}).join('')||'<tr><td colspan="7">No students yet.</td></tr>';
- $('#em2').textContent=r.length+' student'+(r.length===1?'':'s');
- document.querySelectorAll('#tb tr.clk').forEach(function(t){t.onclick=function(){student(t.dataset.u)}});
+ var r=rows.filter(function(x){return (FILT==='all'||x.status===FILT)&&(!q||(x.name+' '+x.email).toLowerCase().indexOf(q)>-1)}).sort(function(a,b){var A=a[sk],B=b[sk];if(typeof A==='string')return asc?A.localeCompare(B):B.localeCompare(A);return asc?A-B:B-A});
+ var pages=Math.max(1,Math.ceil(r.length/PSZ));if(PG>pages)PG=pages;var cut=r.slice((PG-1)*PSZ,PG*PSZ);
+ $('#tb').innerHTML=cut.map(function(x){return '<tr class="clk" data-u="'+esc(x.id)+'"><td><b>'+esc(x.name||'–')+'</b></td><td>'+esc(x.email)+'</td><td>'+fd(x.createdAt)+'</td><td>'+fd(x.lastLogin)+'</td><td>'+fm(x.today)+'</td><td>'+fm(x.week)+'</td><td>'+fm(x.all)+'</td><td>'+stPill(x.status)+'</td><td class="act"><button class="iconbtn" data-v="'+esc(x.id)+'" title="Open profile" aria-label="Open profile" style="display:inline-flex">'+ic('eye')+'</button> <button class="iconbtn" data-m="'+esc(x.id)+'" title="More" aria-label="More actions" style="display:inline-flex">'+ic('dots')+'</button></td></tr>'}).join('')||'<tr><td colspan="9">No students match.</td></tr>';
+ $('#em2').textContent='Showing '+(r.length?(PG-1)*PSZ+1:0)+' to '+Math.min(PG*PSZ,r.length)+' of '+r.length+' student'+(r.length===1?'':'s');
+ $('#pgn').textContent='Page '+PG+' of '+pages;$('#pg1').disabled=PG<=1;$('#pg2').disabled=PG>=pages;
 }
+function rowMenu(btn,uid){
+ closeMenus();var u=rows.filter(function(r){return r.id===uid})[0];if(!u)return;
+ var m=document.createElement('div');m.className='menu';
+ m.innerHTML='<button data-a="view">Open profile</button>'+(u.status==='deleted'?'':(u.status==='suspended'?'<button data-a="unsuspend">Unsuspend</button>':u.status==='banned'?'':'<button data-a="suspend">Suspend</button>')+(u.status==='banned'?'<button data-a="unban">Unban</button>':'<button data-a="ban">Ban</button>')+'<button class="dng" data-a="delete">Delete account…</button>');
+ btn.parentNode.appendChild(m);
+ m.onclick=function(e){var a=e.target.dataset&&e.target.dataset.a;if(!a)return;e.stopPropagation();closeMenus();if(a==='view')profile(uid);else act(uid,a)}}
+function closeMenus(){document.querySelectorAll('.menu').forEach(function(m){m.remove()})}
+document.addEventListener('click',closeMenus);
+async function act(uid,a){
+ var u=rows.filter(function(r){return r.id===uid})[0];if(!u)return;var nm=u.name||u.email;
+ try{
+  if(a==='suspend'){if(!confirm('Suspend '+nm+'? They will be logged out and blocked from the student site until you unsuspend them.'))return;await CLOUD.setStatus(uid,'suspended')}
+  else if(a==='unsuspend'||a==='unban'){await CLOUD.setStatus(uid,'active')}
+  else if(a==='ban'){if(!confirm('Ban '+nm+'? They will be blocked permanently until you unban them.'))return;await CLOUD.setStatus(uid,'banned')}
+  else if(a==='delete'){
+   var t=prompt('This permanently deletes all data of '+nm+' (progress, usage, mock attempts, answers, marks).\n\nTo confirm, type their email exactly:\n'+u.email);
+   if(t===null)return;if(t.trim().toLowerCase()!==String(u.email).toLowerCase()){alert('The email did not match. Nothing was deleted.');return}
+   await CLOUD.deleteStudent(uid);alert('Deleted. To also free this email for sign-up, remove the user in Firebase Console, Authentication, Users.')}
+ }catch(e){alert('Could not do that: '+(e.code||e.message));return}
+ await load();if(CURU===uid&&!$('#pP').classList.contains('hide'))profile(uid)}
 async function load(){
  var td=new Date().toLocaleDateString('en-CA'),wk=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');
- var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage(),CLOUD.listSubmissions()]);USERS=res[0];USAGE=res[1];SUBS=res[2];var by={};
+ var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage(),CLOUD.listSubmissions(),CLOUD.listAllMocks()]);USERS=res[0];USAGE=res[1];SUBS=res[2];MOCKS=res[3].sort(function(a,b){return b.startMs-a.startMs});var by={};
  USAGE.forEach(function(u){var o=by[u.uid]||(by[u.uid]={today:0,week:0,all:0});o.all+=u.seconds||0;if(u.date>=wk)o.week+=u.seconds||0;if(u.date===td)o.today+=u.seconds||0});
- rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all}});
- $('#sN').textContent=rows.length;$('#sA').textContent=rows.filter(function(r){return r.today>0}).length;$('#sT').textContent=fm(rows.reduce(function(a,r){return a+r.today},0));draw();drawSubs();
+ rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all,status:stOf(u)}});
+ draw();drawSubs();drawMocks();drawDash();
 }
-/* ---- student detail ---- */
-async function student(uid){
- var u=rows.filter(function(r){return r.id===uid})[0]||{};
- openModal('<h2>'+esc(u.name||u.email)+'</h2><p class="sub">'+esc(u.email)+'</p><p>Loading…</p>');
- var st=await CLOUD.loadState(uid),S={};try{S=JSON.parse((st.aa&&st.aa.json)||'{}')}catch(e){}
- var log=S.log||[],ok=log.filter(function(l){return l.c}).length,mocks=(S.mocks||[]).slice().reverse();
- var us=USAGE.filter(function(x){return x.uid===uid}).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,14);
+function drawDash(){
+ var td=new Date().toLocaleDateString('en-CA'),live=rows.filter(function(r){return r.status!=='deleted'});
+ $('#sN').textContent=live.length;$('#sA').textContent=live.filter(function(r){return r.today>0}).length;$('#sT').textContent=fm(live.reduce(function(a,r){return a+r.today},0));
+ var todo=SUBS.filter(function(x){return x.status!=='graded'});$('#dM').textContent=todo.length;
+ var t=Date.now();$('#dK').textContent=MOCKS.filter(function(m){return m.published&&t>=m.startMs&&t<=m.endMs}).length;
+ var days=[],tot={};USAGE.forEach(function(u){tot[u.date]=(tot[u.date]||0)+(u.seconds||0)});
+ for(var i=13;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=d.toLocaleDateString('en-CA');days.push({k:k,l:d.getDate(),v:tot[k]||0})}
+ var mx=Math.max.apply(null,days.map(function(x){return x.v}).concat([1]));
+ $('#dBars').innerHTML=days.map(function(x){return '<div title="'+esc(x.k+': '+fm(x.v))+'"><i style="height:'+Math.max(2,Math.round(x.v/mx*100))+'%"></i><small>'+x.l+'</small></div>'}).join('');
+ $('#dBn').textContent='Total learning time of all students per day. Busiest day: '+fm(mx>1?mx:0)+'.';
+ $('#dNew').innerHTML=live.slice().sort(function(a,b){return b.joined-a.joined}).slice(0,6).map(function(x){return '<div class="tools" style="margin:0 0 8px;flex-wrap:nowrap;cursor:pointer" data-u="'+esc(x.id)+'"><span class="av" style="width:32px;height:32px;font-size:12px">'+esc(initials(x.name||x.email))+'</span><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">'+esc(x.name||x.email)+'</b><small class="sub" style="margin:0">Joined '+fd(x.createdAt)+'</small></div></div>'}).join('')||'<p class="sub">No students yet.</p>';
+ $('#dTodo').innerHTML=todo.length?'<div class="wrap"><table><tbody>'+todo.sort(function(a,b){return b.subAt-a.subAt}).slice(0,8).map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.name||x.email)+'</td><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td><span class="pill p-sub">Needs marking</span></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">Nothing waiting. All Section B answers are marked.</p>';
+ document.querySelectorAll('#dNew [data-u]').forEach(function(e){e.onclick=function(){profile(e.dataset.u)}});
+ document.querySelectorAll('#dTodo tr[data-g]').forEach(function(e){e.onclick=function(){grade(e.dataset.g)}});
+}
+
+
+function nav(t){
+ ['D','S','P','M','K'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
+ document.querySelectorAll('#side nav a[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===t||(t==='P'&&a.dataset.nav==='S'))});
+ $('#side').classList.remove('open');$('#scrim').classList.remove('open');scrollTo(0,0);
+ if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
+var PTAB='ovr';
+async function profile(uid){
+ closeModal();CURU=uid;nav('P');
+ var u=rows.filter(function(r){return r.id===uid})[0];if(!u){nav('S');return}
+ $('#pP').innerHTML='<div class="crumb"><a id="pb">Students</a> › Student profile</div><div class="card"><p class="sub">Loading…</p></div>';$('#pb').onclick=function(){nav('S')};
+ var S={},md={attempts:[],grades:[],results:[],practice:[]};
+ try{var st=await CLOUD.loadState(uid);S=JSON.parse((st.aa&&st.aa.json)||'{}')}catch(e){}
+ try{md=await CLOUD.studentMock(uid)}catch(e){}
+ if(CURU!==uid)return;
+ var log=S.log||[],ok=log.filter(function(l){return l.c}).length,aam=(S.mocks||[]).slice().reverse();
+ var done=md.attempts.filter(function(a){return a.status!=='in-progress'}).length;
+ var us=USAGE.filter(function(x){return x.uid===uid}).sort(function(a,b){return a.date<b.date?1:-1});
  var sb=SUBS.filter(function(x){return x.uid===uid}).sort(function(a,b){return b.subAt-a.subAt});
- var h='<h2>'+esc(u.name||u.email)+'</h2><p class="sub">'+esc(u.email)+' · joined '+fd(u.createdAt)+' · last login '+fd(u.lastLogin)+'</p>'+
- '<div class="stats"><div class="stat"><span>Section A answers</span><b>'+log.length+'</b></div><div class="stat"><span>Correct</span><b>'+(log.length?Math.round(ok/log.length*100)+'%':'–')+'</b></div><div class="stat"><span>Mocks taken</span><b>'+mocks.length+'</b></div><div class="stat"><span>Section B submitted</span><b>'+sb.length+'</b></div></div>'+
- '<h3>Mock exams (Section A)</h3>'+(mocks.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+mocks.map(function(m){return '<tr><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">No mocks yet.</p>')+
- '<h3>Section B</h3>'+(sb.length?'<div class="wrap"><table><tbody>'+sb.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">Nothing submitted.</p>')+
- '<h3>Daily usage (last 14 days)</h3>'+(us.length?'<div class="wrap"><table><tbody>'+us.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+fm(x.seconds)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">No usage yet.</p>')+
- '<div class="row"><button class="btn2" id="mx">Close</button></div>';
- openModal(h);$('#mx').onclick=closeModal;
- document.querySelectorAll('#mbox tr[data-g]').forEach(function(t){t.onclick=function(){grade(t.dataset.g)}});
-}
+ var mk=function(label,val,col,icn){return '<div class="kpi"><span class="ic '+col+'">'+ic(icn)+'</span><div><b>'+val+'</b><span>'+label+'</span></div></div>'};
+ var h='<div class="crumb"><a id="pb">Students</a> › Student profile</div>'+
+ '<div class="card"><div class="pf-head"><span class="av">'+esc(initials(u.name||u.email))+'</span><div style="min-width:0;flex:1"><div class="tools" style="margin:0"><h1 style="margin:0">'+esc(u.name||'(no name)')+'</h1>'+stPill(u.status)+'</div>'+
+ '<div class="pf-meta"><span>✉ '+esc(u.email)+'</span><span>Joined '+fd(u.createdAt)+'</span><span>Last login '+fd(u.lastLogin)+'</span></div></div>'+
+ '<div class="pf-btns">'+(u.status==='deleted'?'':(u.status==='suspended'?'<button class="btn2" data-a="unsuspend">Unsuspend</button>':u.status==='banned'?'':'<button class="btn-w" data-a="suspend">Suspend</button>')+(u.status==='banned'?'<button class="btn2" data-a="unban">Unban</button>':'<button class="btn-d" data-a="ban">Ban</button>')+'<button class="btn-d" data-a="delete">Delete account</button>')+'</div></div></div>'+
+ '<div class="kpis">'+mk('Total learning time',fm(u.all),'c-amber','clock')+mk('Questions attempted',log.length,'c-blue','book')+mk('Overall accuracy',log.length?Math.round(ok/log.length*100)+'%':'–','c-teal','target')+mk('Mocks completed',aam.length+done,'c-purple','edit')+mk('Correct answers',ok,'c-green','check')+mk('Incorrect answers',log.length-ok,'c-red','x')+'</div>'+
+ '<div class="ptabs" id="ptabs">'+[['ovr','Overview'],['mock','Mock history'],['secb','Section B'],['use','Daily usage'],['acc','Account']].map(function(t){return '<button data-t="'+t[0]+'" class="'+(PTAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="ptab"></div>';
+ $('#pP').innerHTML=h;$('#pb').onclick=function(){nav('S')};
+ $('#pP .pf-btns').onclick=function(e){var a=e.target.dataset&&e.target.dataset.a;if(a)act(uid,a)};
+ $('#ptabs').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;PTAB=t;document.querySelectorAll('#ptabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});ptab(u,S,md,us,sb,aam,log,ok)};
+ ptab(u,S,md,us,sb,aam,log,ok)}
+function mockOfId(id){return MOCKS.filter(function(m){return m.id===id})[0]}
+function ptab(u,S,md,us,sb,aam,log,ok){
+ var el=$('#ptab'),h='';
+ if(PTAB==='ovr'){
+  var days=[],by={};us.forEach(function(x){by[x.date]=x.seconds||0});
+  for(var i=13;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=d.toLocaleDateString('en-CA');days.push({k:k,l:d.getDate(),v:by[k]||0})}
+  var mx=Math.max.apply(null,days.map(function(x){return x.v}).concat([1]));
+  var pm=log.filter(function(l){return l.m==='practice'}),mm=log.filter(function(l){return l.m==='mock'}),pc=function(a){return a.length?Math.round(a.filter(function(l){return l.c}).length/a.length*100)+'%':'–'};
+  h='<div class="grid2"><div class="card"><h3 style="margin-top:0">Learning time, last 14 days</h3><div class="bars">'+days.map(function(x){return '<div title="'+esc(x.k+': '+fm(x.v))+'"><i style="height:'+Math.max(2,Math.round(x.v/mx*100))+'%"></i><small>'+x.l+'</small></div>'}).join('')+'</div></div>'+
+  '<div class="card"><h3 style="margin-top:0">Question practice (AA)</h3><p>Practice mode accuracy: <b>'+pc(pm)+'</b> <span class="sub">('+pm.length+' answered)</span></p><p>Built-in mock accuracy: <b>'+pc(mm)+'</b> <span class="sub">('+mm.length+' answered)</span></p><p>Time on questions: <b>'+fm(log.reduce(function(a,l){return a+(l.s||0)},0))+'</b></p><p class="sub" style="margin:0">Live mocks taken: '+md.attempts.length+' · Section B submitted: '+sb.length+'</p></div></div>'}
+ else if(PTAB==='mock'){
+  h='<div class="card"><h3 style="margin-top:0">Live mocks</h3>'+(md.attempts.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Subject</th><th>Started</th><th>State</th><th>Marks</th></tr></thead><tbody>'+md.attempts.sort(function(a,b){return ts(b.startedAt)-ts(a.startedAt)}).map(function(a){
+    var m=mockOfId(a.mockId)||{title:a.mockId,subject:''},r=md.results.filter(function(x){return x.mockId===a.mockId})[0],g=md.grades.filter(function(x){return x.mockId===a.mockId})[0];
+    var mk=r?'<span class="pill p-rel">Released '+esc(r.total)+' / '+esc(r.max)+'</span>':g?'<span class="pill p-gr">Marked · not released</span>':(a.status==='in-progress'?'<span class="pill p-mut">In progress</span>':'<span class="pill p-sub">Needs marking</span>');
+    return '<tr class="clk" data-mk="'+esc(a.mockId)+'"><td>'+esc(m.title)+'</td><td>'+esc(m.subject)+'</td><td>'+fd(a.startedAt)+'</td><td>'+esc(m.id?astat(m,a):a.status)+'</td><td>'+mk+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin:8px 0 0">Click a row to open that mock and mark this student.</p>':'<p class="sub" style="margin:0">No live mocks attempted.</p>')+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">Practice on finished mocks</h3>'+(md.practice.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Attempts</th><th>Objective score</th><th>Last</th></tr></thead><tbody>'+md.practice.map(function(p){return '<tr><td>'+esc(p.title||p.mockId)+'</td><td>'+esc(p.tries||1)+'</td><td>'+(p.status==='in-progress'?'In progress':(p.mcqMax?esc(p.mcqScore)+' / '+esc(p.mcqMax):'–'))+'</td><td>'+fn(p.submittedMs||p.updatedAt)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'+
+  '<div class="card"><h3 style="margin-top:0">AA built-in mocks</h3>'+(aam.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+aam.map(function(m){return '<tr><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'}
+ else if(PTAB==='secb'){
+  h='<div class="card">'+(sb.length?'<div class="wrap"><table><thead><tr><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody>'+sb.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">Nothing submitted.</p>')+'</div>'}
+ else if(PTAB==='use'){
+  var mx2=Math.max.apply(null,us.map(function(x){return x.seconds||0}).concat([1]));
+  h='<div class="card">'+(us.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Learning time</th><th style="width:50%"></th></tr></thead><tbody>'+us.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+fm(x.seconds)+'</td><td><div style="background:#e0f5f6;border-radius:5px;height:10px"><div style="width:'+Math.round((x.seconds||0)/mx2*100)+'%;background:var(--teal);height:10px;border-radius:5px"></div></div></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">No usage yet.</p>')+'</div>'}
+ else{
+  var k=u.status;
+  h='<div class="card"><div class="tools" style="margin:0 0 4px"><h3 style="margin:0">Account management</h3>'+stPill(k)+'</div><p class="sub">Manage this student’s access to the student site.</p><div class="acts">'+
+  (k==='deleted'?'<p class="sub">This account was deleted.</p>':
+   (k==='suspended'?'<button data-a="unsuspend"><span class="ic c-green kpi" style="border:0;padding:8px">'+ic('check')+'</span><div><b>Unsuspend account</b><span>Let the student log in again.</span></div></button>':k==='banned'?'':'<button data-a="suspend"><span class="ic c-amber kpi" style="border:0;padding:8px">'+ic('pause')+'</span><div><b>Suspend account</b><span>Temporarily block access to the platform.</span></div></button>')+
+   (k==='banned'?'<button data-a="unban"><span class="ic c-green kpi" style="border:0;padding:8px">'+ic('check')+'</span><div><b>Unban account</b><span>Restore access for this student.</span></div></button>':'<button data-a="ban"><span class="ic c-red kpi" style="border:0;padding:8px">'+ic('ban')+'</span><div><b>Ban account</b><span>Block access until you unban. Data is kept.</span></div></button>')+
+   '<button data-a="delete"><span class="ic c-red kpi" style="border:0;padding:8px">'+ic('trash')+'</span><div><b>Delete account</b><span>Permanently remove progress, usage, mocks and marks.</span></div></button>')+'</div></div>'}
+ el.innerHTML=h;
+ el.onclick=function(e){var b=e.target.closest('[data-a]');if(b){act(u.id,b.dataset.a);return}var r=e.target.closest('tr[data-g]');if(r){grade(r.dataset.g);return}r=e.target.closest('tr[data-mk]');if(r)manage(r.dataset.mk)}}
+
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.remove('hide');$('#modal').scrollTop=0}
 function closeModal(){$('#modal').classList.add('hide')}
 $('#modal').onclick=function(e){if(e.target.id==='modal')closeModal()};
@@ -265,19 +433,27 @@ function mgrade(m,a,key,g,backFn){KEYC=key;GC=g;
  if($('#wd'))$('#wd').onclick=async function(){try{await CLOUD.unreleaseMock(a.id);backFn()}catch(x){$('#ge').textContent=(x.code||x.message)}};
 }
 $('#nk').onclick=function(){mockForm()};$('#rf3').onclick=function(){loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})};
-function tab(t){$('#pS').classList.toggle('hide',t!=='S');$('#pM').classList.toggle('hide',t!=='M');$('#pK').classList.toggle('hide',t!=='K');$('#tS').classList.toggle('on',t==='S');$('#tM').classList.toggle('on',t==='M');$('#tK').classList.toggle('on',t==='K');if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
-$('#tS').onclick=function(){tab('S')};$('#tM').onclick=function(){tab('M')};$('#tK').onclick=function(){tab('K')};$('#fl').onchange=drawSubs;
-document.querySelectorAll('th[data-k]').forEach(function(t){t.onclick=function(){var k=t.dataset.k;asc=sk===k?!asc:false;sk=k;draw()}});
-$('#q').oninput=draw;
+function tab(t){nav(t)}
+document.querySelectorAll('#side nav a[data-nav]').forEach(function(a){a.onclick=function(){nav(a.dataset.nav)}});
+$('#burger').onclick=function(){$('#side').classList.add('open');$('#scrim').classList.add('open')};$('#scrim').onclick=function(){$('#side').classList.remove('open');$('#scrim').classList.remove('open')};
+$('#fl').onchange=drawSubs;
+document.querySelectorAll('#chips .chip').forEach(function(c){c.onclick=function(){FILT=c.dataset.f;PG=1;document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.toggle('on',x===c)});draw()}});
+$('#pg1').onclick=function(){PG--;draw()};$('#pg2').onclick=function(){PG++;draw()};
+$('#tb').onclick=function(e){var v=e.target.closest('[data-v]'),m=e.target.closest('[data-m]');if(v){e.stopPropagation();profile(v.dataset.v);return}if(m){e.stopPropagation();rowMenu(m,m.dataset.m);return}var r=e.target.closest('tr[data-u]');if(r)profile(r.dataset.u)};
+$('#gq').oninput=function(){$('#q').value=$('#gq').value;PG=1;nav('S');draw()};
+$('#rfD').onclick=function(){reload()};
+$('#out2').onclick=function(){CLOUD.logout()};
+document.querySelectorAll('th[data-k]').forEach(function(t){t.onclick=function(){var k=t.dataset.k;asc=sk===k?!asc:false;sk=k;PG=1;draw()}});
+$('#q').oninput=function(){PG=1;draw()};
 function reload(){load().catch(function(e){$('#em2').textContent='Could not load: '+(e.code||e.message)})}
 $('#rf').onclick=reload;$('#rf2').onclick=reload;
 $('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};
 $('#out').onclick=function(){CLOUD.logout()};
 CLOUD.onUser(async function(u){
  if(!u){view('login');return}
- $('#me').textContent=u.email;
+ $('#me').textContent=u.email;$('#me2').textContent=u.email;$('#meav').textContent=initials(u.displayName||u.email);
  if(!(await CLOUD.isAdmin(u.uid))){$('#dm').textContent=u.email;view('denied');return}
- view('dash');reload()});
+ view('dash');icons();nav('D');reload()});
 })();
 </script>
 </body>
