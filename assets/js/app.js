@@ -127,7 +127,7 @@ setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
 /* footer / deep links: index.html#practice etc. open the right screen once logged in */
 function route(){const h=location.hash.replace('#','');if(!U||!h)return;
  const m={subjects:()=>{pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)},home:()=>{pick();scrollTo(0,0)},
-  practice:()=>{openSub('AA');launchAA()},mocks:()=>{openSub('AA');openLive('AA')},progress:()=>{openSub('AA');openPerf('AA')},study:()=>{openSub('AA');openLib('notes')}};
+  practice:()=>{pick();practicePicker()},mocks:()=>{openSub('AA');openLive('AA')},progress:()=>{openSub('AA');openPerf('AA')},study:()=>{openSub('AA');openLib('notes')}};
  if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
 addEventListener('hashchange',route);
 async function enter(user){
@@ -164,6 +164,7 @@ async function listDoubts(code){
 CLOUD.getSettings().then(s=>{if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
 
 /* ================= student dashboard, planner, profile ================= */
+const PRACT=['AA','AFM','ATX','FR','PM','SBR'];/* subjects that have a practice page in /practice */
 const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
 const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
 const fmtMin=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'};
@@ -250,6 +251,11 @@ function drawProf(){
 
 /* ---------- timed mock exams (admin-scheduled) ---------- */
 const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+/* footer / deep link: choose a subject, then open that subject's practice */
+function practicePicker(){const list=PRACT.map(c=>S.find(s=>s.c===c)).filter(Boolean);
+ const o=mkModal(`<h2>Choose a subject</h2><p style="margin:0">Which subject do you want to practise?</p><div class="pkgrid">${list.map(s=>`<button type="button" class="pks" data-c="${esc(s.c)}"><b style="background:${lvColor(s.c)}">${esc(s.c)}</b><span>${esc(s.n)}</span></button>`).join('')}</div><button class="mkb" type="button" id="pkX">Cancel</button>`);
+ o.querySelectorAll('.pks').forEach(b=>b.onclick=()=>{o.remove();openSub(b.dataset.c);launchAA()});
+ o.querySelector('#pkX').onclick=()=>o.remove()}
 function mkModal(html){const o=document.createElement('div');o.className='mkov';o.innerHTML='<div class="mkbox">'+html+'</div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
 function viewResult(r){
  const pct=r.max?Math.round(r.total/r.max*100):0;
@@ -361,7 +367,7 @@ function openSub(code){
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
- <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&["AA", "AFM", "ATX", "FR", "PM", "SBR"].includes(code)),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+ <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&PRACT.includes(code)),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
