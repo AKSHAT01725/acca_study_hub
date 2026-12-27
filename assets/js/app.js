@@ -11,7 +11,7 @@ let aaPending=null,aaTimer=null;
 function aaFlush(){clearTimeout(aaTimer);if(!U||!aaPending)return;const p=aaPending;aaPending=null;CLOUD.saveAA(U,p.json,p.ts).catch(()=>{if(!aaPending)aaPending=p})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cloudFlush();aaFlush()}});addEventListener('pagehide',()=>{cloudFlush();aaFlush()});
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}};
-const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(U&&(k==='ash_sub_'+U||k==='ash_lib_'+U||k.indexOf('ash_prog_'+U+'_')===0))cloudQueue(k,v)};
+const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(U&&(k==='ash_sub_'+U||k==='ash_lib_'+U||k==='ash_plan_'+U||k==='ash_set_'+U||k.indexOf('ash_prog_'+U+'_')===0))cloudQueue(k,v)};
 const $=s=>document.querySelector(s);
 const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
 
@@ -85,13 +85,13 @@ function openLib(kind){
   $('#dl').innerHTML=list.length?groups.filter(x=>list.some(r=>(GROUP[r.cat]||r.group)===x)).map(x=>`<h3 class="gh">${esc(x)} <small>· ${list.filter(r=>(GROUP[r.cat]||r.group)===x).length}</small></h3><div class="docs">${list.filter(r=>(GROUP[r.cat]||r.group)===x).map(r=>`<button type="button" class="doc" data-id="${esc(r.id)}"><div class="pi"><img loading="lazy" alt="" src="${esc(r.thumb||'')}" onerror="this.replaceWith(document.createTextNode('PDF'))"></div><div><b>${esc(r.title)}</b><span>${esc(r.desc||'')}</span><em>${r.pages} page${r.pages===1?'':'s'} · ${fmtMB(r.size)}</em></div></button>`).join('')}</div>`).join(''):'<p class="empty">No PDFs match your search.</p>';
   $('#dl').querySelectorAll('.doc').forEach(b=>{const r=rows.find(x=>x.id===b.dataset.id);b.onclick=()=>viewPdf(r)})};
  $('#qs').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw();scrollTo(0,0)}
-function closeAA(){const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
+function closeAA(){const nv=$('#nav');nv&&nv.classList.remove('hide');const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
 function launchAA(){
  if(!U)return;
  const f=document.createElement('iframe');f.title='AA Exam Practice';
  f.src='practice/aa.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);f.addEventListener('load',()=>{try{CLOUD.watch(f.contentDocument)}catch(e){}setTimeout(pullGrades,1500)});
- document.querySelector('main').classList.add('hide');document.querySelector('footer').classList.add('hide');
+ document.querySelector('main').classList.add('hide');document.querySelector('footer').classList.add('hide');$('#nav').classList.add('hide');
  w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px';w.classList.remove('hide');scrollTo(0,0)}
 function aaSend(m){const f=document.querySelector('#aaWrap iframe');try{f&&f.contentWindow.postMessage(m,'*')}catch(e){}}
 function pullGrades(){if(!U)return;CLOUD.fetchResults(U).then(list=>{if(list&&list.length)aaSend({ash:'grades',list})}).catch(()=>{})}
@@ -150,6 +150,91 @@ async function listDoubts(code){
 
 /* ---------- announcement banner (set by admin) ---------- */
 CLOUD.getSettings().then(s=>{if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
+
+/* ================= student dashboard, planner, profile ================= */
+const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
+const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
+const fmtMin=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'};
+const lvColor=code=>{const s=S.find(x=>x.c===code);return s?LV[s.l].c:'#5b6b86'};
+function hideViews(){['pick','subj','plan','prof'].forEach(x=>$('#'+x).classList.add('hide'))}
+function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;closeAA();
+ if(v==='home'){pick()}else if(v==='subjects'){pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)}else if(v==='plan')openPlan();else openProf()});
+
+let DASHC=null;
+async function renderDash(){
+ const el=$('#dash');if(!el||!U)return;
+ const set=getSet();let td=0,ta=0;S.forEach(s=>{ta+=s.tp.length;td+=ld('ash_prog_'+U+'_'+s.c,[]).length});
+ const pct=ta?Math.round(td/ta*100):0;
+ let aa=null;try{aa=JSON.parse(localStorage.getItem('ash-aa-ot-v1-'+U)||'null')}catch(e){}
+ const L=aa&&Array.isArray(aa.log)?aa.log:[],q=L.length,ok=L.filter(x=>x.c).length,aaM=aa&&Array.isArray(aa.mocks)?aa.mocks.length:0;
+ const plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),tp=plan.filter(x=>x.d===today);
+ const ex=set.examDate?Math.ceil((new Date(set.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/DAYMS):null;
+ el.innerHTML=`<div class="dsh">
+  <div class="dc prog"><h2>Your learning progress</h2><div class="pg"><div class="ring" style="--p:${pct}"><b>${pct}%</b><small>syllabus</small></div>
+   <div class="pk3"><div><b>${q}</b><span>Questions attempted</span><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div><div><b id="dMk">–</b><span>Mocks completed</span></div><div><b id="dTm">–</b><span>Total study time</span></div></div></div>
+   <p class="dn">${td} of ${ta} syllabus topics ticked across all subjects.</p></div>
+  <div class="dc wk"><h2>Study time, last 7 days</h2><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
+  <div class="dc tdy"><h2>Today’s plan</h2>${tp.length?'<ul class="tl2">'+tp.slice(0,5).map(x=>`<li class="${x.done?'dn2':''}"><span class="chip2" style="background:${lvColor(x.s)}">${esc(x.s||'•')}</span>${esc(x.t)}</li>`).join('')+'</ul>'+(tp.length>5?`<p class="dn">+${tp.length-5} more</p>`:''):'<p class="dn">Nothing planned for today.</p>'}<button class="mkb" type="button" id="dPl">Open study planner</button></div>
+  <div class="dc exm"><h2>Exam countdown</h2>${ex==null?'<p class="dn">Set your exam date to see the days left.</p><button class="mkb" type="button" id="dEx">Set exam date</button>':`<div class="big">${ex>0?ex:ex===0?'Today':'–'}</div><p class="dn">${ex>0?'day'+(ex===1?'':'s')+' to go':ex===0?'Good luck!':'exam date has passed'}${set.examSubj?' · '+esc(set.examSubj):''}</p>`}</div></div>`;
+ $('#dPl').onclick=openPlan;const de=$('#dEx');if(de)de.onclick=openProf;
+ let us=[],rs=[],pr=[];try{[us,rs,pr]=await Promise.all([CLOUD.myUsage(U),CLOUD.myMockResults(U).catch(()=>[]),CLOUD.myPractice(U).catch(()=>[])])}catch(e){if($('#dWk'))$('#dWk').innerHTML='<p class="dn">Could not load study time.</p>';return}
+ if(!$('#dWk')||$('#dash')!==el)return;
+ const by={};let all=0;us.forEach(u=>{by[u.date]=(by[u.date]||0)+u.seconds;all+=u.seconds});
+ const days=[];for(let i=6;i>=0;i--){const t=Date.now()-i*DAYMS,k=dkey(t);days.push({k,l:new Date(t).toLocaleDateString([], {weekday:'short'}).slice(0,3),v:by[k]||0})}
+ const mx=Math.max(1,...days.map(x=>x.v));
+ $('#dWk').innerHTML=days.map(x=>`<div title="${esc(x.k+': '+fmtMin(x.v))}"><i style="height:${Math.max(3,Math.round(x.v/mx*100))}%"></i><small>${x.l}</small></div>`).join('');
+ const tdy=by[today]||0,gp=Math.min(100,Math.round(tdy/60/set.goal*100));
+ $('#dGb').style.width=gp+'%';$('#dGt').textContent='Today: '+fmtMin(tdy)+' of '+set.goal+' min goal'+(gp>=100?' ✓':'');
+ $('#dTm').textContent=fmtMin(all);
+ let st=0;for(let i=0;;i++){const k=dkey(Date.now()-i*DAYMS);if(by[k]>0)st++;else if(i===0)continue;else break}
+ $('#dMk').textContent=rs.length+pr.filter(x=>x.status!=='in-progress').length+aaM;
+ if(st>1){const g=document.createElement('small');g.className='streak';g.textContent='🔥 '+st+'-day study streak';$('#dGt').after(g)}}
+
+/* ---- study planner ---- */
+let PWK=0,PSEL=dkey(Date.now());
+const wkStart=off=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
+function openPlan(){closeAA();hideViews();$('#plan').classList.remove('hide');setNav('plan');drawPlan();scrollTo(0,0)}
+function drawPlan(){
+ const el=$('#plan'),plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),ws=wkStart(PWK);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return{d,k:dkey(d)}});
+ const wt=plan.filter(x=>x.d>=days[0].k&&x.d<=days[6].k),wd=wt.filter(x=>x.done).length,wp=wt.length?Math.round(wd/wt.length*100):0;
+ const lbl=days[0].d.toLocaleDateString([], {day:'numeric',month:'short'})+' – '+days[6].d.toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'});
+ const sel=PSEL,list=plan.filter(x=>x.d===sel).sort((a,b)=>(a.done-b.done)||a.id-b.id),over=plan.filter(x=>x.d<today&&!x.done);
+ const selD=new Date(sel+'T00:00:00').toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+ const item=x=>`<li class="${x.done?'dn2':''}"><label class="ck"><input type="checkbox" data-t="${x.id}" ${x.done?'checked':''}><span></span></label><div class="ti"><b>${esc(x.t)}</b><small>${x.s?`<em class="chip2" style="background:${lvColor(x.s)}">${esc(x.s)}</em>`:''}${x.m?x.m+' min':''}</small></div><button type="button" class="x" data-x="${x.id}" aria-label="Delete task">✕</button></li>`;
+ el.innerHTML=`<h1>Study Planner</h1><p class="lead">Plan your week, tick tasks off, and keep a steady routine.</p>
+ <div class="pwk"><div class="pwh"><button class="mkb" type="button" id="pPv" aria-label="Previous week">‹</button><b>${lbl}</b><button class="mkb" type="button" id="pNx" aria-label="Next week">›</button><button class="mkb" type="button" id="pTd">Today</button></div>
+ <div class="pdays">${days.map(x=>{const n=plan.filter(t=>t.d===x.k).length,dn=plan.filter(t=>t.d===x.k&&t.done).length;return `<button type="button" data-d="${x.k}" class="${x.k===sel?'on':''}${x.k===today?' td':''}"><small>${x.d.toLocaleDateString([], {weekday:'short'}).slice(0,3)}</small><b>${x.d.getDate()}</b><i class="${n?(dn===n?'all':'some'):''}"></i></button>`}).join('')}</div>
+ <div class="goal" style="margin-top:12px"><div class="gb"><i style="width:${wp}%"></i></div><span>${wd} of ${wt.length} tasks done this week${wt.length?' · '+wp+'%':''}</span></div></div>
+ ${over.length?`<div class="dc over"><h2>Overdue (${over.length})</h2><ul class="tl3">${over.slice(0,6).map(x=>`<li><span><b>${esc(x.t)}</b><small>${esc(x.d)}${x.s?' · '+esc(x.s):''}</small></span><button type="button" class="mkb" data-mv="${x.id}">Move to today</button></li>`).join('')}</ul></div>`:''}
+ <div class="dc"><h2>${esc(selD)}</h2>${list.length?`<ul class="tl3 chk">${list.map(item).join('')}</ul>`:'<p class="dn">No tasks for this day yet.</p>'}
+ <form id="pAdd" class="padd"><input id="pT" maxlength="120" placeholder="Add a task, e.g. Revise audit evidence" required><select id="pS"><option value="">General</option>${S.map(s=>`<option value="${s.c}">${s.c}</option>`).join('')}</select><input id="pM" type="number" min="5" max="600" step="5" placeholder="Min"><button class="mkb pri" type="submit">Add</button></form></div>`;
+ const save=p=>{sv('ash_plan_'+U,p);drawPlan()};
+ $('#pPv').onclick=()=>{PWK--;PSEL=dkey(wkStart(PWK));drawPlan()};$('#pNx').onclick=()=>{PWK++;PSEL=dkey(wkStart(PWK));drawPlan()};$('#pTd').onclick=()=>{PWK=0;PSEL=today;drawPlan()};
+ el.querySelectorAll('.pdays [data-d]').forEach(b=>b.onclick=()=>{PSEL=b.dataset.d;drawPlan()});
+ el.querySelectorAll('input[data-t]').forEach(c=>c.onchange=()=>save(plan.map(x=>x.id==c.dataset.t?Object.assign({},x,{done:c.checked}):x)));
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>save(plan.filter(x=>x.id!=b.dataset.x)));
+ el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>save(plan.map(x=>x.id==b.dataset.mv?Object.assign({},x,{d:today}):x)));
+ $('#pAdd').onsubmit=e=>{e.preventDefault();const t=$('#pT').value.trim();if(!t)return;save(plan.concat([{id:Date.now(),d:sel,t,s:$('#pS').value,m:parseInt($('#pM').value,10)||0,done:false}]))}}
+
+/* ---- profile and settings ---- */
+function openProf(){closeAA();hideViews();$('#prof').classList.remove('hide');setNav('prof');drawProf();scrollTo(0,0)}
+function drawProf(){
+ const set=getSet(),inf=CLOUD.accountInfo?CLOUD.accountInfo():{},fd2=s=>s?new Date(s).toLocaleDateString([], {dateStyle:'medium'}):'–';
+ $('#prof').innerHTML=`<h1>Profile &amp; Settings</h1><p class="lead">Manage your account, password and study preferences.</p>
+ <div class="pf2"><div class="dc"><div class="pid"><div class="av big">${esc(NAME.trim().charAt(0).toUpperCase())}</div><div><b>${esc(NAME)}</b><small>${esc(EMAIL)}</small><small>Member since ${fd2(inf.created)} · Last login ${fd2(inf.last)}</small></div></div>
+  <h3>Your name</h3><form id="fNm" class="frm"><input id="nmI" maxlength="60" value="${esc(NAME)}" required><button class="mkb pri" type="submit">Save name</button></form><span id="nmM" class="msg hide"></span></div>
+ <div class="dc"><h3 style="margin-top:0">Study settings</h3><form id="fSt" class="frm col"><label>Daily study goal<select id="stG">${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${m===+set.goal?'selected':''}>${m} minutes</option>`).join('')}</select></label>
+  <label>Exam subject<select id="stS"><option value="">Not set</option>${S.map(s=>`<option value="${s.c}" ${s.c===set.examSubj?'selected':''}>${s.c} · ${esc(s.n)}</option>`).join('')}</select></label>
+  <label>Exam date<input id="stD" type="date" value="${esc(set.examDate)}"></label><button class="mkb pri" type="submit">Save settings</button></form><span id="stM" class="msg hide"></span></div>
+ <div class="dc"><h3 style="margin-top:0">Change password</h3><form id="fPw" class="frm col" autocomplete="off"><label>Current password<input id="pwO" type="password" autocomplete="current-password" required></label><label>New password<input id="pwN" type="password" minlength="6" autocomplete="new-password" required></label><label>Repeat new password<input id="pwR" type="password" minlength="6" autocomplete="new-password" required></label><button class="mkb pri" type="submit">Update password</button></form><span id="pwM" class="msg hide"></span></div>
+ <div class="dc"><h3 style="margin-top:0">Help &amp; account</h3><div class="plinks"><a href="faq.html">FAQ</a><a href="contact.html">Contact us</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a></div><button class="mkb" type="button" id="pfOut" style="margin-top:14px">Log out</button></div></div>`;
+ const msg=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'')};
+ $('#fNm').onsubmit=async e=>{e.preventDefault();const n=$('#nmI').value.trim();if(!n)return;try{await CLOUD.updateName(n);NAME=n;$('#uname').textContent=n;$('#av').textContent=n.charAt(0).toUpperCase();$('#hello').textContent='Hello, '+n.split(' ')[0]+'! 👋';msg('#nmM','Name updated.',true);drawProf()}catch(x){msg('#nmM',CLOUD.nice(x))}};
+ $('#fSt').onsubmit=e=>{e.preventDefault();sv('ash_set_'+U,{goal:+$('#stG').value,examSubj:$('#stS').value,examDate:$('#stD').value});msg('#stM','Settings saved.',true)};
+ $('#fPw').onsubmit=async e=>{e.preventDefault();if($('#pwN').value!==$('#pwR').value){msg('#pwM',CLOUD.nice({code:'app/password-mismatch'}));return}try{await CLOUD.changePassword($('#pwO').value,$('#pwN').value);$('#fPw').reset();msg('#pwM','Password updated.',true)}catch(x){msg('#pwM',CLOUD.nice(x))}};
+ $('#pfOut').onclick=()=>$('#logout').click()}
 
 /* ---------- timed mock exams (admin-scheduled) ---------- */
 const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
@@ -248,18 +333,18 @@ async function loadMocks(code){
 
 function pick(){
  closeAA();
- sv('ash_sub_'+U,null);sv('ash_lib_'+U,null);$('#subj').classList.add('hide');$('#pick').classList.remove('hide');
+ sv('ash_sub_'+U,null);sv('ash_lib_'+U,null);$('#subj').classList.add('hide');$('#plan').classList.add('hide');$('#prof').classList.add('hide');$('#pick').classList.remove('hide');setNav('home');
  $('#rows').innerHTML=LV.map((v,i)=>`<div class="lvl" id="grp-${i}" style="--c:${v.c}"><i></i>${v.t} <small>· ${v.s}</small></div>
  <div class="grid ${v.k||''}">${S.filter(s=>s.l===i).map(s=>`<div class="card" tabindex="0" style="--c:${v.c}" data-c="${s.c}">
  <div class="in"><div class="f"><div><div class="code">${s.c}</div><h3>${s.n}</h3></div><span>Tap to flip ↻</span></div>
  <div class="b"><b>${s.c} · Key areas</b><ul>${s.tp.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul><button data-open="${s.c}">Open ${s.c} →</button></div></div></div>`).join('')}</div>`).join('');
  document.querySelectorAll('.card').forEach(c=>{c.onclick=e=>{const o=e.target.closest('[data-open]');if(o)return openSub(o.dataset.open);document.querySelectorAll('.card.flip').forEach(x=>x!==c&&x.classList.remove('flip'));c.classList.toggle('flip')};
-  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)openSub(c.dataset.c)}})}
+  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)openSub(c.dataset.c)}});renderDash()}
 
 function openSub(code){
  const s=S.find(x=>x.c===code),v=LV[s.l];CUR=code;sv('ash_sub_'+U,code);sv('ash_lib_'+U,null);
  const key='ash_prog_'+U+'_'+code,done=ld(key,[]);
- $('#pick').classList.add('hide');const el=$('#subj');el.classList.remove('hide');
+ $('#pick').classList.add('hide');$('#plan').classList.add('hide');$('#prof').classList.add('hide');setNav('home');const el=$('#subj');el.classList.remove('hide');
  const pct=()=>Math.round(ld(key,[]).length/s.tp.length*100);
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>

@@ -1,7 +1,7 @@
 /* Source of assets/vendor/cloud.bundle.js  (Firebase Auth + Firestore wrapper -> window.CLOUD)
    Rebuild: see tools/cloud-src/README.txt */
 import {initializeApp} from 'firebase/app';
-import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile} from 'firebase/auth';
+import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile,reauthenticateWithCredential,EmailAuthProvider,updatePassword} from 'firebase/auth';
 import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp,Timestamp,deleteField} from 'firebase/firestore';
 
 const app=initializeApp(window.FIREBASE_CONFIG);
@@ -17,6 +17,8 @@ const ERR={
  'auth/invalid-credential':'Incorrect email or password.',
  'auth/wrong-password':'Incorrect email or password.',
  'auth/user-not-found':'No account found with this email. Please sign up first.',
+ 'auth/requires-recent-login':'Please log out, log in again, then retry.',
+ 'app/password-mismatch':'The two new passwords do not match.',
  'auth/too-many-requests':'Too many attempts. Please wait a few minutes and try again.',
  'auth/network-request-failed':'No internet connection. Please try again.',
  'auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase yet.',
@@ -156,6 +158,11 @@ window.CLOUD={
   const g=async n=>{try{return (await getDocs(query(collection(db,n),where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}};
   const [attempts,grades,results,practice]=await Promise.all([g('mockAttempts'),g('mockGrades'),g('mockResults'),g('mockPractice')]);
   return{attempts,grades,results,practice}},
+ /* ---- student profile ---- */
+ async myUsage(uid){const q=await getDocs(query(collection(db,'usage'),where('uid','==',uid)));return q.docs.map(d=>{const x=d.data();return{date:x.date,seconds:x.seconds||0}})},
+ accountInfo(){const u=auth.currentUser;return u?{created:u.metadata.creationTime,last:u.metadata.lastSignInTime}:{}},
+ async updateName(name){const u=auth.currentUser;await updateProfile(u,{displayName:name});try{await updateDoc(doc(db,'users',u.uid),{name})}catch(e){}if(uInfo)uInfo.name=name},
+ async changePassword(oldPw,newPw){const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,oldPw));await updatePassword(u,newPw)},
  /* ---- site settings (public read, admin write) ---- */
  async getSettings(){try{const d=await getDoc(doc(db,'settings','site'));return d.exists()?d.data():{}}catch(e){return{}}},
  saveSettings(o){return setDoc(doc(db,'settings','site'),Object.assign({},o,{updatedAt:Date.now()}),{merge:true})},
