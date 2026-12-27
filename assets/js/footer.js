@@ -11,13 +11,13 @@
  +'<div class="ct"><a href="mailto:'+CONTACT_EMAIL+'" aria-label="Email ACCA Study Hub">'+I.mail+' '+CONTACT_EMAIL+'</a></div></div>'
  +'<nav aria-label="Quick links"><h2>Quick links</h2><ul>'
  +'<li><a href="index.html">Home</a></li><li><a href="about-us.html">About Us</a></li>'
- +'<li><a href="index.html">All ACCA Subjects</a></li>'
- +'<li class="stu"><a href="index.html">Practice Questions</a></li><li class="stu"><a href="index.html">Mock Examinations</a></li><li class="stu"><a href="index.html">Student Dashboard</a></li>'
+ +'<li><a href="index.html#subjects">All ACCA Subjects</a></li>'
+ +'<li class="stu"><a href="index.html#practice">Practice Questions</a></li><li class="stu"><a href="index.html#mocks">Mock Examinations</a></li><li class="stu"><a href="index.html#home">Student Dashboard</a></li>'
  +'<li class="guest"><a href="index.html">Log in / Create account</a></li>'
  +'<li><a href="'+CONTACT_PAGE+'">Contact Us</a></li></ul></nav>'
  +'<nav aria-label="Student resources"><h2>Student resources</h2><ul>'
  +'<li class="stu"><a href="index.html#grp-0">Applied Knowledge</a></li><li class="stu"><a href="index.html#grp-1">Applied Skills</a></li><li class="stu"><a href="index.html#grp-2">Strategic Professional</a></li>'
- +'<li class="stu"><a href="index.html">Study &amp; Practice</a></li><li class="stu"><a href="index.html">Learning Progress</a></li>'
+ +'<li class="stu"><a href="index.html#study">Study &amp; Practice</a></li><li class="stu"><a href="index.html#progress">Learning Progress</a></li>'
  +'<li><a href="faq.html">Frequently Asked Questions</a></li></ul></nav>'
  +'<nav aria-label="Legal and policies"><h2>Legal &amp; policies</h2><ul>'
  +'<li><a href="independence-disclaimer.html">Independence Disclaimer</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="privacy.html">Privacy Policy</a></li>'
@@ -27,10 +27,12 @@
  +'<div class="copy"><p>&copy; '+yr+' ACCA Study Hub. All Rights Reserved.</p><p>Independently operated student learning and practice platform.</p></div></div>';
  var f=document.createElement('footer');f.id='sf';f.setAttribute('aria-label','Site footer');f.innerHTML=h;
  document.body.appendChild(f);
- /* show student-only links when the student is logged in (the app section is visible) */
+ /* student-only links: shown when a login is remembered on this device (Firebase keeps it in browser storage) */
+ function remembered(){try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('firebase:authUser:')===0)return true;for(var j=0;j<sessionStorage.length;j++)if(sessionStorage.key(j).indexOf('firebase:authUser:')===0)return true}catch(e){}return false}
+ window.ashLoggedIn=remembered;
  var app=document.getElementById('app');
- function sync(){document.body.classList.toggle('in',!!app&&!app.classList.contains('hide'))}
- if(app){sync();new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']})}
+ function sync(){document.body.classList.toggle('in',app?!app.classList.contains('hide'):remembered())}
+ sync();if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
  /* jump to a level group when arriving from a footer link (after login) */
  function jump(){var m=location.hash.match(/^#(grp-\d)$/);if(!m)return;var t=document.getElementById(m[1]);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
  if(app)new MutationObserver(function(){setTimeout(jump,300)}).observe(app,{attributes:true,attributeFilter:['class']});

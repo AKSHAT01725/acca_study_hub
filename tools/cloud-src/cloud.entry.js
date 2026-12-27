@@ -48,14 +48,14 @@ window.CLOUD={
   let done;gate=new Promise(r=>done=r);
   try{
    try{const st=await getDoc(doc(db,'settings','site'));if(st.exists()&&st.data().signupsOpen===false)throw Object.assign(new Error('closed'),{code:'app/signups-closed'})}catch(e){if(e.code==='app/signups-closed')throw e}
-   await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+   await setPersistence(auth,browserLocalPersistence);
    const c=await createUserWithEmailAndPassword(auth,email,pw);
    await updateProfile(c.user,{displayName:name});
    try{await setDoc(doc(db,'users',c.user.uid),{name,email:c.user.email,createdAt:serverTimestamp(),lastLogin:serverTimestamp()},{merge:true})}catch(e){console.warn('profile save',e)}
    return c.user;
   }finally{done()}},
  async login(email,pw,remember){
-  await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
+  await setPersistence(auth,browserLocalPersistence);
   const c=await signInWithEmailAndPassword(auth,email,pw);
   try{await setDoc(doc(db,'users',c.user.uid),{name:c.user.displayName||'',email:c.user.email,lastLogin:serverTimestamp()},{merge:true})}catch(e){}
   return c.user},

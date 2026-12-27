@@ -114,3 +114,4 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 /* doubts + announcement */
 .dq label{display:block;font-weight:600;font-size:14px;margin:8px 0}.dq input,.dq textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #cfd8e6;border-radius:8px;font:inherit}.dq textarea{min-height:130px}
 .ann{background:#e6f0ff;color:#0b2a5b;border-bottom:1px solid #bcd2f5;padding:10px 16px;text-align:center;font-size:14px;font-weight:600}.ann.warn{background:#fff4d6;color:#7a4b00;border-color:#f0d58a}
+#boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#0b2a5b;font-weight:600;background:#f4f7fc}#boot img{width:64px;height:64px;animation:bp 1.2s ease-in-out infinite}@keyframes bp{50%{transform:scale(1.1);opacity:.7}}

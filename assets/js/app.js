@@ -38,7 +38,7 @@ const S=[
  [3,'AAA','Advanced Audit and Assurance',['Quality control & ethics','Planning & risk','Evidence & specialist areas','Reporting & assurance']]
 ].map(a=>({l:a[0],c:a[1],n:a[2],tp:a[3]}));
 
-const show=id=>{['auth','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))};
+const show=id=>{const b=$('#boot');if(b)b.remove();['auth','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))};
 const note=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'')};
 const tab=t=>{$('#fLogin').classList.toggle('hide',t!=='login');$('#fSign').classList.toggle('hide',t!=='signup');$('#fForgot').classList.toggle('hide',t!=='forgot');$('#tabs').classList.toggle('hide',t==='forgot');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.msg').forEach(m=>m.className='msg hide')};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -50,7 +50,7 @@ $('#fSign').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
  try{const u=await CLOUD.signup($('#sn').value.trim(),$('#sid').value.trim(),$('#spw').value,true);await begin(u)}
  catch(x){note('#mS',CLOUD.nice(x))}busy(f,false)};
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
- try{const u=await CLOUD.login($('#lid').value.trim(),$('#lpw').value,$('#rem').checked);await begin(u)}
+ try{const u=await CLOUD.login($('#lid').value.trim(),$('#lpw').value,true);await begin(u)}
  catch(x){note('#mL',CLOUD.nice(x))}busy(f,false)};
 $('#fForgot').onsubmit=async e=>{e.preventDefault();const f=e.target;busy(f,true);
  try{await CLOUD.reset($('#fid').value.trim());note('#mF','Reset link sent to '+$('#fid').value.trim()+'. Wait a minute, then check Inbox, Spam/Junk and Promotions. In Spam, press “Report not spam” so the link is clickable.',true)}
@@ -110,6 +110,14 @@ async function begin(user){
  Object.keys(st.data||{}).forEach(k=>{try{localStorage.setItem(k,st.data[k]);mem[k]=JSON.parse(st.data[k])}catch(e){}});
  if(st.aa&&st.aa.json){try{const key='ash-aa-ot-v1-'+user.uid,loc=JSON.parse(localStorage.getItem(key)||'null');if(!loc||(loc._ts||0)<=(st.aa.ts||0))localStorage.setItem(key,st.aa.json)}catch(e){}}
  enter(user)}
+
+setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
+/* footer / deep links: index.html#practice etc. open the right screen once logged in */
+function route(){const h=location.hash.replace('#','');if(!U||!h)return;
+ const m={subjects:()=>{pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)},home:()=>{pick();scrollTo(0,0)},
+  practice:()=>{openSub('AA');launchAA()},mocks:()=>{openSub('AA');openLive('AA')},progress:()=>{openSub('AA');openPerf('AA')},study:()=>{openSub('AA');openLib('notes')}};
+ if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
+addEventListener('hashchange',route);
 async function enter(user){
  if(U===user.uid&&!$('#app').classList.contains('hide'))return;
  U=user.uid;EMAIL=user.email||'';NAME=user.displayName||(user.email||'Student').split('@')[0];
@@ -118,7 +126,7 @@ async function enter(user){
  CLOUD.startUsage(user);
  CLOUD.isAdmin(user.uid).then(ok=>$('#adminLink').classList.toggle('hide',!ok));
  const cur=ld('ash_sub_'+U,null),lib=ld('ash_lib_'+U,null);
- if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app')}
+ if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app');route()}
 
 
 /* ---------- ask a doubt (question to the tutor) ---------- */
