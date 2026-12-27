@@ -50,7 +50,7 @@ main{padding:20px;max-width:1280px}
 .kpi .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}.kpi .ic svg{width:22px;height:22px}
 .kpi b{font-size:24px;line-height:1.1;display:block}.kpi span{color:var(--muted);font-size:12.5px}
 .c-teal{background:#e0f5f6;color:#06727a}.c-blue{background:#e4ecfb;color:#1d4fa8}.c-amber{background:#fdf0d5;color:#9a6a0b}.c-green{background:#dff4e7;color:#0b7a42}.c-red{background:#fde6e3;color:#b4372a}.c-purple{background:#eee7fb;color:#5b3aa6}
-.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}.grid2.g11{grid-template-columns:1fr 1fr}.grid2>*{min-width:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;color:#2c3a52}.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:6px}.bars div{flex:1;min-width:14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.bars i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--teal)}.bars small{font-size:10.5px;color:var(--muted);margin-top:3px}
 .pager{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}.pager button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}.pager button:disabled{opacity:.4;cursor:default}
@@ -70,8 +70,9 @@ td.act{position:relative;text-align:right;width:84px}
  #side{position:fixed;left:0;top:0;transform:translateX(-102%);transition:transform .2s;box-shadow:6px 0 24px rgba(0,0,0,.18)}#side.open{transform:none}
  .scrim.open{display:block;position:fixed;inset:0;background:rgba(10,20,40,.4);z-index:55}
  .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px;gap:8px}.kpi .ic{width:34px;height:34px}.kpi b{font-size:19px}.kpi span{font-size:11.5px}
- #burger{display:flex}.grid2{grid-template-columns:1fr}.topbar{padding:0 12px}main{padding:14px}.me div{display:none}.pf-btns{margin-left:0}
+ #burger{display:flex}.grid2,.grid2.g11{grid-template-columns:1fr}.topbar{padding:0 12px}main{padding:14px}.me div{display:none}.pf-btns{margin-left:0}
 }
+.bars.thin div{min-width:7px}.bars.thin{gap:3px}.sc{overflow-x:auto}.dim td{opacity:.55}.tgl{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.tgl input{width:auto;margin:3px 0 0}.setcard h3{margin-top:0}.ta{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0}.ans{white-space:pre-wrap;background:#eefaf3;border-radius:8px;padding:10px;margin:6px 0}.qq{white-space:pre-wrap;background:#f1f5fc;border-radius:8px;padding:10px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -91,6 +92,11 @@ td.act{position:relative;text-align:right;width:84px}
    <a data-nav="S" id="tS"><i data-ic="users"></i>Students</a>
    <a data-nav="M" id="tM"><i data-ic="edit"></i>Section B marking <span id="tMn" class="badge"></span></a>
    <a data-nav="K" id="tK"><i data-ic="clock"></i>Timed mocks</a>
+   <a data-nav="Q"><i data-ic="chat"></i>Doubts <span id="tQn" class="badge"></span></a>
+   <a data-nav="B"><i data-ic="ban"></i>Banned students <span id="tBn" class="badge" style="background:#8a94a6"></span></a>
+   <a data-nav="J"><i data-ic="book"></i>Subjects</a>
+   <a data-nav="A"><i data-ic="chart"></i>Analytics</a>
+   <a data-nav="T"><i data-ic="cog"></i>Settings</a>
    <hr>
    <a href="index.html"><i data-ic="globe"></i>Student site</a>
   </nav>
@@ -121,7 +127,7 @@ td.act{position:relative;text-align:right;width:84px}
     <div class="card"><h3 style="margin-top:0">Waiting for marking</h3><div id="dTodo"></div></div>
    </section>
    <section id="pS" class="hide">
-    <div class="ph"><div><h1>Students</h1><p class="sub" style="margin:0">Active time only. Click a student to open their profile.</p></div></div>
+    <div class="ph"><div><h1>Students</h1><p class="sub" style="margin:0">Active time only. Click a student to open their profile.</p></div><button class="btn2" id="addS" style="background:var(--brand);color:#fff"><i data-ic="plus"></i> Add student</button></div>
     <div class="card">
      <div class="tools"><input id="q" type="search" placeholder="Search name or email…">
       <div class="chips" id="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="active">Active</button><button class="chip" data-f="suspended">Suspended</button><button class="chip" data-f="banned">Banned</button><button class="chip" data-f="deleted">Deleted</button></div>
@@ -139,6 +145,35 @@ td.act{position:relative;text-align:right;width:84px}
     <div class="tools"><button class="go" id="nk">+ New mock</button><button class="btn2" id="rf3">Refresh</button></div>
     <div class="wrap"><table><thead><tr><th>Title</th><th>Subject</th><th>Window</th><th>Duration</th><th>Status</th></tr></thead><tbody id="kb"></tbody></table></div>
     <p id="em4" class="sub"></p></div></section>
+   <section id="pQ" class="hide"><div class="ph"><div><h1>Doubts</h1><p class="sub" style="margin:0">Questions students ask from their subject page. Your answer shows on their screen.</p></div><button class="btn2" id="rfQ">Refresh</button></div><div class="card">
+    <div class="tools"><select id="qf"><option value="open">Waiting for answer</option><option value="answered">Answered</option><option value="all">All</option></select><select id="qs"><option value="">All subjects</option></select></div>
+    <div class="wrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Question</th><th>Asked</th><th>Status</th></tr></thead><tbody id="qb"></tbody></table></div><p id="qe" class="sub"></p></div></section>
+   <section id="pB" class="hide"><div class="ph"><div><h1>Banned students</h1><p class="sub" style="margin:0">Banned and suspended accounts. Restore them here, or open the profile.</p></div></div><div class="card">
+    <div class="wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Since</th><th></th></tr></thead><tbody id="bb"></tbody></table></div><p id="be" class="sub"></p></div></section>
+   <section id="pJ" class="hide"><div class="ph"><div><h1>Subjects</h1><p class="sub" style="margin:0">What each subject has on the site: study PDFs, mocks, attempts and student doubts.</p></div><button class="btn2" id="rfJ">Refresh</button></div><div class="card">
+    <div class="wrap"><table><thead><tr><th>Subject</th><th>Study PDFs</th><th>Mocks (open / total)</th><th>Mock attempts</th><th>Doubts (open / total)</th><th>Section B waiting</th></tr></thead><tbody id="jb"></tbody></table></div><p id="je" class="sub"></p></div></section>
+   <section id="pA" class="hide"><div class="ph"><div><h1>Analytics</h1><p class="sub" style="margin:0">Real usage numbers from student activity. Learning time counts only while a student is active on the site.</p></div><button class="btn2" id="rfA">Refresh</button></div>
+    <div class="kpis" id="aK"></div>
+    <div class="grid2 g11">
+     <div class="card"><h3 style="margin-top:0">Learning time per day (30 days)</h3><div class="sc"><div class="bars thin" id="aT"></div></div><p class="sub" id="aTn" style="font-size:12px;margin:8px 0 0"></p></div>
+     <div class="card"><h3 style="margin-top:0">Active students per day (30 days)</h3><div class="sc"><div class="bars thin" id="aU"></div></div><p class="sub" id="aUn" style="font-size:12px;margin:8px 0 0"></p></div>
+    </div>
+    <div class="grid2 g11">
+     <div class="card"><h3 style="margin-top:0">New students per week (8 weeks)</h3><div class="bars" id="aW"></div></div>
+     <div class="card"><h3 style="margin-top:0">Most active, last 30 days</h3><div id="aTop"></div></div>
+    </div></section>
+   <section id="pT" class="hide"><div class="ph"><div><h1>Settings</h1><p class="sub" style="margin:0">Site-wide options. Changes apply to the student site straight away.</p></div></div>
+    <div class="grid2 g11">
+     <div class="card setcard"><h3>Announcement banner</h3><p class="sub">A message shown at the top of the student site, for example exam dates or maintenance.</p>
+      <label class="tgl"><input type="checkbox" id="sAon"><span>Show the banner</span></label>
+      <textarea class="ta" id="sAt" maxlength="300" placeholder="e.g. AA mock opens on Sunday 10 AM."></textarea>
+      <label>Style <select id="sAs" style="width:auto"><option value="info">Information (blue)</option><option value="warn">Important (amber)</option></select></label></div>
+     <div class="card setcard"><h3>Student access</h3>
+      <label class="tgl"><input type="checkbox" id="sSo"><span><b>Allow new sign-ups</b><br><small class="sub" style="margin:0">Turn off to stop new accounts. Existing students are not affected. You can still use Add student.</small></span></label>
+      <label class="tgl"><input type="checkbox" id="sDo"><span><b>Allow students to ask doubts</b><br><small class="sub" style="margin:0">Turn off to hide the Ask a Doubt button for students.</small></span></label>
+      <button class="btn2" id="sSave" style="background:var(--brand);color:#fff;margin-top:8px">Save settings</button> <span id="sMsg" class="sub"></span>
+      <h3 style="margin-top:22px">Admins</h3><div id="sAd"></div><p class="sub" style="font-size:12px">To add or remove an admin, edit the <b>admins</b> collection in Firebase Console (see SETUP_FIREBASE.md).</p></div>
+    </div></section>
   </main>
  </div>
 </div></div>
@@ -156,10 +191,10 @@ var fn=function(n){return n?new Date(n).toLocaleString([], {dateStyle:'medium',t
 var ts=function(t){return t&&t.toMillis?t.toMillis():0};
 function view(v){['login','denied','dash'].forEach(function(x){$('#'+x).classList.toggle('hide',x!==v)});$('#out').classList.toggle('hide',v==='login')}
 
-var ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.9.7 3 2.4 3.3 5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+var ICONS={ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.9.7 3 2.4 3.3 5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',dots:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
 function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
 function icons(root){(root||document).querySelectorAll('i[data-ic]').forEach(function(e){e.outerHTML=ic(e.dataset.ic)})}
-var FILT='all',PG=1,PSZ=10,CURU=null;
+var FILT='all',PG=1,PSZ=10,CURU=null,DOUBTS=[],SET={},ADMINS=[],LIB=null,ATT={};
 function stOf(u){return u.deleted?'deleted':u.banned?'banned':u.suspended?'suspended':'active'}
 function stPill(k){return {active:'<span class="pill p-rel">Active</span>',suspended:'<span class="pill p-sub">Suspended</span>',banned:'<span class="pill p-bad">Banned</span>',deleted:'<span class="pill p-mut">Deleted</span>'}[k]}
 function initials(n){n=(n||'?').trim();var p=n.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||'?')[0]+(p[1]?p[1][0]:'')).toUpperCase()}
@@ -193,10 +228,10 @@ async function act(uid,a){
  await load();if(CURU===uid&&!$('#pP').classList.contains('hide'))profile(uid)}
 async function load(){
  var td=new Date().toLocaleDateString('en-CA'),wk=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');
- var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage(),CLOUD.listSubmissions(),CLOUD.listAllMocks()]);USERS=res[0];USAGE=res[1];SUBS=res[2];MOCKS=res[3].sort(function(a,b){return b.startMs-a.startMs});var by={};
+ var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage(),CLOUD.listSubmissions(),CLOUD.listAllMocks(),CLOUD.listDoubts().catch(function(){return[]}),CLOUD.getSettings(),CLOUD.listAdmins()]);DOUBTS=res[4];SET=res[5]||{};ADMINS=res[6]||[];USERS=res[0];USAGE=res[1];SUBS=res[2];MOCKS=res[3].sort(function(a,b){return b.startMs-a.startMs});var by={};
  USAGE.forEach(function(u){var o=by[u.uid]||(by[u.uid]={today:0,week:0,all:0});o.all+=u.seconds||0;if(u.date>=wk)o.week+=u.seconds||0;if(u.date===td)o.today+=u.seconds||0});
- rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all,status:stOf(u)}});
- draw();drawSubs();drawMocks();drawDash();
+ rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,since:u.bannedAt||u.suspendedAt||u.deletedAt||0,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all,status:stOf(u)}});
+ draw();drawSubs();drawMocks();drawDash();drawBanned();drawDoubts();drawSettings();ATT={};
 }
 function drawDash(){
  var td=new Date().toLocaleDateString('en-CA'),live=rows.filter(function(r){return r.status!=='deleted'});
@@ -216,9 +251,10 @@ function drawDash(){
 
 
 function nav(t){
- ['D','S','P','M','K'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
+ ['D','S','P','M','K','Q','B','J','A','T'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
  document.querySelectorAll('#side nav a[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===t||(t==='P'&&a.dataset.nav==='S'))});
  $('#side').classList.remove('open');$('#scrim').classList.remove('open');scrollTo(0,0);
+ if(t==='A')drawAnalytics();if(t==='J')drawSubjects();
  if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
 var PTAB='ovr';
 async function profile(uid){
@@ -445,6 +481,116 @@ $('#rfD').onclick=function(){reload()};
 $('#out2').onclick=function(){CLOUD.logout()};
 document.querySelectorAll('th[data-k]').forEach(function(t){t.onclick=function(){var k=t.dataset.k;asc=sk===k?!asc:false;sk=k;PG=1;draw()}});
 $('#q').oninput=function(){PG=1;draw()};
+
+/* ---------- Banned students ---------- */
+function drawBanned(){
+ var b=rows.filter(function(r){return r.status==='banned'||r.status==='suspended'||r.status==='deleted'}).sort(function(a,c){return c.since-a.since});
+ var n=b.filter(function(r){return r.status!=='deleted'}).length;$('#tBn').textContent=n||'';
+ $('#bb').innerHTML=b.map(function(x){return '<tr class="'+(x.status==='deleted'?'dim ':'')+'clk" data-u="'+esc(x.id)+'"><td><b>'+esc(x.name||'–')+'</b></td><td>'+esc(x.email)+'</td><td>'+stPill(x.status)+'</td><td>'+fn(x.since)+'</td><td class="act">'+(x.status==='deleted'?'':'<button class="btn2" data-r="'+esc(x.id)+'" data-s="'+x.status+'">'+(x.status==='banned'?'Unban':'Unsuspend')+'</button>')+'</td></tr>'}).join('');
+ $('#be').textContent=b.length?b.length+' account'+(b.length===1?'':'s')+' (deleted accounts are shown dimmed).':'No banned, suspended or deleted students.';
+}
+$('#bb').onclick=function(e){var r=e.target.closest('[data-r]');if(r){e.stopPropagation();act(r.dataset.r,r.dataset.s==='banned'?'unban':'unsuspend');return}var t=e.target.closest('tr[data-u]');if(t)profile(t.dataset.u)};
+
+/* ---------- Analytics ---------- */
+function barsHtml(arr,fmt,every){var mx=Math.max.apply(null,arr.map(function(x){return x.v}).concat([1]));return arr.map(function(x,i){return '<div title="'+esc(x.t+': '+fmt(x.v))+'"><i style="height:'+Math.max(x.v?3:1,Math.round(x.v/mx*100))+'%"></i><small>'+((i%every===0||i===arr.length-1)?esc(x.l):'&nbsp;')+'</small></div>'}).join('')}
+function drawAnalytics(){
+ var live=rows.filter(function(r){return r.status!=='deleted'}),now=Date.now(),D=864e5;
+ var key=function(i){return new Date(now-i*D).toLocaleDateString('en-CA')};
+ var byDay={},act={},usr30={},seen14={};
+ var k30=key(29),k7=key(6),k14=key(13);
+ USAGE.forEach(function(u){if(!(u.seconds>0))return;var d=u.date;byDay[d]=(byDay[d]||0)+u.seconds;(act[d]||(act[d]={}))[u.uid]=1;if(d>=k30)usr30[u.uid]=(usr30[u.uid]||0)+u.seconds;if(d>=k14)seen14[u.uid]=1});
+ var a7={};USAGE.forEach(function(u){if(u.seconds>0&&u.date>=k7)a7[u.uid]=(a7[u.uid]||0)+u.seconds});
+ var a7n=Object.keys(a7).length,t7=Object.keys(a7).reduce(function(s,k){return s+a7[k]},0);
+ var all=USAGE.reduce(function(s,u){return s+(u.seconds||0)},0);
+ var new30=live.filter(function(r){return ts(r.createdAt)>=now-30*D}).length;
+ var idle=live.filter(function(r){return !seen14[r.id]}).length;
+ var kp=function(c,i,v,l){return '<div class="kpi"><span class="ic '+c+'"><i data-ic="'+i+'"></i></span><div><b>'+v+'</b><span>'+l+'</span></div></div>'};
+ $('#aK').innerHTML=kp('c-blue','users',live.length,'Students')+kp('c-green','pulse',a7n,'Active, last 7 days')+kp('c-amber','clock',a7n?fm(t7/a7n/7):'0 m','Avg per active student per day')+kp('c-purple','plus',new30,'New, last 30 days')+kp('c-red','ban',idle,'Not seen for 14 days')+kp('c-blue','book',fm(all),'Total learning time');
+ icons($('#aK'));
+ var t=[],u=[];for(var i=29;i>=0;i--){var k=key(i),dt=new Date(now-i*D);t.push({t:k,l:String(dt.getDate()),v:byDay[k]||0});u.push({t:k,l:String(dt.getDate()),v:act[k]?Object.keys(act[k]).length:0})}
+ $('#aT').innerHTML=barsHtml(t,fm,5);$('#aU').innerHTML=barsHtml(u,function(v){return v+' student'+(v===1?'':'s')},5);
+ $('#aTn').textContent='All students together. Busiest day: '+fm(Math.max.apply(null,t.map(function(x){return x.v})))+'.';
+ $('#aUn').textContent='Students with some activity that day. Peak: '+Math.max.apply(null,u.map(function(x){return x.v}))+'.';
+ var w=[];for(var j=7;j>=0;j--){var from=now-(j+1)*7*D,to=now-j*7*D,c=live.filter(function(r){var m=ts(r.createdAt);return m>from&&m<=to}).length;w.push({t:'Week ending '+new Date(to).toLocaleDateString(),l:new Date(to).getDate()+'/'+(new Date(to).getMonth()+1),v:c})}
+ $('#aW').innerHTML=barsHtml(w,function(v){return v+' new'},1);
+ var top=live.filter(function(r){return usr30[r.id]}).sort(function(a,b){return usr30[b.id]-usr30[a.id]}).slice(0,10);
+ $('#aTop').innerHTML=top.length?'<div class="wrap"><table><tbody>'+top.map(function(r,i){return '<tr class="clk" data-u="'+esc(r.id)+'"><td>'+(i+1)+'</td><td>'+esc(r.name||r.email)+'</td><td>'+fm(usr30[r.id])+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">No activity yet.</p>';
+ document.querySelectorAll('#aTop tr[data-u]').forEach(function(e){e.onclick=function(){profile(e.dataset.u)}});
+}
+$('#rfA').onclick=function(){load().then(drawAnalytics)};
+
+/* ---------- Subjects ---------- */
+async function drawSubjects(){
+ $('#je').textContent='Loading…';
+ try{if(!LIB){var r=await fetch('assets/data/library.json?'+Date.now());LIB=await r.json()}}catch(e){LIB={documents:[]}}
+ var need=MOCKS.filter(function(m){return !ATT[m.id]});
+ await Promise.all(need.map(function(m){return CLOUD.listMockAttempts(m.id).then(function(a){ATT[m.id]=a.length}).catch(function(){ATT[m.id]=0})}));
+ var t=Date.now(),html='';
+ SUBJECTS.forEach(function(s){var c=s[0],lc=c.toLowerCase();
+  var pdfs=(LIB.documents||[]).filter(function(d){return String(d.subject).toLowerCase()===lc}).length;
+  var ms=MOCKS.filter(function(m){return String(m.subject).toUpperCase()===c}),op=ms.filter(function(m){return m.published&&t>=m.startMs&&t<=m.endMs}).length;
+  var at=ms.reduce(function(a,m){return a+(ATT[m.id]||0)},0);
+  var dq=DOUBTS.filter(function(d){return d.subject===c}),dop=dq.filter(function(d){return d.status!=='answered'}).length;
+  var sb=c==='AA'?SUBS.filter(function(x){return x.status!=='graded'}).length:0;
+  var empty=!pdfs&&!ms.length&&!dq.length&&!sb;
+  html+='<tr class="'+(empty?'dim':'')+'"><td><b>'+esc(c)+'</b> <small class="sub" style="margin:0">'+esc(s[1])+'</small></td><td>'+pdfs+'</td><td>'+op+' / '+ms.length+'</td><td>'+at+'</td><td>'+dop+' / '+dq.length+'</td><td>'+(c==='AA'?sb:'–')+'</td></tr>'});
+ $('#jb').innerHTML=html;$('#je').textContent='Dimmed rows have no content yet. Practice questions exist for AA only. Section B marking is AA only.';
+}
+$('#rfJ').onclick=function(){ATT={};load().then(drawSubjects)};
+
+/* ---------- Doubts ---------- */
+$('#qs').innerHTML+=SUBJECTS.map(function(s){return '<option value="'+esc(s[0])+'">'+esc(s[0])+'</option>'}).join('');
+function drawDoubts(){
+ var open=DOUBTS.filter(function(d){return d.status!=='answered'}).length;$('#tQn').textContent=open||'';
+ var f=$('#qf').value,sub=$('#qs').value;
+ var l=DOUBTS.filter(function(d){return (f==='all'||(f==='open'?d.status!=='answered':d.status==='answered'))&&(!sub||d.subject===sub)});
+ $('#qb').innerHTML=l.map(function(d){return '<tr class="clk" data-d="'+esc(d.id)+'"><td><b>'+esc(d.name||d.email)+'</b></td><td>'+esc(d.subject)+(d.topic?' · '+esc(d.topic):'')+'</td><td>'+esc(d.question.length>90?d.question.slice(0,90)+'…':d.question)+'</td><td>'+fn(d.createdAt)+'</td><td>'+(d.status==='answered'?'<span class="pill p-rel">Answered</span>':'<span class="pill p-sub">Waiting</span>')+'</td></tr>'}).join('');
+ $('#qe').textContent=l.length?'':'No doubts here.';
+}
+$('#qf').onchange=drawDoubts;$('#qs').onchange=drawDoubts;$('#rfQ').onclick=reload;
+$('#qb').onclick=function(e){var r=e.target.closest('tr[data-d]');if(r)openDoubt(r.dataset.d)};
+function openDoubt(id){
+ var d=DOUBTS.filter(function(x){return x.id===id})[0];if(!d)return;
+ openModal('<h2>'+esc(d.subject)+(d.topic?' · '+esc(d.topic):'')+'</h2><p class="sub">From <b>'+esc(d.name||d.email)+'</b> ('+esc(d.email)+') · '+fn(d.createdAt)+'</p><div class="qq">'+esc(d.question)+'</div>'+
+  '<label><b>Your answer</b></label><textarea class="ta" id="dA" style="min-height:140px" placeholder="Type the answer the student will see…">'+esc(d.answer||'')+'</textarea>'+
+  (d.answeredAt?'<p class="sub" style="margin:0">Answered '+fn(d.answeredAt)+'</p>':'')+
+  '<div class="row" style="margin-top:12px"><button class="btn2" id="dS" style="background:var(--brand);color:#fff">'+(d.status==='answered'?'Update answer':'Send answer')+'</button>'+(d.status==='answered'?'<button class="btn2" id="dR">Mark as waiting</button>':'')+'<button class="btn2" id="dX" style="color:var(--bad);border-color:var(--bad)">Delete</button><button class="btn2" id="dC">Close</button></div><p id="dE" class="sub"></p>');
+ $('#dC').onclick=closeModal;
+ $('#dS').onclick=async function(){var a=$('#dA').value.trim();if(!a){$('#dE').textContent='Write an answer first.';return}try{await CLOUD.answerDoubt(id,a,$('#me2').textContent);closeModal();await load()}catch(x){$('#dE').textContent='Could not save: '+(x.code||x.message)}};
+ if($('#dR'))$('#dR').onclick=async function(){try{await CLOUD.reopenDoubt(id);closeModal();await load()}catch(x){$('#dE').textContent='Could not save: '+(x.code||x.message)}};
+ $('#dX').onclick=async function(){if(!confirm('Delete this doubt?'))return;try{await CLOUD.deleteDoubt(id);closeModal();await load()}catch(x){$('#dE').textContent='Could not delete: '+(x.code||x.message)}};
+}
+
+/* ---------- Settings ---------- */
+function drawSettings(){
+ $('#sAon').checked=!!SET.announceOn;$('#sAt').value=SET.announce||'';$('#sAs').value=SET.announceStyle||'info';
+ $('#sSo').checked=SET.signupsOpen!==false;$('#sDo').checked=SET.doubtsOpen!==false;
+ $('#sAd').innerHTML=ADMINS.length?ADMINS.map(function(a){var u=USERS.filter(function(x){return x.id===a.id})[0];return '<div style="padding:4px 0">'+esc(u?(u.name?u.name+' · ':'')+u.email:a.id)+'</div>'}).join(''):'<p class="sub" style="margin:0">Only admins listed by email in the security rules were found.</p>';
+}
+$('#sSave').onclick=async function(){
+ var m=$('#sMsg');m.textContent='Saving…';
+ try{await CLOUD.saveSettings({announceOn:$('#sAon').checked,announce:$('#sAt').value.trim(),announceStyle:$('#sAs').value,signupsOpen:$('#sSo').checked,doubtsOpen:$('#sDo').checked});SET=await CLOUD.getSettings();m.textContent='Saved.'}
+ catch(e){m.textContent='Could not save: '+(e.code||e.message)}};
+
+/* ---------- Add student ---------- */
+function genPw(){var c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='',a=new Uint32Array(10);crypto.getRandomValues(a);for(var i=0;i<10;i++)o+=c[a[i]%c.length];return o}
+$('#addS').onclick=function(){
+ openModal('<h2>Add student</h2><p class="sub">Creates the account straight away. Give the student the email and password, or tick the box to email them a link to set their own.</p>'+
+  '<label>Full name<input id="nsN" placeholder="Student name" autocomplete="off"></label><label>Email<input id="nsE" type="email" placeholder="student@example.com" autocomplete="off"></label>'+
+  '<label>Temporary password<div class="row" style="margin:4px 0"><input id="nsP" style="margin:0;flex:1" value="'+genPw()+'" autocomplete="off"><button class="btn2" id="nsG" type="button">New</button></div></label>'+
+  '<label class="tgl"><input type="checkbox" id="nsR"><span>Also email a “set your password” link</span></label>'+
+  '<div class="row"><button class="btn2" id="nsGo" style="background:var(--brand);color:#fff">Create account</button><button class="btn2" id="nsC">Cancel</button></div><p id="nsE2" class="sub"></p>');
+ $('#nsC').onclick=closeModal;$('#nsG').onclick=function(){$('#nsP').value=genPw()};
+ $('#nsGo').onclick=async function(){
+  var n=$('#nsN').value.trim(),e=$('#nsE').value.trim(),p=$('#nsP').value,m=$('#nsE2');
+  if(!n||!e||p.length<6){m.textContent='Enter name, email and a password of at least 6 characters.';return}
+  $('#nsGo').disabled=true;m.textContent='Creating…';
+  try{await CLOUD.addStudent(n,e,p,$('#nsR').checked);
+   openModal('<h2>Student created</h2><p>Share these login details with the student:</p><div class="qq">Email: '+esc(e)+'\nPassword: '+esc(p)+'</div><p class="sub">They can log in at the student site and change the password any time with “Forgot password”.</p><div class="row"><button class="btn2" id="nsCp">Copy details</button><button class="btn2" id="nsD" style="background:var(--brand);color:#fff">Done</button></div>');
+   $('#nsCp').onclick=function(){var t='ACCA Study Hub login\nEmail: '+e+'\nPassword: '+p;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#nsCp').textContent='Copied'},function(){})};
+   $('#nsD').onclick=function(){closeModal();nav('S');reload()}
+  }catch(x){$('#nsGo').disabled=false;m.textContent=CLOUD.nice(x)}};
+};
 function reload(){load().catch(function(e){$('#em2').textContent='Could not load: '+(e.code||e.message)})}
 $('#rf').onclick=reload;$('#rf2').onclick=reload;
 $('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};

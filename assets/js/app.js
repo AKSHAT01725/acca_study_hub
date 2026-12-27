@@ -121,6 +121,28 @@ async function enter(user){
  if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app')}
 
 
+/* ---------- ask a doubt (question to the tutor) ---------- */
+async function openDoubts(code){
+ const el=$('#subj');
+ el.innerHTML=`<button class="back" id="bkd">← Back to ${esc(code)}</button><div class="lib-h"><div><h1>${esc(code)} · Ask a Doubt</h1><p class="lead" style="margin:4px 0 0">Stuck on something? Send your question to your tutor. The answer appears here.</p></div></div>
+ <div class="dq" id="dform"></div><h2 class="s">Your questions</h2><div id="dl"><p>Loading…</p></div>`;
+ $('#bkd').onclick=()=>openSub(code);scrollTo(0,0);
+ const st=await CLOUD.getSettings();
+ if(CUR!==code||!$('#dform'))return;
+ if(st.doubtsOpen===false)$('#dform').innerHTML='<p>Asking doubts is switched off right now. Please contact your tutor directly.</p>';
+ else{$('#dform').innerHTML=`<label>Topic (optional)<input id="dT" maxlength="120" placeholder="e.g. Audit risk, Group accounts"></label><label>Your question<textarea id="dQ" maxlength="4000" placeholder="Write your question clearly. Mention the chapter or question number if you can."></textarea></label><button class="mkb pri" id="dSend" type="button">Send to tutor</button> <span id="dMsg" class="msg"></span>`;
+  $('#dSend').onclick=async()=>{const q=$('#dQ').value.trim();if(!q){note('#dMsg','Please write your question.');return}
+   $('#dSend').disabled=true;try{await CLOUD.askDoubt({uid:U,name:NAME,email:EMAIL},{subject:code,topic:$('#dT').value.trim(),question:q});$('#dQ').value='';$('#dT').value='';note('#dMsg','Sent. Your tutor will answer here.',true);listDoubts(code)}catch(e){note('#dMsg',CLOUD.nice(e))}$('#dSend').disabled=false}}
+ listDoubts(code)}
+async function listDoubts(code){
+ let l;try{l=(await CLOUD.myDoubts(U)).filter(d=>d.subject===code)}catch(e){if($('#dl'))$('#dl').innerHTML='<p>Could not load your questions. Please try again.</p>';return}
+ if(CUR!==code||!$('#dl'))return;
+ $('#dl').innerHTML=l.length?l.map(d=>`<div class="rvp"><div class="rvh"><b>${esc(d.topic||'Question')}</b><span class="rvm" style="color:${d.status==='answered'?'#0b6b3a':'#8a5a00'}">${d.status==='answered'?'Answered':'Waiting for tutor'}</span></div><div class="rvq">${esc(d.question)}</div><small style="color:#5d6b82">Asked ${fdt(d.createdAt)}</small>${d.answer?`<div class="rvl">Tutor's answer</div><div class="rvf">${esc(d.answer)}</div>`:`<div style="margin-top:6px"><button class="mkb" data-x="${esc(d.id)}" type="button">Delete</button></div>`}</div>`).join(''):'<p>You have not asked anything in '+esc(code)+' yet.</p>';
+ $('#dl').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this question?'))return;try{await CLOUD.deleteDoubt(b.dataset.x);listDoubts(code)}catch(e){alert(CLOUD.nice(e))}})}
+
+/* ---------- announcement banner (set by admin) ---------- */
+CLOUD.getSettings().then(s=>{if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
+
 /* ---------- timed mock exams (admin-scheduled) ---------- */
 const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
 function mkModal(html){const o=document.createElement('div');o.className='mkov';o.innerHTML='<div class="mkbox">'+html+'</div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
@@ -234,14 +256,14 @@ function openSub(code){
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
- <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+ <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
- el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):t.dataset.aa==='doubt'?openDoubts(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  el.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{let d=ld(key,[]);const i=+c.dataset.i;d=c.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);sv(key,d);c.parentElement.classList.toggle('d',c.checked);upd()});
  scrollTo(0,0)}
 

@@ -20,6 +20,7 @@ const ERR={
  'auth/too-many-requests':'Too many attempts. Please wait a few minutes and try again.',
  'auth/network-request-failed':'No internet connection. Please try again.',
  'auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase yet.',
+ 'app/signups-closed':'New sign-ups are closed right now. Please contact your tutor.',
  'app/blocked-suspended':'Your account is suspended. Please contact your tutor.',
  'app/blocked-banned':'Your account has been blocked. Please contact your tutor.',
  'app/blocked-deleted':'This account has been removed. Please contact your tutor.',
@@ -46,6 +47,7 @@ window.CLOUD={
  async signup(name,email,pw,remember){
   let done;gate=new Promise(r=>done=r);
   try{
+   try{const st=await getDoc(doc(db,'settings','site'));if(st.exists()&&st.data().signupsOpen===false)throw Object.assign(new Error('closed'),{code:'app/signups-closed'})}catch(e){if(e.code==='app/signups-closed')throw e}
    await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
    const c=await createUserWithEmailAndPassword(auth,email,pw);
    await updateProfile(c.user,{displayName:name});
@@ -154,6 +156,28 @@ window.CLOUD={
   const g=async n=>{try{return (await getDocs(query(collection(db,n),where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}};
   const [attempts,grades,results,practice]=await Promise.all([g('mockAttempts'),g('mockGrades'),g('mockResults'),g('mockPractice')]);
   return{attempts,grades,results,practice}},
+ /* ---- site settings (public read, admin write) ---- */
+ async getSettings(){try{const d=await getDoc(doc(db,'settings','site'));return d.exists()?d.data():{}}catch(e){return{}}},
+ saveSettings(o){return setDoc(doc(db,'settings','site'),Object.assign({},o,{updatedAt:Date.now()}),{merge:true})},
+ async listAdmins(){try{return (await getDocs(collection(db,'admins'))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}},
+ /* ---- admin adds a student (second Firebase app, so the admin stays logged in) ---- */
+ async addStudent(name,email,pw,sendReset){
+  const a2=initializeApp(window.FIREBASE_CONFIG,'adder'+Date.now());const au2=getAuth(a2);
+  try{
+   const c=await createUserWithEmailAndPassword(au2,email,pw);
+   await updateProfile(c.user,{displayName:name});
+   await setDoc(doc(db,'users',c.user.uid),{name,email:c.user.email,createdAt:serverTimestamp(),addedBy:auth.currentUser?auth.currentUser.uid:''});
+   try{await signOut(au2)}catch(e){}
+   if(sendReset){try{await sendPasswordResetEmail(auth,email)}catch(e){}}
+   return c.user.uid;
+  }finally{try{await signOut(au2)}catch(e){}}},
+ /* ---- doubts / Q&A ---- */
+ askDoubt(u,d){const id=u.uid+'_'+Date.now();return setDoc(doc(db,'doubts',id),{uid:u.uid,name:u.name||'',email:u.email||'',subject:d.subject,topic:d.topic||'',question:d.question,status:'open',createdAt:Date.now()})},
+ async myDoubts(uid){const q=await getDocs(query(collection(db,'doubts'),where('uid','==',uid)));return q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt)},
+ deleteDoubt(id){return deleteDoc(doc(db,'doubts',id))},
+ async listDoubts(){return (await getDocs(collection(db,'doubts'))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt)},
+ answerDoubt(id,answer,by){return updateDoc(doc(db,'doubts',id),{answer,status:'answered',answeredAt:Date.now(),answeredBy:by||''})},
+ reopenDoubt(id){return updateDoc(doc(db,'doubts',id),{status:'open',answer:deleteField(),answeredAt:deleteField()})},
  async listUsers(){return (await getDocs(collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}))},
  async listUsage(){return (await getDocs(collection(db,'usage'))).docs.map(d=>d.data())}
 };

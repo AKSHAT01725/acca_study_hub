@@ -63,3 +63,9 @@ New pages: about-us, independence-disclaimer, terms, privacy, cookies, copyright
 The footer lives in `assets/js/footer.js`. To change the support email, edit `CONTACT_EMAIL` at the top of that file and re-run nothing else: the legal pages call the same address, so also search the .html files for `info.accastudyhub@gmail.com` and replace it.
 Student-only footer links (Practice Questions, Mock Examinations, Student Dashboard, level shortcuts) show only when a student is logged in.
 The legal texts are templates. Have them reviewed by a lawyer before relying on them.
+
+## Update (Dec 27): admin sections, doubts, settings
+New admin sections: Doubts, Banned students, Subjects, Analytics, Settings, plus "Add student" on the Students page.
+New student feature: "Ask a Doubt" tile on every subject page, and an optional announcement banner.
+You MUST publish the new `firestore.rules` (new collections: `doubts`, `settings`; admins may now create student profiles; sign-ups can be switched off).
+Add student uses a second Firebase app instance so the admin stays logged in. Email/password sign-in must be enabled (it already is).

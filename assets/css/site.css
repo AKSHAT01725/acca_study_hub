@@ -110,3 +110,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 @media(max-width:400px){.brand b{font-size:14px}.brand img{height:30px}.who .out{padding:6px 8px}.top{padding:6px 8px;gap:6px}.who span{max-width:56px}}
 @media(max-width:600px){.brand{flex:none;overflow:visible}.who{flex:1 1 auto;min-width:0;justify-content:flex-end}.who span{flex:0 1 auto;min-width:0;max-width:110px}.brand b{font-size:14.5px}}
 @media(max-width:400px){.brand img{height:28px}.brand{gap:6px}.who{gap:4px}.who .out{padding:6px 7px;font-size:12px}.who span{font-size:12px}}
+
+/* doubts + announcement */
+.dq label{display:block;font-weight:600;font-size:14px;margin:8px 0}.dq input,.dq textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #cfd8e6;border-radius:8px;font:inherit}.dq textarea{min-height:130px}
+.ann{background:#e6f0ff;color:#0b2a5b;border-bottom:1px solid #bcd2f5;padding:10px 16px;text-align:center;font-size:14px;font-weight:600}.ann.warn{background:#fff4d6;color:#7a4b00;border-color:#f0d58a}
