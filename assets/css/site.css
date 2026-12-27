@@ -156,3 +156,14 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
 @media(max-width:520px){.padd{grid-template-columns:1fr 1fr}.padd input:first-child{grid-column:1/-1}.padd .mkb{grid-column:1/-1}.pdays{gap:4px}.pdays button{padding:8px 0}.ring{width:100px;height:100px}.ring:before{inset:9px}}
 .tdy .mkb,.exm .mkb{margin-top:10px}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:14px 0}.pks{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer}.pks b{color:#fff;border-radius:8px;padding:6px 9px;font-size:13px;min-width:44px;text-align:center}.pks span{font-size:13px;color:var(--navy);font-weight:600;line-height:1.25}.pks:hover,.pks:focus-visible{border-color:var(--teal);box-shadow:0 4px 14px rgba(8,168,176,.18)}
+/* flashcards */
+.fcs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px;font-size:13px;font-weight:700}.fcs .fk{color:#0b6b3a}.fcs .fl{color:#b45309}.fcs .fn{color:#5b6b86}
+.fcf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.fcf select{padding:9px 10px;border:1.5px solid var(--bd);border-radius:10px;font:inherit;background:#fff;max-width:100%}
+.fct{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:6px}.fch{font-weight:600;color:#067b84}
+.fcard{display:block;width:100%;min-height:240px;background:linear-gradient(160deg,#fff,#f1f9fa);border:1.5px solid var(--bd);border-top:5px solid var(--teal);border-radius:18px;box-shadow:0 10px 28px rgba(11,42,91,.1);padding:26px 24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;animation:fcin .25s ease}
+.fcard.back{background:linear-gradient(160deg,#0b2a5b,#12407f);border-color:#0b2a5b;border-top-color:#35d6dd;color:#fff}
+.fside{max-width:640px}.fside small{display:block;letter-spacing:.12em;font-size:11px;font-weight:800;color:#067b84;margin-bottom:10px}.fcard.back .fside small{color:#7fe3e8}.fside p{margin:0;font-size:clamp(18px,2.6vw,23px);line-height:1.45;font-weight:600}.fside em{display:block;margin-top:14px;font-size:12px;color:#7a8aa5;font-style:normal}
+.fbt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.fbt .mkb{min-width:120px}.fbt .mkb:disabled{opacity:.4;cursor:default}.fl2{border-color:#e0a73a;color:#8a5a00}
+@keyframes fcin{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:520px){.fcard{min-height:210px;padding:20px 16px}.fbt .mkb{flex:1 1 40%}}
+

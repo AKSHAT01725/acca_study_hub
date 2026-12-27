@@ -11,7 +11,7 @@ let aaPending=null,aaTimer=null;
 function aaFlush(){clearTimeout(aaTimer);if(!U||!aaPending)return;const p=aaPending;aaPending=null;CLOUD.saveAA(U,p.json,p.ts).catch(()=>{if(!aaPending)aaPending=p})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cloudFlush();aaFlush()}});addEventListener('pagehide',()=>{cloudFlush();aaFlush()});
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}};
-const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(U&&(k==='ash_sub_'+U||k==='ash_lib_'+U||k==='ash_plan_'+U||k==='ash_set_'+U||k.indexOf('ash_prog_'+U+'_')===0))cloudQueue(k,v)};
+const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(U&&(k==='ash_sub_'+U||k==='ash_lib_'+U||k==='ash_plan_'+U||k==='ash_set_'+U||k.indexOf('ash_fc_'+U+'_')===0||k.indexOf('ash_prog_'+U+'_')===0))cloudQueue(k,v)};
 const $=s=>document.querySelector(s);
 const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
 
@@ -127,7 +127,7 @@ setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
 /* footer / deep links: index.html#practice etc. open the right screen once logged in */
 function route(){const h=location.hash.replace('#','');if(!U||!h)return;
  const m={subjects:()=>{pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)},home:()=>{pick();scrollTo(0,0)},
-  practice:()=>{pick();practicePicker()},mocks:()=>{openSub('AA');openLive('AA')},progress:()=>{openSub('AA');openPerf('AA')},study:()=>{openSub('AA');openLib('notes')}};
+  practice:()=>{pick();subjectPicker('Which subject do you want to practise?',PRACT,()=>launchAA())},mocks:()=>{pick();subjectPicker('Which subject’s mock exams do you want to see?',null,c=>openLive(c))},progress:()=>{pick();subjectPicker('Which subject’s learning progress do you want to see?',null,c=>openPerf(c))},study:()=>{pick();subjectPicker('Which subject do you want to study?',null,()=>openLib('notes'))}};
  if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
 addEventListener('hashchange',route);
 async function enter(user){
@@ -140,6 +140,46 @@ async function enter(user){
  const cur=ld('ash_sub_'+U,null),lib=ld('ash_lib_'+U,null);
  if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app');route()}
 
+
+/* ================= flashcards ================= */
+const FCC={};
+async function openCards(code){
+ closeAA();const el=$('#subj');
+ el.innerHTML=`<button class="back" id="bkc">← Back to ${esc(code)}</button><div class="lib-h"><div><h1>${esc(code)} · Flashcards</h1><p class="lead" style="margin:4px 0 0">Flip each card, then tell us if you know it. Cards you are still learning come back until you do.</p></div></div><div id="fcw"><p>Loading cards…</p></div>`;
+ $('#bkc').onclick=()=>openSub(code);scrollTo(0,0);
+ try{if(!FCC[code]){const r=await fetch('assets/data/flashcards/'+code.toLowerCase()+'.json?v=20261227g');if(!r.ok)throw 0;FCC[code]=(await r.json()).cards}}
+ catch(e){const w=$('#fcw');if(w)w.innerHTML='<p>Flashcards for this subject could not be loaded. Please try again.</p>';return}
+ if(CUR!==code||!$('#fcw'))return;
+ const cards=FCC[code],key='ash_fc_'+U+'_'+code,topics=[...new Set(cards.map(c=>c.topic))],diffs=['Foundation','Applied','Exam-level'].filter(d=>cards.some(c=>c.difficulty===d));
+ const St={topic:'',diff:'',mode:'all',i:0,flip:false,order:null,list:[]};
+ const prog=()=>ld(key,{});
+ const build=()=>{const pr=prog();let l=cards.filter(c=>(!St.topic||c.topic===St.topic)&&(!St.diff||c.difficulty===St.diff)&&(St.mode==='all'||(St.mode==='new'?!pr[c.id]:St.mode==='l'?pr[c.id]==='l':pr[c.id]==='k')));
+  if(St.order){const o=St.order;l=l.slice().sort((x,y)=>(o[x.id]||0)-(o[y.id]||0))}St.list=l;if(St.i>=l.length)St.i=Math.max(0,l.length-1)};
+ const draw=()=>{const w=$('#fcw');if(!w)return;build();const pr=prog(),k=cards.filter(c=>pr[c.id]==='k').length,l=cards.filter(c=>pr[c.id]==='l').length,n=cards.length-k-l,c=St.list[St.i];
+  w.innerHTML=`<div class="fcs"><span class="fk">✓ Known ${k}</span><span class="fl">↻ Learning ${l}</span><span class="fn">● New ${n}</span><div class="gb" style="flex:1;min-width:120px;margin:0"><i style="width:${Math.round(k/cards.length*100)}%"></i></div><span style="color:#5b6b86;font-size:13px">${Math.round(k/cards.length*100)}% of ${cards.length}</span></div>
+  <div class="fcf"><select id="fT" aria-label="Topic"><option value="">All topics</option>${topics.map(t=>`<option ${t===St.topic?'selected':''}>${esc(t)}</option>`).join('')}</select><select id="fD" aria-label="Difficulty"><option value="">All levels</option>${diffs.map(d=>`<option ${d===St.diff?'selected':''}>${d}</option>`).join('')}</select><select id="fM" aria-label="Show"><option value="all">All cards</option><option value="new" ${St.mode==='new'?'selected':''}>Not seen yet</option><option value="l" ${St.mode==='l'?'selected':''}>Still learning</option><option value="k" ${St.mode==='k'?'selected':''}>Known</option></select><button class="mkb" type="button" id="fSh">🔀 Shuffle</button></div>
+  ${c?`<div class="fct"><span>Card ${St.i+1} of ${St.list.length}</span><span class="fch">${esc(c.topic)} · ${esc(c.difficulty)}</span></div>
+  <div class="fcard ${St.flip?'back':''}" id="fCard" role="button" tabindex="0" aria-label="Flip card"><div class="fside"><small>${St.flip?'ANSWER':'QUESTION'}</small><p>${esc(St.flip?c.back:c.front)}</p><em>${St.flip?'':'Tap or press Space to see the answer'}</em></div></div>
+  <div class="fbt"><button class="mkb" type="button" id="fPv" ${St.i?'':'disabled'}>‹ Previous</button>${St.flip?`<button class="mkb fl2" type="button" id="fL">↻ Still learning <small>(1)</small></button><button class="mkb pri" type="button" id="fK">✓ I know it <small>(2)</small></button>`:`<button class="mkb pri" type="button" id="fF">Show answer</button>`}<button class="mkb" type="button" id="fNx" ${St.i<St.list.length-1?'':'disabled'}>Next ›</button></div>
+  ${pr[c.id]?`<p class="dn" style="text-align:center">Marked as ${pr[c.id]==='k'?'known':'still learning'}.</p>`:''}`
+  :`<div class="fcard"><div class="fside"><p>${cards.length&&St.mode==='all'&&!St.topic&&!St.diff?'No cards.':'No cards match these filters.'}</p><em>${St.mode!=='all'?'Try "All cards" or another topic.':''}</em></div></div>`}
+  <div style="margin-top:14px;text-align:center"><button class="mkb" type="button" id="fRs">Reset my progress for ${esc(code)}</button></div>`;
+  $('#fT').onchange=e=>{St.topic=e.target.value;St.i=0;St.flip=false;draw()};$('#fD').onchange=e=>{St.diff=e.target.value;St.i=0;St.flip=false;draw()};$('#fM').onchange=e=>{St.mode=e.target.value;St.i=0;St.flip=false;draw()};
+  $('#fSh').onclick=()=>{St.order={};cards.forEach(c=>St.order[c.id]=Math.random());St.i=0;St.flip=false;draw()};
+  $('#fRs').onclick=()=>{if(confirm('Reset all flashcard progress for '+code+'?')){sv(key,{});St.i=0;St.flip=false;draw()}};
+  if(c){const f=()=>{St.flip=!St.flip;draw()};$('#fCard').onclick=f;$('#fCard').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f()}};
+   if($('#fF'))$('#fF').onclick=f;if($('#fPv'))$('#fPv').onclick=()=>{St.i--;St.flip=false;draw()};if($('#fNx'))$('#fNx').onclick=()=>{St.i++;St.flip=false;draw()};
+   if($('#fK'))$('#fK').onclick=()=>mark('k');if($('#fL'))$('#fL').onclick=()=>mark('l')}};
+ const mark=v=>{const c=St.list[St.i];if(!c)return;const pr=Object.assign({},prog());pr[c.id]=v;sv(key,pr);St.flip=false;
+  /* in a filtered view the marked card may leave the list; then the next card slides into the same place */
+  const leaves=St.mode==='new'||(St.mode==='l'&&v==='k')||(St.mode==='k'&&v==='l');if(!leaves)St.i=Math.min(St.i+1,St.list.length-1);draw()};
+ /* keyboard: Space flips, arrows move, 1 / 2 mark */
+ const kd=e=>{if(!document.body.contains($('#fcw'))||CUR!==code){document.removeEventListener('keydown',kd);return}
+  if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName))return;
+  if(e.key===' '&&St.list.length){e.preventDefault();St.flip=!St.flip;draw()}
+  else if(e.key==='ArrowRight'&&St.i<St.list.length-1){St.i++;St.flip=false;draw()}else if(e.key==='ArrowLeft'&&St.i>0){St.i--;St.flip=false;draw()}
+  else if(St.flip&&e.key==='1')mark('l');else if(St.flip&&e.key==='2')mark('k')};
+ document.addEventListener('keydown',kd);draw()}
 
 /* ---------- ask a doubt (question to the tutor) ---------- */
 async function openDoubts(code){
@@ -164,6 +204,7 @@ async function listDoubts(code){
 CLOUD.getSettings().then(s=>{if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
 
 /* ================= student dashboard, planner, profile ================= */
+const FCS=['AA','PM','FR','FM','AFM','SBR','ATX'];/* subjects with a flashcard deck in assets/data/flashcards */
 const PRACT=['AA','AFM','ATX','FR','PM','SBR'];/* subjects that have a practice page in /practice */
 const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
 const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
@@ -178,7 +219,7 @@ let DASHC=null;
 async function renderDash(){
  const el=$('#dash');if(!el||!U)return;
  const set=getSet();let td=0,ta=0;S.forEach(s=>{ta+=s.tp.length;td+=ld('ash_prog_'+U+'_'+s.c,[]).length});
- const pct=ta?Math.round(td/ta*100):0;
+ const pct=ta?Math.round(td/ta*100):0;let fcK=0;FCS.forEach(c=>{const m=ld('ash_fc_'+U+'_'+c,{});fcK+=Object.values(m).filter(v=>v==='k').length});
  let aa=null;try{aa=JSON.parse(localStorage.getItem('ash-aa-ot-v1-'+U)||'null')}catch(e){}
  const L=aa&&Array.isArray(aa.log)?aa.log:[],q=L.length,ok=L.filter(x=>x.c).length,aaM=aa&&Array.isArray(aa.mocks)?aa.mocks.length:0;
  const plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),tp=plan.filter(x=>x.d===today);
@@ -186,7 +227,7 @@ async function renderDash(){
  el.innerHTML=`<div class="dsh">
   <div class="dc prog"><h2>Your learning progress</h2><div class="pg"><div class="ring" style="--p:${pct}"><b>${pct}%</b><small>syllabus</small></div>
    <div class="pk3"><div><b>${q}</b><span>Questions attempted</span><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div><div><b id="dMk">–</b><span>Mocks completed</span></div><div><b id="dTm">–</b><span>Total study time</span></div></div></div>
-   <p class="dn">${td} of ${ta} syllabus topics ticked across all subjects.</p></div>
+   <p class="dn">${td} of ${ta} syllabus topics ticked across all subjects${fcK?' · '+fcK+' flashcard'+(fcK===1?'':'s')+' known':''}.</p></div>
   <div class="dc wk"><h2>Study time, last 7 days</h2><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
   <div class="dc tdy"><h2>Today’s plan</h2>${tp.length?'<ul class="tl2">'+tp.slice(0,5).map(x=>`<li class="${x.done?'dn2':''}"><span class="chip2" style="background:${lvColor(x.s)}">${esc(x.s||'•')}</span>${esc(x.t)}</li>`).join('')+'</ul>'+(tp.length>5?`<p class="dn">+${tp.length-5} more</p>`:''):'<p class="dn">Nothing planned for today.</p>'}<button class="mkb" type="button" id="dPl">Open study planner</button></div>
   <div class="dc exm"><h2>Exam countdown</h2>${ex==null?'<p class="dn">Set your exam date to see the days left.</p><button class="mkb" type="button" id="dEx">Set exam date</button>':`<div class="big">${ex>0?ex:ex===0?'Today':'–'}</div><p class="dn">${ex>0?'day'+(ex===1?'':'s')+' to go':ex===0?'Good luck!':'exam date has passed'}${set.examSubj?' · '+esc(set.examSubj):''}</p>`}</div></div>`;
@@ -251,10 +292,10 @@ function drawProf(){
 
 /* ---------- timed mock exams (admin-scheduled) ---------- */
 const fdt=ms=>new Date(ms).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
-/* footer / deep link: choose a subject, then open that subject's practice */
-function practicePicker(){const list=PRACT.map(c=>S.find(s=>s.c===c)).filter(Boolean);
- const o=mkModal(`<h2>Choose a subject</h2><p style="margin:0">Which subject do you want to practise?</p><div class="pkgrid">${list.map(s=>`<button type="button" class="pks" data-c="${esc(s.c)}"><b style="background:${lvColor(s.c)}">${esc(s.c)}</b><span>${esc(s.n)}</span></button>`).join('')}</div><button class="mkb" type="button" id="pkX">Cancel</button>`);
- o.querySelectorAll('.pks').forEach(b=>b.onclick=()=>{o.remove();openSub(b.dataset.c);launchAA()});
+/* footer / deep links: choose a subject first, then open that tool for the subject */
+function subjectPicker(title,codes,go){const list=(codes||S.map(s=>s.c)).map(c=>S.find(s=>s.c===c)).filter(Boolean);
+ const o=mkModal(`<h2>Choose a subject</h2><p style="margin:0">${esc(title)}</p><div class="pkgrid">${list.map(s=>`<button type="button" class="pks" data-c="${esc(s.c)}"><b style="background:${lvColor(s.c)}">${esc(s.c)}</b><span>${esc(s.n)}</span></button>`).join('')}</div><button class="mkb" type="button" id="pkX">Cancel</button>`);
+ o.querySelectorAll('.pks').forEach(b=>b.onclick=()=>{o.remove();openSub(b.dataset.c);go(b.dataset.c)});
  o.querySelector('#pkX').onclick=()=>o.remove()}
 function mkModal(html){const o=document.createElement('div');o.className='mkov';o.innerHTML='<div class="mkbox">'+html+'</div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});return o}
 function viewResult(r){
@@ -367,14 +408,14 @@ function openSub(code){
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
- <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&PRACT.includes(code)),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+ <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae','cards'],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='cards'&&FCS.includes(code))||(t[3]==='engine'&&PRACT.includes(code)),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
- el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):t.dataset.aa==='doubt'?openDoubts(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):t.dataset.aa==='doubt'?openDoubts(code):t.dataset.aa==='cards'?openCards(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  el.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{let d=ld(key,[]);const i=+c.dataset.i;d=c.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);sv(key,d);c.parentElement.classList.toggle('d',c.checked);upd()});
  scrollTo(0,0)}
 
