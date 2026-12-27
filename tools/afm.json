@@ -1,0 +1,27 @@
+﻿{
+  "code": "AFM",
+  "name": "Advanced Financial Management",
+  "kit": "AFM Exam Kit 2025-26",
+  "pdf": "AFM_Exam_kit.pdf",
+  "page_offset": 26,
+  "sections": [
+    {
+      "name": "Section A",
+      "type": "written",
+      "question_pages": [1, 54],
+      "answer_pages": [137, 280],
+      "first": 1,
+      "last": 21,
+      "expected": 21
+    },
+    {
+      "name": "Section B",
+      "type": "written",
+      "question_pages": [55, 136],
+      "answer_pages": [281, 475],
+      "first": 22,
+      "last": 73,
+      "expected": 52
+    }
+  ]
+}

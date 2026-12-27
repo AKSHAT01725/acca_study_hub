@@ -3,7 +3,7 @@ Use:  python add_subject.py <website folder> <config.json>
 """
 import sys, re, json, os, time, shutil, pdfplumber
 
-site, cfg = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8'))
+site, cfg = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8-sig'))
 code = cfg['code'].upper(); low = code.lower()
 if low == 'aa': sys.exit('AA is the template and cannot be overwritten.')
 rd = lambda p: open(os.path.join(site, p), encoding='utf-8').read()
