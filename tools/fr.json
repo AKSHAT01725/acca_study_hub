@@ -1,0 +1,6 @@
+{"code":"FR","name":"Financial Reporting","kit":"FR Exam Kit 2025–26","pdf":"FR_Exam_Kit.pdf","page_offset":22,
+ "sections":[
+ {"name":"Section A","type":"standalone","question_pages":[1,64],"answer_pages":[175,224],"first":1,"last":210,"expected":210},
+ {"name":"Section B","type":"standalone","question_pages":[65,128],"answer_pages":[225,266],"first":211,"last":420,"expected":210},
+ {"name":"Section C","type":"written","question_pages":[129,174],"answer_pages":[267,356],"first":421,"last":448,"expected":28}
+]}

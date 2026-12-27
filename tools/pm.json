@@ -1,0 +1,9 @@
+{
+ "code": "PM", "name": "Performance Management", "kit": "PM Exam Kit 2025–26",
+ "pdf": "PM_Exam_Kit.pdf", "page_offset": 29,
+ "sections": [
+  {"name": "Section A", "type": "standalone", "question_pages": [1, 82], "answer_pages": [215, 266], "first": 1, "last": 224, "expected": 224},
+  {"name": "Section B", "type": "cases", "question_pages": [83, 148], "answer_pages": [267, 316], "first": 230, "last": 263, "per_case": 5, "expected": 170},
+  {"name": "Section C", "type": "written", "question_pages": [149, 214], "answer_pages": [317, 428], "first": 264, "last": 309, "expected": 46}
+ ]
+}

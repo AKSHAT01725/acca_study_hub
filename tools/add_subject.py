@@ -1,0 +1,154 @@
+"""Add an exam-kit subject to the ACCA Study Hub website.
+Use:  python add_subject.py <website folder> <config.json>
+"""
+import sys, re, json, os, time, shutil, pdfplumber
+
+site, cfg = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8'))
+code = cfg['code'].upper(); low = code.lower()
+if low == 'aa': sys.exit('AA is the template and cannot be overwritten.')
+rd = lambda p: open(os.path.join(site, p), encoding='utf-8').read()
+pdf = pdfplumber.open(cfg['pdf']); OFF = cfg['page_offset']
+img_rel = f'pmimg/{low}'; img_dir = os.path.join(site, 'practice', img_rel)
+tmp_dir = img_dir + '_new'; shutil.rmtree(tmp_dir, ignore_errors=True); os.makedirs(tmp_dir)
+cache = {}
+
+def cut(pages, mode, first=1, last=999):
+    """Find where every question starts. Keys: n (standalone), (case,q) (cases), n (written)."""
+    seg, txt, cur, prev, case, q = {}, {}, None, first - 1, None, 0
+    for no in range(pages[0] + OFF, pages[1] + OFF + 1):
+        p = pdf.pages[no - 1]
+        ls = [l for l in p.extract_text_lines() if 45 < l['top'] < p.height - 40 and 'KAPLAN' not in l['text']]
+        left = min([l['x0'] for l in ls if l['text'][:1].isdigit()] or [0])
+        y = 45
+        for l in ls:
+            t = l['text'].strip(); m = re.match(r'^(\d{1,3})(?:\s+(.*))?$', t); key = None
+            if m and l['x0'] < (left + 6 if mode == 'standalone' else 130):
+                v, rest = int(m[1]), m[2] or ''
+                header = prev < v <= min(prev + 1, last) and re.match(r'[A-Z]{2}', rest)
+                if mode == 'standalone' and prev < v <= min(prev + 2, last): key = prev = v
+                elif mode == 'written' and header: key = prev = v
+                elif mode == 'cases' and header: case = prev = v; q = 0; key = (v, 0)
+                elif mode == 'cases' and case and v == q + 1 and re.match(r'[A-Z$(“0-9]', rest): q = v; key = (case, v)
+            c = re.search(r'(?:scenario|information) relates to questions?\s+(\d+)', t)
+            if mode == 'standalone' and c and first <= int(c[1]) <= last: key = ('s', int(c[1]))
+            if key is not None:
+                top = l['top'] - 3
+                if cur is not None and top - y > 12: seg[cur].append((no, y, top))
+                cur, y = key, top; seg[cur] = []; txt[cur] = []
+            if cur is not None: txt[cur].append(t)
+        if cur is not None and p.height - 38 - y > 12: seg[cur].append((no, y, p.height - 38))
+        p.flush_cache()
+    return seg, txt
+
+def render(tag, parts):
+    out = []
+    for j, (no, a, b) in enumerate(parts[:10]):
+        if no not in cache: cache[no] = pdf.pages[no - 1].to_image(resolution=90).original.convert('L')
+        name = f'{tag}_{j}.jpg'; k = 90 / 72
+        cache[no].crop((0, int(a * k), cache[no].width, int(b * k))).save(f'{tmp_dir}/{name}', quality=55)
+        out.append({'img': f'{img_rel}/{name}'})
+    return out
+
+scen, qs, written, miss, count = [], [], [], [], {}
+
+def add(ref, sid, qseg, aseg, qt, at):
+    qi, ai = render(f'q{ref}', qseg), render(f'a{ref}', aseg)
+    if not qi or not ai: miss.append(ref); return False
+    first = re.sub(r'^\d+\s*', '', at[0]).strip() or (at[1] if len(at) > 1 else '')
+    opts = sorted({x[0] for x in qt if re.match(r'^[A-F] ', x)})
+    keys = re.findall('[A-F]', first) if re.fullmatch(r'[A-F](\s*(,|and|&)\s*[A-F])*', first) else []
+    num = re.fullmatch(r'\$?\s*([\d,]+(\.\d+)?)\s*(%|units)?', first)
+    x = dict(n=len(qs) + 1, scenario=sid, marks=2, ref=ref, stem=f'Question {ref.replace("_", " ")}', stemBlocks=qi, expBlocks=ai, explanation='')
+    if keys and all(k in opts for k in keys):
+        idx = [opts.index(k) for k in keys]
+        x.update(type='multi' if len(idx) > 1 else 'single', options=[f'Option {o}' for o in opts], answer=idx if len(idx) > 1 else idx[0])
+    elif num and not opts and any('___' in s for s in qt) and not re.search(r'_\s*,000|\$000|\$m\b|_\s*million', ' '.join(qt)):
+        x.update(type='numeric', answer=float(num[1].replace(',', '')), tolerance=0.01 if num[2] else 0.5)
+    else:  # tables, tick boxes, matching: the student marks it
+        x.update(type='single', options=['My answer matched the model answer', 'My answer did not match'], answer=0, expBlocks=[], stemBlocks=qi + [{'fold': ai}])
+        x['stem'] += ' – answer on paper, open the model answer, then mark yourself.'
+    qs.append(x); return True
+
+for sec in cfg['sections']:
+    name, mode, first, last = sec['name'], sec['type'], sec.get('first', 1), sec.get('last', 999)
+    print('Reading', name, '...')
+    Q, QT = cut(sec['question_pages'], mode, first, last)
+    A, AT = cut(sec['answer_pages'], mode, first, last)
+    done = 0; case_end, case = 0, None
+    if mode == 'standalone':
+        for i in range(first, last + 1):
+            if i not in Q or i not in A: miss.append(f'{name} {i}'); continue
+            if ('s', i) in Q:
+                case = f'{name}c{i}'; end = int((re.search(r'\d+\s*(?:–|-|to|and)\s*(\d+)', ' '.join(QT['s', i][:2])) or [0, i + 4])[1])
+                scen.append(dict(id=case, title=f'Case: questions {i}-{end}', topic=name, blocks=render(f's{i}', Q['s', i]))); case_end = end
+            g = (i - first) // 10; sid = f'{name}{g}'
+            if i <= case_end: sid = case
+            elif not any(c['id'] == sid for c in scen):
+                scen.append(dict(id=sid, title=f'Questions {first + g * 10}-{min(first + g * 10 + 9, last)}', topic=name, blocks=[{'p': 'Stand-alone objective test questions.'}]))
+            done += add(f'{i}', sid, Q[i], A[i], QT[i], AT[i])
+    elif mode == 'cases':
+        for c in range(first, last + 1):
+            if (c, 0) not in Q: miss.append(f'{name} case {c}'); continue
+            title = re.sub(r'^\d+\s*|\s*\(.*', '', QT[c, 0][0]).title()
+            scen.append(dict(id=str(c), title=title, topic=name, blocks=render(f'c{c}', Q[c, 0])))
+            for i in range(1, sec.get('per_case', 5) + 1):
+                k = (c, i)
+                if k not in Q or k not in A: miss.append(f'{c} Q{i}'); continue
+                done += add(f'{c}_Q{i}', str(c), Q[k], A[k], QT[k], AT[k])
+    else:
+        for n in range(first, last + 1):
+            if n not in Q or n not in A: miss.append(f'{name} {n}'); continue
+            qi, ai = render(f'w{n}', Q[n]), render(f'wa{n}', A[n])
+            text = '\n'.join(QT[n]).split('Required', 1)[-1].split('(Total')[0]
+            parts = re.split(r'(?m)^\(([a-f])\) ', text)
+            reqs = [(parts[i], parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2)] or [('a', text.strip(' :\n'))]
+            boxes = [{'req': {'id': r, 'label': f'({r})', 'text': t, 'marks': sum(map(int, re.findall(r'\((\d+) marks?\)', t))) or round(20 / len(reqs))}} for r, t in reqs]
+            written.append(dict(n=n, title=re.sub(r'^\d+\s*|\s*\(.*', '', QT[n][0]).title(), topic=name, source='', marks=20, blocks=qi + boxes, tips='', examiner='', scheme=[],
+                                answer=[{'req': reqs[0][0], 'title': 'Model answer (all parts)', 'blocks': ai}]))
+            done += 1
+    count[name] = done
+    want = sec.get('expected')
+    print(f'  {name}: {done} added' + (f' (expected {want})' if want else ''))
+    if want and want != done: miss.append(f'{name}: count {done} is not {want}')
+
+if miss and '--force' not in sys.argv:
+    shutil.rmtree(tmp_dir)
+    sys.exit('NOT SAVED. Fix these first: ' + ', '.join(miss[:30]))
+
+# Build the page from the Audit page
+s = rd('practice/aa.html')
+data = json.dumps(dict(scenarios=scen, questions=qs, b=written), ensure_ascii=False).replace('</', '<\\/')
+topics = json.dumps([x['name'] for x in cfg['sections'] if x['type'] != 'written'])
+for a, b in [('ash-aa', f'ash-{low}'), ('aa-planner', f'{low}-planner'), ('AA Exam Kit 2026–27', cfg['kit']),
+             ('Audit &amp; Assurance', cfg['name']), ('Audit & Assurance', cfg['name']), ('AUDIT &amp; ASSURANCE', cfg['name'].upper()),
+             ('AA Exam', f'{code} Exam'), ('AA workspace', f'{code} workspace'), ('(AA)', f'({code})'),
+             ('Section A<small>OT case questions', 'Objective tests<small>OT and case questions'), ('Section B<small', 'Written<small'),
+             ('Section B ·', 'Written ·'), ('Section A OT case practice', 'Objective test practice'), ('Submit to tutor', 'Submit and see model answer'),
+             ('Your tutor marks it and your marks, feedback and the model answer appear here once marking is done.', 'After you submit, compare your answer with the model answer.'),
+             ('Awaiting tutor marking', 'Submitted'), ('314 objective', f'{len(qs)} objective'), ('63 case', f'{len(scen)} case')]:
+    s = s.replace(a, b)
+s = re.sub(r'const TOPICS = \[.*?\];', lambda m: f'const TOPICS = {topics};', s, flags=re.S)
+s = re.sub(r'const HUB_CHAPTERS = \[.*?\n\];', 'const HUB_CHAPTERS = [];', s, flags=re.S)
+s = s.replace('function blocks(', 'function blocks(a){return a.map(x=>x.fold?`<details class="fold"><summary>✅ Show model answer</summary>${blocks(x.fold)}</details>`:x.img?`<img src="${x.img}" alt="Exam kit page" style="width:100%;background:#fff">`:blocks0([x])).join("")}\nfunction blocks0(', 1)
+s = s.replace('<div class="rich">${richText(q.explanation)', '${q.expBlocks?blocks(q.expBlocks):""}<div class="rich">${richText(q.explanation)')
+i = s.index('const q=BQ[n], b=bState(n), reqs=reqsOf(q), done=b.submitted;'); j = s.index('if(graded){', i)
+s = s[:j] + 'if(done&&!graded){ h+=q.answer.map(a=>`<details class="fold"><summary>✅ ${a.title}</summary><div class="rich">${blocks(a.blocks)}</div></details>`).join(""); }\n  ' + s[j:]
+s = s.replace('</head>', '<style>[data-tab="hub"],[data-act="hub"]{display:none!important}</style></head>')
+s = re.sub(r'(id="kit" type="application/json">).*?(</script>)', lambda m: m[1] + data + m[2], s, count=1, flags=re.S)
+
+# Switch the subject on in the website
+app = rd('assets/js/app.js')
+m = re.search(r"/\*PRAC\*/(\[.*?\])", app)
+codes = sorted(set(json.loads(m[1].replace("'", '"')) if m else ['AA', 'PM']) | {code})
+lst = '/*PRAC*/' + str(codes).replace(' ', '') + '.includes(code)'
+app, n1 = re.subn(r"/\*PRAC\*/\[.*?\]\.includes\(code\)|\(code==='AA'\|\|code==='PM'\)|code==='AA'(?=\)\))", lambda m: lst, app, count=1)
+app = app.replace("window.PR=code==='PM'?'pm':'aa'", 'window.PR=code.toLowerCase()').replace("t.dataset.aa==='engine'?launchAA()", "t.dataset.aa==='engine'?(window.PR=code.toLowerCase(),launchAA())")
+app = app.replace("'practice/aa.html?", "'practice/'+(window.PR||'aa')+'.html?").replace("(window.PR==='pm'?'PM':'AA')", "(window.PR||'aa').toUpperCase()")
+app = app.replace("if(window.PR!=='pm')CLOUD.watch", "if((window.PR||'aa')==='aa')CLOUD.watch").replace('try{CLOUD.watch', "try{if((window.PR||'aa')==='aa')CLOUD.watch")
+if not n1 or 'window.PR=code.toLowerCase()' not in app: sys.exit('NOT SAVED: app.js has changed, so the subject could not be switched on.')
+
+shutil.rmtree(img_dir, ignore_errors=True); os.rename(tmp_dir, img_dir)
+idx = re.sub(r'app\.js\?v=\w+', f'app.js?v={int(time.time())}', rd('index.html'))
+for path, body in [(f'practice/{low}.html', s), ('assets/js/app.js', app), ('index.html', idx)]:
+    open(os.path.join(site, path), 'w', encoding='utf-8').write(body)
+print(f'SAVED {code}: {len(qs)} objective + {len(written)} written. Skipped: {len(miss)}')
