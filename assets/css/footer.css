@@ -13,7 +13,7 @@
 #sf .ct a{display:inline-flex;align-items:center;gap:8px;border:1px solid #29456f;border-radius:999px;padding:7px 14px;color:#fff}
 #sf .ct a:hover{border-color:#5fd6dc;background:#0d2a4f}
 #sf svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.stu{display:none}body.in .stu{display:list-item}body.in .guest{display:none}
+.stu{display:none}body.ash-in .stu{display:list-item}body.ash-in .guest{display:none}
 #sf .note{margin-top:26px;border:1px solid #29456f;background:#0b2243;border-radius:14px;padding:16px 18px}
 #sf .note h3{margin:0 0 6px;color:#5fd6dc;font-size:15px}#sf .note p{margin:0;color:#dbe6f6;font-size:13.5px}
 #sf .copy{border-top:1px solid #1f3a63;margin-top:20px;padding-top:14px;text-align:center;font-size:12.5px;color:#9fb3d1}#sf .copy p{margin:2px 0}

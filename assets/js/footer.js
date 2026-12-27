@@ -31,7 +31,7 @@
  function remembered(){try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('firebase:authUser:')===0)return true;for(var j=0;j<sessionStorage.length;j++)if(sessionStorage.key(j).indexOf('firebase:authUser:')===0)return true}catch(e){}return false}
  window.ashLoggedIn=remembered;
  var app=document.getElementById('app');
- function sync(){document.body.classList.toggle('in',app?!app.classList.contains('hide'):remembered())}
+ function sync(){document.body.classList.toggle('ash-in',app?!app.classList.contains('hide'):remembered())}
  sync();if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
  /* jump to a level group when arriving from a footer link (after login) */
  function jump(){var m=location.hash.match(/^#(grp-\d)$/);if(!m)return;var t=document.getElementById(m[1]);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
