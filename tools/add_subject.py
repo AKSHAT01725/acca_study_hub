@@ -151,14 +151,27 @@ if "'Practice Questions'" not in items:
     app = app[:tile.start(2)] + items + app[tile.end(2):]
 
 # Enable practice for the generated subjects
-pattern = r"\(t\[3\]==='engine'&&code==='AA'\)"
-condition = "(t[3]==='engine'&&" + json.dumps(sorted(set(['AA', code]))) + ".includes(code))"
 
-app, n1 = re.subn(pattern, lambda m: condition, app, count=1)
+# Enable practice for the generated subjects
+m = re.search(
+    r"\(t\[3\]==='engine'&&(\[.*?\])\.includes\(code\)\)",
+    app
+)
 
-if n1 != 1:
+if not m:
     shutil.rmtree(tmp_dir, ignore_errors=True)
-    sys.exit('NOT SAVED: Could not locate the Practice Questions availability condition.')
+    sys.exit('NOT SAVED: Could not locate existing subject list.')
+
+try:
+    old_codes = json.loads(m.group(1))
+except Exception:
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    sys.exit('NOT SAVED: Could not read existing subject list.')
+
+codes = sorted(set(old_codes) | {code})
+condition = "(t[3]==='engine'&&" + json.dumps(codes) + ".includes(code))"
+
+app = app[:m.start()] + condition + app[m.end():]
 
 # Make the existing practice launcher work for all subjects
 launch = """function launchAA(){

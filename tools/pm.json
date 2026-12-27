@@ -1,5 +1,5 @@
 {
- "code": "PM", "name": "Performance Management", "kit": "PM Exam Kit 2025–26",
+ "code": "PM", "name": "Performance Management", "kit": "PM Exam Kit 2025-26",
  "pdf": "PM_Exam_Kit.pdf", "page_offset": 29,
  "sections": [
   {"name": "Section A", "type": "standalone", "question_pages": [1, 82], "answer_pages": [215, 266], "first": 1, "last": 224, "expected": 224},
