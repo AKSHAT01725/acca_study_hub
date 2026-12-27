@@ -138,17 +138,80 @@ s = re.sub(r'(id="kit" type="application/json">).*?(</script>)', lambda m: m[1] 
 
 # Switch the subject on in the website
 app = rd('assets/js/app.js')
-m = re.search(r"/\*PRAC\*/(\[.*?\])", app)
-codes = sorted(set(json.loads(m[1].replace("'", '"')) if m else ['AA', 'PM']) | {code})
-lst = '/*PRAC*/' + str(codes).replace(' ', '') + '.includes(code)'
-app, n1 = re.subn(r"/\*PRAC\*/\[.*?\]\.includes\(code\)|\(code==='AA'\|\|code==='PM'\)|code==='AA'(?=\)\))", lambda m: lst, app, count=1)
-app = app.replace("window.PR=code==='PM'?'pm':'aa'", 'window.PR=code.toLowerCase()').replace("t.dataset.aa==='engine'?launchAA()", "t.dataset.aa==='engine'?(window.PR=code.toLowerCase(),launchAA())")
-app = app.replace("'practice/aa.html?", "'practice/'+(window.PR||'aa')+'.html?").replace("(window.PR==='pm'?'PM':'AA')", "(window.PR||'aa').toUpperCase()")
-app = app.replace("if(window.PR!=='pm')CLOUD.watch", "if((window.PR||'aa')==='aa')CLOUD.watch").replace('try{CLOUD.watch', "try{if((window.PR||'aa')==='aa')CLOUD.watch")
-if not n1 or 'window.PR=code.toLowerCase()' not in app: sys.exit('NOT SAVED: app.js has changed, so the subject could not be switched on.')
 
-shutil.rmtree(img_dir, ignore_errors=True); os.rename(tmp_dir, img_dir)
-idx = re.sub(r'app\.js\?v=\w+', f'app.js?v={int(time.time())}', rd('index.html'))
-for path, body in [(f'practice/{low}.html', s), ('assets/js/app.js', app), ('index.html', idx)]:
-    open(os.path.join(site, path), 'w', encoding='utf-8').write(body)
+# Add the Practice Questions tile if missing
+tile = re.search(r'(<div class="tools">\$\{\[)(.*?)(\]\.map\(t=>)', app, re.S)
+if not tile:
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    sys.exit('NOT SAVED: Could not locate the subject tools list.')
+
+items = tile.group(2)
+if "'Practice Questions'" not in items:
+    items = "['📝','Practice Questions','Topic-wise MCQs and written','engine']," + items
+    app = app[:tile.start(2)] + items + app[tile.end(2):]
+
+# Enable practice for the generated subjects
+pattern = r"\(t\[3\]==='engine'&&code==='AA'\)"
+condition = "(t[3]==='engine'&&" + json.dumps(sorted(set(['AA', code]))) + ".includes(code))"
+
+app, n1 = re.subn(pattern, lambda m: condition, app, count=1)
+
+if n1 != 1:
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    sys.exit('NOT SAVED: Could not locate the Practice Questions availability condition.')
+
+# Make the existing practice launcher work for all subjects
+launch = """function launchAA(){
+ if(!U)return;
+ const subject=String(CUR||'AA').toLowerCase();
+ const f=document.createElement('iframe');
+ f.title=subject.toUpperCase()+' Exam Practice';
+ f.src='practice/'+subject+'.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
+ f.addEventListener('load',()=>{
+  if(subject==='aa'){
+   try{CLOUD.watch(f.contentDocument)}catch(e){}
+   setTimeout(pullGrades,1500);
+  }
+ });
+ document.querySelector('main').classList.add('hide');
+ document.querySelector('footer').classList.add('hide');
+ $('#nav').classList.add('hide');
+ w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px';
+ w.classList.remove('hide');scrollTo(0,0);
+}"""
+
+app, n = re.subn(
+    r'function launchAA\(\)\s*\{.*?(?=function aaSend\()',
+    launch + '\n',
+    app,
+    count=1,
+    flags=re.S
+)
+
+if n != 1:
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    sys.exit('NOT SAVED: Could not safely update the practice launcher.')
+
+if "'Practice Questions'" not in app:
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    sys.exit('NOT SAVED: Practice Questions integration validation failed.')
+
+shutil.rmtree(img_dir, ignore_errors=True)
+os.rename(tmp_dir, img_dir)
+
+idx = re.sub(
+    r'app\.js\?v=\w+',
+    f'app.js?v={int(time.time())}',
+    rd('index.html')
+)
+
+for path, body in [
+    (f'practice/{low}.html', s),
+    ('assets/js/app.js', app),
+    ('index.html', idx)
+]:
+    with open(os.path.join(site, path), 'w', encoding='utf-8') as f:
+        f.write(body)
+
 print(f'SAVED {code}: {len(qs)} objective + {len(written)} written. Skipped: {len(miss)}')

@@ -88,11 +88,23 @@ function openLib(kind){
 function closeAA(){const nv=$('#nav');nv&&nv.classList.remove('hide');const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
 function launchAA(){
  if(!U)return;
- const f=document.createElement('iframe');f.title='AA Exam Practice';
- f.src='practice/aa.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
- const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);f.addEventListener('load',()=>{try{CLOUD.watch(f.contentDocument)}catch(e){}setTimeout(pullGrades,1500)});
- document.querySelector('main').classList.add('hide');document.querySelector('footer').classList.add('hide');$('#nav').classList.add('hide');
- w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px';w.classList.remove('hide');scrollTo(0,0)}
+ const subject=String(CUR||'AA').toLowerCase();
+ const f=document.createElement('iframe');
+ f.title=subject.toUpperCase()+' Exam Practice';
+ f.src='practice/'+subject+'.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
+ f.addEventListener('load',()=>{
+  if(subject==='aa'){
+   try{CLOUD.watch(f.contentDocument)}catch(e){}
+   setTimeout(pullGrades,1500);
+  }
+ });
+ document.querySelector('main').classList.add('hide');
+ document.querySelector('footer').classList.add('hide');
+ $('#nav').classList.add('hide');
+ w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px';
+ w.classList.remove('hide');scrollTo(0,0);
+}
 function aaSend(m){const f=document.querySelector('#aaWrap iframe');try{f&&f.contentWindow.postMessage(m,'*')}catch(e){}}
 function pullGrades(){if(!U)return;CLOUD.fetchResults(U).then(list=>{if(list&&list.length)aaSend({ash:'grades',list})}).catch(()=>{})}
 setInterval(()=>{if(document.querySelector('#aaWrap iframe'))pullGrades()},60000);
@@ -349,7 +361,7 @@ function openSub(code){
  el.innerHTML=`<button class="back" id="bk">← Change subject</button>
  <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  <h2 class="s">Your ${s.c} study tools</h2>
- <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&code==='AA'),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
+ <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae',0],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',on=lib||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='engine'&&["AA", "FR"].includes(code)),n=lib?libDocs(code,t[3]).length:0;return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?(n?n+' PDF'+(n===1?'':'s')+' ›':'Add PDFs ›'):'Open ›'):'Coming next'}</em></div>`}).join('')}</div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
