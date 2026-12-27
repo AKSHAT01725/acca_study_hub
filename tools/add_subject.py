@@ -49,19 +49,103 @@ def render(tag, parts):
         out.append({'img': f'{img_rel}/{name}'})
     return out
 
+
+def text_blocks(lines):
+    text = '\n'.join(lines).strip()
+    return [{'p': text}] if text else []
+def extract_options(lines):
+    letter = re.compile(r'^\s*([A-F])[\.\)]?\s+(.+)$')
+    bullet = re.compile(r'^\s*[\u2022\u25cf\u25aa\u2023]\s*(.+)$')
+
+    start = None
+    mode = None
+
+    for i, line in enumerate(lines):
+        if letter.match(line):
+            start, mode = i, 'letter'
+            break
+        if bullet.match(line):
+            start, mode = i, 'bullet'
+            break
+
+    if start is None:
+        return lines, []
+
+    stem = lines[:start]
+    options = []
+
+    for line in lines[start:]:
+        m = letter.match(line) if mode == 'letter' else bullet.match(line)
+
+        if m:
+            options.append(m.group(2) if mode == 'letter' else m.group(1))
+        elif options:
+            options[-1] += ' ' + line.strip()
+
+    return stem, options
+
+
+def answer_indices(lines, options):
+    if not options:
+        return []
+
+    first = re.sub(r'^\d+\s*', '', lines[0]).strip()
+
+    # Letter answers: A, B, A and C, etc.
+    letters = re.findall(r'\b([A-F])\b', first.upper())
+
+    if letters and re.fullmatch(
+        r'\s*[A-F](?:\s*(?:,|AND|&)\s*[A-F])*\s*',
+        first.upper()
+    ):
+        return [ord(x) - 65 for x in letters]
+
+    # Answers such as "second and third statements".
+    ordinals = {
+        'first': 0,
+        'second': 1,
+        'third': 2,
+        'fourth': 3,
+        'fifth': 4,
+        'sixth': 5
+    }
+
+    found = [
+        index for word, index in ordinals.items()
+        if re.search(r'\b' + word + r'\b', first, re.I)
+    ]
+
+    if found and max(found) < len(options):
+        return sorted(found)
+
+    return []
+
 scen, qs, written, miss, count = [], [], [], [], {}
 
+
 def add(ref, sid, qseg, aseg, qt, at):
-    qi, ai = render(f'q{ref}', qseg), render(f'a{ref}', aseg)
-    if not qi or not ai: miss.append(ref); return False
-    first = re.sub(r'^\d+\s*', '', at[0]).strip() or (at[1] if len(at) > 1 else '')
-    opts = sorted({x[0] for x in qt if re.match(r'^[A-F] ', x)})
-    keys = re.findall('[A-F]', first) if re.fullmatch(r'[A-F](\s*(,|and|&)\s*[A-F])*', first) else []
+    stem_lines, opts = extract_options(qt)
+
+    qi = text_blocks(stem_lines)
+    ai = text_blocks(at)
+
+    if not qi or not ai:
+        miss.append(ref)
+        return False
+
+    keys = answer_indices(at, opts)
+    first = re.sub(r'^\d+\s*', '', at[0]).strip() or (
+        at[1] if len(at) > 1 else ''
+    )
+    
     num = re.fullmatch(r'\$?\s*([\d,]+(\.\d+)?)\s*(%|units)?', first)
     x = dict(n=len(qs) + 1, scenario=sid, marks=2, ref=ref, stem=f'Question {ref.replace("_", " ")}', stemBlocks=qi, expBlocks=ai, explanation='')
-    if keys and all(k in opts for k in keys):
-        idx = [opts.index(k) for k in keys]
-        x.update(type='multi' if len(idx) > 1 else 'single', options=[f'Option {o}' for o in opts], answer=idx if len(idx) > 1 else idx[0])
+    if keys and all(k < len(opts) for k in keys):
+        x.update(
+            type='multi' if len(keys) > 1 else 'single',
+            options=opts,
+            answer=keys if len(keys) > 1 else keys[0]
+        )
     elif num and not opts and any('___' in s for s in qt) and not re.search(r'_\s*,000|\$000|\$m\b|_\s*million', ' '.join(qt)):
         x.update(type='numeric', answer=float(num[1].replace(',', '')), tolerance=0.01 if num[2] else 0.5)
     else:  # tables, tick boxes, matching: the student marks it
@@ -80,7 +164,7 @@ for sec in cfg['sections']:
             if i not in Q or i not in A: miss.append(f'{name} {i}'); continue
             if ('s', i) in Q:
                 case = f'{name}c{i}'; end = int((re.search(r'\d+\s*(?:–|-|to|and)\s*(\d+)', ' '.join(QT['s', i][:2])) or [0, i + 4])[1])
-                scen.append(dict(id=case, title=f'Case: questions {i}-{end}', topic=name, blocks=render(f's{i}', Q['s', i]))); case_end = end
+                scen.append(dict(id=case, title=f'Case: questions {i}-{end}', topic=name, blocks=text_blocks(QT['s', i]))); case_end = end
             g = (i - first) // 10; sid = f'{name}{g}'
             if i <= case_end: sid = case
             elif not any(c['id'] == sid for c in scen):
@@ -90,7 +174,7 @@ for sec in cfg['sections']:
         for c in range(first, last + 1):
             if (c, 0) not in Q: miss.append(f'{name} case {c}'); continue
             title = re.sub(r'^\d+\s*|\s*\(.*', '', QT[c, 0][0]).title()
-            scen.append(dict(id=str(c), title=title, topic=name, blocks=render(f'c{c}', Q[c, 0])))
+            scen.append(dict(id=str(c), title=title, topic=name, blocks=text_blocks(QT[c, 0])))
             for i in range(1, sec.get('per_case', 5) + 1):
                 k = (c, i)
                 if k not in Q or k not in A: miss.append(f'{c} Q{i}'); continue
@@ -98,7 +182,7 @@ for sec in cfg['sections']:
     else:
         for n in range(first, last + 1):
             if n not in Q or n not in A: miss.append(f'{name} {n}'); continue
-            qi, ai = render(f'w{n}', Q[n]), render(f'wa{n}', A[n])
+            qi, ai = text_blocks(QT[n]), text_blocks(AT[n])
             text = '\n'.join(QT[n]).split('Required', 1)[-1].split('(Total')[0]
             parts = re.split(r'(?m)^\(([a-f])\) ', text)
             reqs = [(parts[i], parts[i + 1].strip()) for i in range(1, len(parts) - 1, 2)] or [('a', text.strip(' :\n'))]
