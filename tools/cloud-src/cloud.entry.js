@@ -133,6 +133,8 @@ window.CLOUD={
   const ch=await getDocs(collection(db,'mocks',mockId,'chunks'));for(const d of ch.docs)await deleteDoc(d.ref);
   try{await deleteDoc(doc(db,'mockKeys',mockId))}catch(e){}
   await deleteDoc(doc(db,'mocks',mockId))},
+ /* admin: remove one student's attempt record of a mock (used when the mock itself was deleted) */
+ async deleteAttemptRecords(id){for(const n of ['mockAttempts','mockGrades','mockResults','mockPractice']){try{await deleteDoc(doc(db,n,id))}catch(err){if(n==='mockAttempts')throw err}}},
  /* admin: re-open an attempt the student submitted (or ran out of time on). They continue until deadlineMs. */
  async unlockAttempt(id,deadlineMs){
   await updateDoc(doc(db,'mockAttempts',id),{status:'in-progress',deadlineAt:Timestamp.fromMillis(deadlineMs),unlockedAt:serverTimestamp(),submittedAt:deleteField()});

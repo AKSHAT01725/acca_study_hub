@@ -130,6 +130,8 @@ function route(){const h=location.hash.replace('#','');if(!U||!h)return;
   doubt:()=>{if(!CUR&&$('#pick').classList.contains('hide'))pick();doubtModal()},practice:()=>{pick();subjectPicker('Which subject do you want to practise?',PRACT,()=>launchAA())},mocks:()=>{pick();subjectPicker('Which subject’s mock exams do you want to see?',null,c=>openLive(c))},progress:()=>{pick();subjectPicker('Which subject’s learning progress do you want to see?',null,c=>openPerf(c))},study:()=>{pick();subjectPicker('Which subject do you want to study?',null,()=>openLib('notes'))}};
  if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
 addEventListener('hashchange',route);
+/* logo in the header always returns to the dashboard */
+(()=>{const l=document.getElementById('brandLink');if(l)l.addEventListener('click',e=>{if(!U)return;e.preventDefault();closeAA();pick();scrollTo(0,0)})})();
 async function enter(user){
  if(U===user.uid&&!$('#app').classList.contains('hide'))return;
  U=user.uid;EMAIL=user.email||'';NAME=user.displayName||(user.email||'Student').split('@')[0];

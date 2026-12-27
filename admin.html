@@ -86,7 +86,7 @@ td.act{position:relative;text-align:right;width:84px}
 </div>
 <div id="dash" class="hide"><div id="shell">
  <aside id="side">
-  <div class="sb-brand"><img src="assets/img/icon.webp" alt=""><div><b>ACCA Study Hub</b><small>Admin panel</small></div></div>
+  <a class="sb-brand" href="#" id="sbBrand" title="Go to dashboard" style="text-decoration:none;color:inherit"><img src="assets/img/icon.webp" alt=""><div><b>ACCA Study Hub</b><small>Admin panel</small></div></a>
   <nav>
    <a data-nav="D"><i data-ic="home"></i>Dashboard</a>
    <a data-nav="S" id="tS"><i data-ic="users"></i>Students</a>
@@ -294,9 +294,9 @@ function ptab(u,S,md,us,sb,aam,log,ok){
   h='<div class="card"><h3 style="margin-top:0">Live mocks</h3>'+(md.attempts.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Subject</th><th>Started</th><th>State</th><th>Marks</th></tr></thead><tbody>'+md.attempts.sort(function(a,b){return ts(b.startedAt)-ts(a.startedAt)}).map(function(a){
     var m=mockOfId(a.mockId)||{title:a.mockId,subject:''},r=md.results.filter(function(x){return x.mockId===a.mockId})[0],g=md.grades.filter(function(x){return x.mockId===a.mockId})[0];
     var mk=r?'<span class="pill p-rel">Released '+esc(r.total)+' / '+esc(r.max)+'</span>':g?'<span class="pill p-gr">Marked · not released</span>':(a.status==='in-progress'?'<span class="pill p-mut">In progress</span>':'<span class="pill p-sub">Needs marking</span>');
-    return '<tr class="clk" data-mk="'+esc(a.mockId)+'"><td>'+esc(m.title)+'</td><td>'+esc(m.subject)+'</td><td>'+fd(a.startedAt)+'</td><td>'+esc(m.id?astat(m,a):a.status)+'</td><td>'+mk+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin:8px 0 0">Click a row to open that mock and mark this student.</p>':'<p class="sub" style="margin:0">No live mocks attempted.</p>')+'</div>'+
+    return '<tr class="clk" data-mk="'+esc(a.mockId)+'"><td>'+esc(m.title)+'</td><td>'+esc(m.subject)+'</td><td>'+fd(a.startedAt)+'</td><td>'+esc(m.id?astat(m,a):a.status)+'</td><td>'+mk+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin:8px 0 0">Click a row to open this student’s answers and mark them.</p>':'<p class="sub" style="margin:0">No live mocks attempted.</p>')+'</div>'+
   '<div class="card"><h3 style="margin-top:0">Practice on finished mocks</h3>'+(md.practice.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Attempts</th><th>Objective score</th><th>Last</th></tr></thead><tbody>'+md.practice.map(function(p){return '<tr><td>'+esc(p.title||p.mockId)+'</td><td>'+esc(p.tries||1)+'</td><td>'+(p.status==='in-progress'?'In progress':(p.mcqMax?esc(p.mcqScore)+' / '+esc(p.mcqMax):'–'))+'</td><td>'+fn(p.submittedMs||p.updatedAt)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'+
-  '<div class="card"><h3 style="margin-top:0">AA built-in mocks</h3>'+(aam.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+aam.map(function(m){return '<tr><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'}
+  '<div class="card"><h3 style="margin-top:0">AA built-in mocks <small class="sub" style="font-weight:400">· click a row for details</small></h3>'+(aam.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+aam.map(function(m,i){return '<tr class="clk" data-aam="'+i+'"><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'}
  else if(PTAB==='secb'){
   h='<div class="card">'+(sb.length?'<div class="wrap"><table><thead><tr><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody>'+sb.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">Nothing submitted.</p>')+'</div>'}
  else if(PTAB==='use'){
@@ -310,7 +310,7 @@ function ptab(u,S,md,us,sb,aam,log,ok){
    (k==='banned'?'<button data-a="unban"><span class="ic c-green kpi" style="border:0;padding:8px">'+ic('check')+'</span><div><b>Unban account</b><span>Restore access for this student.</span></div></button>':'<button data-a="ban"><span class="ic c-red kpi" style="border:0;padding:8px">'+ic('ban')+'</span><div><b>Ban account</b><span>Block access until you unban. Data is kept.</span></div></button>')+
    '<button data-a="delete"><span class="ic c-red kpi" style="border:0;padding:8px">'+ic('trash')+'</span><div><b>Delete account</b><span>Permanently remove progress, usage, mocks and marks.</span></div></button>')+'</div></div>'}
  el.innerHTML=h;
- el.onclick=function(e){var b=e.target.closest('[data-a]');if(b){act(u.id,b.dataset.a);return}var r=e.target.closest('tr[data-g]');if(r){grade(r.dataset.g);return}r=e.target.closest('tr[data-mk]');if(r)manage(r.dataset.mk)}}
+ el.onclick=function(e){var b=e.target.closest('[data-a]');if(b){act(u.id,b.dataset.a);return}var r=e.target.closest('tr[data-g]');if(r){grade(r.dataset.g);return}r=e.target.closest('tr[data-mk]');if(r){studentMockOpen(u.id,r.dataset.mk);return}r=e.target.closest('tr[data-aam]');if(r)aaMockInfo(aam[+r.dataset.aam])}}
 
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.remove('hide');$('#modal').scrollTop=0}
 function closeModal(){$('#modal').classList.add('hide')}
@@ -424,6 +424,28 @@ async function delMock(m){
 function deadlineOf(m,a){if(a.deadlineAt&&a.deadlineAt.toMillis)return a.deadlineAt.toMillis();return Math.min(a.startedAt.toMillis()+m.durationMin*60000,m.endMs)}
 function astat(m,a){if(a.status==='submitted')return 'Submitted';if(a.status==='timeup')return 'Time up (saved)';return Date.now()>deadlineOf(m,a)+20000?'Time over (auto-closed)':(a.deadlineAt?'Unlocked · in progress':'In progress')}
 function mcqCalc(m,a,key){var ans=(a.answers&&a.answers.mcq)||{},ok=0,rev=[];for(var i=1;i<=m.mcqCount;i++){var y=ans[i]||'',k=key[i]||'',good=!!y&&y===k;if(good)ok++;rev.push({q:i,your:y,key:k,ok:good})}return{ok:ok,score:ok*(m.mcqMarks||0),max:m.mcqCount*(m.mcqMarks||0),rev:rev}}
+
+/* open one student's attempt of a live mock, straight into marking */
+async function studentMockOpen(uid,mockId){
+ var m=mockOfId(mockId);openModal('<h2>'+esc(m?m.title:'Mock')+'</h2><p>Loading…</p>');
+ var d;try{d=await CLOUD.studentMock(uid)}catch(e){openModal('<h2>Could not load</h2><p class="err">'+esc(e.code||e.message)+'</p><div class="row"><button class="btn2" id="oc">Close</button></div>');$('#oc').onclick=closeModal;return}
+ var a=d.attempts.filter(function(x){return x.mockId===mockId})[0],r=d.results.filter(function(x){return x.mockId===mockId})[0],g=d.grades.filter(function(x){return x.mockId===mockId})[0];
+ if(!a){closeModal();return}
+ if(!m){ /* the mock itself was deleted, only the student's record is left */
+  var parts=(r&&r.parts||[]).map(function(p){return '<tr><td>'+esc(p.label)+'</td><td>'+esc(p.marks)+' / '+esc(p.max)+'</td></tr>'}).join('');
+  openModal('<h2>This mock was deleted</h2><p class="sub">The mock paper and answer key no longer exist, so it cannot be marked again. The student’s saved record is shown below.</p>'+
+   (r?'<p><span class="pill p-rel">Released '+esc(r.total)+' / '+esc(r.max)+'</span></p>':g?'<p><span class="pill p-gr">Marked, not released</span></p>':'<p><span class="pill p-sub">No marks saved</span></p>')+
+   (parts?'<div class="wrap"><table><thead><tr><th>Part</th><th>Marks</th></tr></thead><tbody>'+parts+'</tbody></table></div>':'')+
+   '<div class="row"><button class="btn2" id="oD" style="color:var(--bad);border-color:var(--bad)">Remove this record</button><button class="btn2" id="oc">Close</button></div><p id="oe" class="err"></p>');
+  $('#oc').onclick=closeModal;
+  $('#oD').onclick=async function(){if(!confirm('Remove this attempt and its marks from the student’s history? This cannot be undone.'))return;try{await CLOUD.deleteAttemptRecords(a.id);closeModal();profile(uid)}catch(e){$('#oe').textContent='Could not remove: '+(e.code||e.message)}};
+  return}
+ var key;try{key=await CLOUD.getMockKey(mockId)}catch(e){key=null}
+ mgrade(m,a,key,g,function(){closeModal();profile(uid)})}
+/* AA built-in mock: only a summary is stored for these */
+function aaMockInfo(m){if(!m)return;
+ openModal('<h2>AA built-in mock</h2><p class="sub">'+fn(m.t)+'</p><table><tbody><tr><td>Cases</td><td style="white-space:normal">'+esc((m.cases||[]).join(', ')||'–')+'</td></tr><tr><td>Score</td><td>'+esc(m.ok)+' / '+esc(m.q)+' ('+(m.q?Math.round(m.ok/m.q*100):0)+'%)</td></tr><tr><td>Time used</td><td>'+fm(m.secs)+'</td></tr></tbody></table>'+
+  '<p class="sub">These practice mocks are marked automatically in the student’s browser. Only the score and time are saved, not each answer, so there is nothing to mark here.</p><div class="row"><button class="btn2" id="oc">Close</button></div>');$('#oc').onclick=closeModal}
 async function manage(id){
  var m=MOCKS.filter(function(x){return x.id===id})[0];openModal('<h2>'+esc(m.title)+'</h2><p>Loading…</p>');
  var r=await Promise.all([CLOUD.listMockAttempts(id),CLOUD.listMockGrades(id),CLOUD.getMockKey(id)]),ats=r[0].sort(function(a,b){return b.startedAt.toMillis()-a.startedAt.toMillis()}),G={};r[1].forEach(function(g){G[g.id]=g});var key=r[2];
@@ -595,6 +617,7 @@ function reload(){load().catch(function(e){$('#em2').textContent='Could not load
 $('#rf').onclick=reload;$('#rf2').onclick=reload;
 $('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};
 $('#out').onclick=function(){CLOUD.logout()};
+$('#sbBrand').onclick=function(e){e.preventDefault();nav('D')};
 CLOUD.onUser(async function(u){
  if(!u){view('login');return}
  $('#me').textContent=u.email;$('#me2').textContent=u.email;$('#meav').textContent=initials(u.displayName||u.email);
