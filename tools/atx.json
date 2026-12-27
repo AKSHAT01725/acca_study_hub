@@ -1,0 +1,27 @@
+﻿{
+  "code": "ATX",
+  "name": "Advanced Taxation",
+  "kit": "ATX-UK Exam Kit 2025-26",
+  "pdf": "ATX_Exam_Kit.pdf",
+  "page_offset": 48,
+  "sections": [
+    {
+      "name": "Section A",
+      "type": "written",
+      "question_pages": [1, 84],
+      "answer_pages": [163, 404],
+      "first": 1,
+      "last": 21,
+      "expected": 21
+    },
+    {
+      "name": "Section B",
+      "type": "written",
+      "question_pages": [85, 162],
+      "answer_pages": [405, 660],
+      "first": 22,
+      "last": 66,
+      "expected": 45
+    }
+  ]
+}
