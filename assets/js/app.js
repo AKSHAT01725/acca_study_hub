@@ -127,7 +127,7 @@ setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
 /* footer / deep links: index.html#practice etc. open the right screen once logged in */
 function route(){const h=location.hash.replace('#','');if(!U||!h)return;
  const m={subjects:()=>{pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)},home:()=>{pick();scrollTo(0,0)},
-  practice:()=>{pick();subjectPicker('Which subject do you want to practise?',PRACT,()=>launchAA())},mocks:()=>{pick();subjectPicker('Which subject’s mock exams do you want to see?',null,c=>openLive(c))},progress:()=>{pick();subjectPicker('Which subject’s learning progress do you want to see?',null,c=>openPerf(c))},study:()=>{pick();subjectPicker('Which subject do you want to study?',null,()=>openLib('notes'))}};
+  doubt:()=>{if(!CUR&&$('#pick').classList.contains('hide'))pick();doubtModal()},practice:()=>{pick();subjectPicker('Which subject do you want to practise?',PRACT,()=>launchAA())},mocks:()=>{pick();subjectPicker('Which subject’s mock exams do you want to see?',null,c=>openLive(c))},progress:()=>{pick();subjectPicker('Which subject’s learning progress do you want to see?',null,c=>openPerf(c))},study:()=>{pick();subjectPicker('Which subject do you want to study?',null,()=>openLib('notes'))}};
  if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
 addEventListener('hashchange',route);
 async function enter(user){
@@ -200,8 +200,30 @@ async function listDoubts(code){
  $('#dl').innerHTML=l.length?l.map(d=>`<div class="rvp"><div class="rvh"><b>${esc(d.topic||'Question')}</b><span class="rvm" style="color:${d.status==='answered'?'#0b6b3a':'#8a5a00'}">${d.status==='answered'?'Answered':'Waiting for tutor'}</span></div><div class="rvq">${esc(d.question)}</div><small style="color:#5d6b82">Asked ${fdt(d.createdAt)}</small>${d.answer?`<div class="rvl">Tutor's answer</div><div class="rvf">${esc(d.answer)}</div>`:`<div style="margin-top:6px"><button class="mkb" data-x="${esc(d.id)}" type="button">Delete</button></div>`}</div>`).join(''):'<p>You have not asked anything in '+esc(code)+' yet.</p>';
  $('#dl').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this question?'))return;try{await CLOUD.deleteDoubt(b.dataset.x);listDoubts(code)}catch(e){alert(CLOUD.nice(e))}})}
 
+/* ================= floating "Ask a Doubt" button (works from any screen) ================= */
+window.ashDoubt=()=>{if(U)doubtModal()};
+function doubtModal(tab){
+ if(!U)return;const old=document.querySelector('.mkov.dbm');if(old)old.remove();
+ const o=mkModal(`<h2>💬 Ask a Doubt</h2><div class="dtabs"><button type="button" data-t="ask">Ask a question</button><button type="button" data-t="mine">My questions</button></div><div id="dmB"></div>`);
+ o.classList.add('dbm');o.firstChild.classList.add('wide');
+ const body=o.querySelector('#dmB'),tabs=o.querySelectorAll('.dtabs button');
+ const show=async t=>{tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='ask'){body.innerHTML='<p>Loading…</p>';let st={};try{st=await CLOUD.getSettings()}catch(e){}
+   if(st.doubtsOpen===false){body.innerHTML='<p>Asking doubts is switched off right now. Please contact your tutor directly.</p>';return}
+   body.innerHTML=`<div class="dq"><label>Subject<select id="dmS"><option value="">Select a subject</option>${S.map(s=>`<option value="${esc(s.c)}" ${s.c===CUR?'selected':''}>${esc(s.c)} · ${esc(s.n)}</option>`).join('')}</select></label><label>Topic (optional)<input id="dmT" maxlength="120" placeholder="e.g. Audit risk, Group accounts"></label><label>Your question<textarea id="dmQ" maxlength="4000" placeholder="Write your question clearly. Mention the chapter or question number if you can."></textarea></label><button class="mkb pri" type="button" id="dmSend">Send to tutor</button> <button class="mkb" type="button" id="dmX">Close</button> <span id="dmMsg" class="msg"></span></div>`;
+   body.querySelector('#dmX').onclick=()=>o.remove();
+   body.querySelector('#dmSend').onclick=async()=>{const sub=body.querySelector('#dmS').value,q=body.querySelector('#dmQ').value.trim(),m=body.querySelector('#dmMsg');
+    if(!sub){m.className='msg';m.textContent='Please choose a subject.';return}if(!q){m.className='msg';m.textContent='Please write your question.';return}
+    const b=body.querySelector('#dmSend');b.disabled=true;
+    try{await CLOUD.askDoubt({uid:U,name:NAME,email:EMAIL},{subject:sub,topic:body.querySelector('#dmT').value.trim(),question:q});show('mine')}catch(e){m.className='msg';m.textContent=CLOUD.nice(e);b.disabled=false}}}
+  else{body.innerHTML='<p>Loading…</p>';let l=[];try{l=await CLOUD.myDoubts(U)}catch(e){body.innerHTML='<p>Could not load your questions. Please try again.</p>';return}
+   body.innerHTML=(tab==='sent'?'':'')+(l.length?l.map(d=>`<div class="rvp"><div class="rvh"><b>${esc(d.subject)}${d.topic?' · '+esc(d.topic):''}</b><span class="rvm" style="color:${d.status==='answered'?'#0b6b3a':'#8a5a00'}">${d.status==='answered'?'Answered':'Waiting for tutor'}</span></div><div class="rvq">${esc(d.question)}</div><small style="color:#5d6b82">Asked ${fdt(d.createdAt)}</small>${d.answer?`<div class="rvl">Tutor's answer</div><div class="rvf">${esc(d.answer)}</div>`:`<div style="margin-top:6px"><button class="mkb" data-x="${esc(d.id)}" type="button">Delete</button></div>`}</div>`).join(''):'<p>You have not asked anything yet.</p>')+'<div style="margin-top:12px"><button class="mkb" type="button" id="dmX2">Close</button></div>';
+   body.querySelector('#dmX2').onclick=()=>o.remove();
+   body.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this question?'))return;try{await CLOUD.deleteDoubt(b.dataset.x);show('mine')}catch(e){alert(CLOUD.nice(e))}})}};
+ tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));show(tab||'ask')}
+
 /* ---------- announcement banner (set by admin) ---------- */
-CLOUD.getSettings().then(s=>{if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
+CLOUD.getSettings().then(s=>{document.body.classList.toggle('nodoubt',s.doubtsOpen===false);if(!s.announceOn||!s.announce)return;const d=document.createElement('div');d.className='ann '+(s.announceStyle==='warn'?'warn':'');d.textContent=s.announce;document.body.insertBefore(d,document.body.firstChild)}).catch(()=>{});
 
 /* ================= student dashboard, planner, profile ================= */
 const FCS=['AA','PM','FR','FM','AFM','SBR','ATX'];/* subjects with a flashcard deck in assets/data/flashcards */

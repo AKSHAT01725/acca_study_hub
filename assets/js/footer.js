@@ -30,6 +30,11 @@
  /* student-only links: shown when a login is remembered on this device (Firebase keeps it in browser storage) */
  function remembered(){try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('firebase:authUser:')===0)return true;for(var j=0;j<sessionStorage.length;j++)if(sessionStorage.key(j).indexOf('firebase:authUser:')===0)return true}catch(e){}return false}
  window.ashLoggedIn=remembered;
+ /* floating "Ask a Doubt" button, on every page, for logged-in students */
+ var fab=document.createElement('a');fab.id='fab';fab.className='fab';fab.href='index.html#doubt';fab.setAttribute('aria-label','Ask a Doubt');
+ fab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg><span>Ask a Doubt</span>';
+ fab.addEventListener('click',function(e){if(window.ashDoubt){e.preventDefault();window.ashDoubt()}});
+ document.body.appendChild(fab);
  var app=document.getElementById('app');
  function sync(){document.body.classList.toggle('ash-in',app?!app.classList.contains('hide'):remembered())}
  sync();if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
