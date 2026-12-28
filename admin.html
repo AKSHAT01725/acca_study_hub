@@ -274,7 +274,7 @@ async function profile(uid){
  '<div class="card"><div class="pf-head"><span class="av">'+esc(initials(u.name||u.email))+'</span><div style="min-width:0;flex:1"><div class="tools" style="margin:0"><h1 style="margin:0">'+esc(u.name||'(no name)')+'</h1>'+stPill(u.status)+'</div>'+
  '<div class="pf-meta"><span>✉ '+esc(u.email)+'</span><span>Joined '+fd(u.createdAt)+'</span><span>Last login '+fd(u.lastLogin)+'</span></div></div>'+
  '<div class="pf-btns">'+(u.status==='deleted'?'':(u.status==='suspended'?'<button class="btn2" data-a="unsuspend">Unsuspend</button>':u.status==='banned'?'':'<button class="btn-w" data-a="suspend">Suspend</button>')+(u.status==='banned'?'<button class="btn2" data-a="unban">Unban</button>':'<button class="btn-d" data-a="ban">Ban</button>')+'<button class="btn-d" data-a="delete">Delete account</button>')+'</div></div></div>'+
- '<div class="kpis">'+mk('Total learning time',fm(u.all),'c-amber','clock')+mk('Questions attempted',log.length,'c-blue','book')+mk('Overall accuracy',log.length?Math.round(ok/log.length*100)+'%':'–','c-teal','target')+mk('Mocks completed',aam.length+done,'c-purple','edit')+mk('Correct answers',ok,'c-green','check')+mk('Incorrect answers',log.length-ok,'c-red','x')+'</div>'+
+ '<div class="kpis">'+mk('Total learning time',fm(u.all),'c-amber','clock')+mk('Questions attempted',log.length,'c-blue','book')+mk('Overall accuracy',log.length?Math.round(ok/log.length*100)+'%':'–','c-teal','target')+mk('Mocks completed',aam.length+done,'c-purple','edit')+mk('Correct answers',ok,'c-green','check')+mk('Incorrect answers',log.length-ok,'c-red','x')+mk('Tab switches',us.reduce(function(a,x){return a+(x.switches||0)},0),'c-amber','pause')+'</div>'+
  '<div class="ptabs" id="ptabs">'+[['ovr','Overview'],['mock','Mock history'],['secb','Section B'],['use','Daily usage'],['acc','Account']].map(function(t){return '<button data-t="'+t[0]+'" class="'+(PTAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="ptab"></div>';
  $('#pP').innerHTML=h;$('#pb').onclick=function(){nav('S')};
  $('#pP .pf-btns').onclick=function(e){var a=e.target.dataset&&e.target.dataset.a;if(a)act(uid,a)};
@@ -301,7 +301,7 @@ function ptab(u,S,md,us,sb,aam,log,ok){
   h='<div class="card">'+(sb.length?'<div class="wrap"><table><thead><tr><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody>'+sb.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">Nothing submitted.</p>')+'</div>'}
  else if(PTAB==='use'){
   var mx2=Math.max.apply(null,us.map(function(x){return x.seconds||0}).concat([1]));
-  h='<div class="card">'+(us.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Learning time</th><th style="width:50%"></th></tr></thead><tbody>'+us.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+fm(x.seconds)+'</td><td><div style="background:#e0f5f6;border-radius:5px;height:10px"><div style="width:'+Math.round((x.seconds||0)/mx2*100)+'%;background:var(--teal);height:10px;border-radius:5px"></div></div></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">No usage yet.</p>')+'</div>'}
+  h='<div class="card">'+(us.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Learning time</th><th>Tab switches</th><th style="width:40%"></th></tr></thead><tbody>'+us.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+fm(x.seconds)+'</td><td>'+(x.switches?'<b style="color:#b45309">'+x.switches+'</b>':'0')+'</td><td><div style="background:#e0f5f6;border-radius:5px;height:10px"><div style="width:'+Math.round((x.seconds||0)/mx2*100)+'%;background:var(--teal);height:10px;border-radius:5px"></div></div></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">No usage yet.</p>')+'</div>'+swLog(us)}
  else{
   var k=u.status;
   h='<div class="card"><div class="tools" style="margin:0 0 4px"><h3 style="margin:0">Account management</h3>'+stPill(k)+'</div><p class="sub">Manage this student’s access to the student site.</p><div class="acts">'+
@@ -425,6 +425,12 @@ function deadlineOf(m,a){if(a.deadlineAt&&a.deadlineAt.toMillis)return a.deadlin
 function astat(m,a){if(a.status==='submitted')return 'Submitted';if(a.status==='timeup')return 'Time up (saved)';return Date.now()>deadlineOf(m,a)+20000?'Time over (auto-closed)':(a.deadlineAt?'Unlocked · in progress':'In progress')}
 function mcqCalc(m,a,key){var ans=(a.answers&&a.answers.mcq)||{},ok=0,rev=[];for(var i=1;i<=m.mcqCount;i++){var y=ans[i]||'',k=key[i]||'',good=!!y&&y===k;if(good)ok++;rev.push({q:i,your:y,key:k,ok:good})}return{ok:ok,score:ok*(m.mcqMarks||0),max:m.mcqCount*(m.mcqMarks||0),rev:rev}}
 
+
+/* tab-switch log: every time the student left the practice or mock tab */
+function swLog(us){var ev=[];us.forEach(function(x){(x.swEv||[]).forEach(function(e){ev.push(e)})});ev.sort(function(a,b){return b.t-a.t});
+ var tot=us.reduce(function(a,x){return a+(x.switches||0)},0);
+ return '<div class="card"><h3 style="margin-top:0">Tab switches during practice and mocks <span class="pill '+(tot?'p-sub':'p-rel')+'">'+tot+' total</span></h3><p class="sub">Each time the student left this website’s tab (another tab, another app or minimised) while a practice screen or mock was open.</p>'+
+ (ev.length?'<div class="wrap"><table><thead><tr><th>When</th><th>Where</th><th>Away for</th></tr></thead><tbody>'+ev.slice(0,100).map(function(e){return '<tr><td>'+fn(e.t)+'</td><td>'+(e.s==='MOCK'?'Live mock':esc(e.s||'Practice'))+'</td><td>'+(e.a>=60?Math.floor(e.a/60)+' m '+Math.round(e.a%60)+' s':Math.round(e.a)+' s')+'</td></tr>'}).join('')+'</tbody></table></div>'+(ev.length>100?'<p class="sub">Showing the latest 100.</p>':''):'<p class="sub" style="margin:0">No tab switches recorded.</p>')+'</div>'}
 /* open one student's attempt of a live mock, straight into marking */
 async function studentMockOpen(uid,mockId){
  var m=mockOfId(mockId);openModal('<h2>'+esc(m?m.title:'Mock')+'</h2><p>Loading…</p>');

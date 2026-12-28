@@ -9,7 +9,11 @@ function cloudQueue(k,v){if(!U||!window.CLOUD)return;dirty[k]=JSON.stringify(v);
 function cloudFlush(){clearTimeout(dTimer);const m=Object.assign({},dirty);if(!U||!Object.keys(m).length)return;Object.keys(m).forEach(k=>delete dirty[k]);CLOUD.saveProgress(U,m).catch(()=>Object.assign(dirty,m,dirty))}
 let aaPending=null,aaTimer=null;
 function aaFlush(){clearTimeout(aaTimer);if(!U||!aaPending)return;const p=aaPending;aaPending=null;CLOUD.saveAA(U,p.json,p.ts).catch(()=>{if(!aaPending)aaPending=p})}
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cloudFlush();aaFlush()}});addEventListener('pagehide',()=>{cloudFlush();aaFlush()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cloudFlush();aaFlush()}});
+/* count every time a student leaves the tab while a practice screen is open (shown in the admin student report) */
+(()=>{let t0=0,sub='';addEventListener('visibilitychange',()=>{const w=document.getElementById('aaWrap'),on=w&&!w.classList.contains('hide');
+  if(document.visibilityState==='hidden'){t0=on?Date.now():0;sub=String(typeof CUR!=='undefined'?CUR:'')}
+  else if(t0){const away=(Date.now()-t0)/1000;t0=0;if(away>=1&&window.CLOUD&&CLOUD.noteSwitch)CLOUD.noteSwitch({s:sub,a:away})}})})();addEventListener('pagehide',()=>{cloudFlush();aaFlush()});
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}};
 const sv=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(U&&(k==='ash_sub_'+U||k==='ash_lib_'+U||k==='ash_plan_'+U||k==='ash_set_'+U||k.indexOf('ash_fc_'+U+'_')===0||k.indexOf('ash_prog_'+U+'_')===0))cloudQueue(k,v)};
 const $=s=>document.querySelector(s);

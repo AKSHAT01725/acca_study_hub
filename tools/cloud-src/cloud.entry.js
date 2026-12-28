@@ -2,7 +2,7 @@
    Rebuild: see tools/cloud-src/README.txt */
 import {initializeApp} from 'firebase/app';
 import {getAuth,setPersistence,browserLocalPersistence,browserSessionPersistence,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile,reauthenticateWithCredential,EmailAuthProvider,updatePassword} from 'firebase/auth';
-import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp,Timestamp,deleteField} from 'firebase/firestore';
+import {getFirestore,Bytes,doc,getDoc,setDoc,getDocs,updateDoc,deleteDoc,query,where,collection,increment,serverTimestamp,Timestamp,deleteField,arrayUnion} from 'firebase/firestore';
 
 const app=initializeApp(window.FIREBASE_CONFIG);
 const auth=getAuth(app);
@@ -160,8 +160,11 @@ window.CLOUD={
   const g=async n=>{try{return (await getDocs(query(collection(db,n),where('uid','==',uid)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}};
   const [attempts,grades,results,practice]=await Promise.all([g('mockAttempts'),g('mockGrades'),g('mockResults'),g('mockPractice')]);
   return{attempts,grades,results,practice}},
+ /* student left the practice/mock tab: count it on today's usage doc (one doc per student per day) */
+ async noteSwitch(ev){const u=auth.currentUser;if(!u)return;const d=today();
+  try{await setDoc(doc(db,'usage',u.uid+'_'+d),{uid:u.uid,name:u.displayName||(uInfo&&uInfo.name)||'',email:u.email||'',date:d,seconds:increment(0),switches:increment(1),swEv:arrayUnion({t:Date.now(),s:String(ev.s||'').slice(0,12),a:Math.round(ev.a||0)}),updatedAt:serverTimestamp()},{merge:true})}catch(err){}},
  /* ---- student profile ---- */
- async myUsage(uid){const q=await getDocs(query(collection(db,'usage'),where('uid','==',uid)));return q.docs.map(d=>{const x=d.data();return{date:x.date,seconds:x.seconds||0}})},
+ async myUsage(uid){const q=await getDocs(query(collection(db,'usage'),where('uid','==',uid)));return q.docs.map(d=>{const x=d.data();return{date:x.date,seconds:x.seconds||0,switches:x.switches||0}})},
  accountInfo(){const u=auth.currentUser;return u?{created:u.metadata.creationTime,last:u.metadata.lastSignInTime}:{}},
  async updateName(name){const u=auth.currentUser;await updateProfile(u,{displayName:name});try{await updateDoc(doc(db,'users',u.uid),{name})}catch(e){}if(uInfo)uInfo.name=name},
  async changePassword(oldPw,newPw){const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,oldPw));await updatePassword(u,newPw)},

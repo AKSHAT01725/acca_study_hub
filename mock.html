@@ -153,6 +153,7 @@ async function save(status){
 }
 setInterval(()=>{if(!locked&&dirty)save()},15000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!locked&&dirty)save()});
+(function(){var t0=0;addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){t0=locked?0:Date.now()}else if(t0){var a=(Date.now()-t0)/1000;t0=0;if(a>=1&&window.CLOUD&&CLOUD.noteSwitch)CLOUD.noteSwitch({s:'MOCK',a:a})}})})();
 addEventListener('pagehide',()=>{if(!locked&&dirty)save()});
 function runTimer(){clearInterval(tick);const f=()=>{const left=deadline-now();$('#tm').textContent=fmt(left);$('#tm').classList.toggle('low',left<5*60000);if(left<=0){clearInterval(tick);finish('timeup')}};f();tick=setInterval(f,1000)}
 async function finish(status){
