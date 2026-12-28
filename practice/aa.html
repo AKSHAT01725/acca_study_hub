@@ -873,7 +873,7 @@ function renderHome(){
   TOPICS.forEach(t=>{
     const ns=topicQs(t); if(!ns.length) return;
     const ts=statsFor(ns);
-    html+=`<div class="topic"><div class="topic-head"><span style="font-size:24px">${TOPIC_ICON[t]}</span><div><h3>${esc(t)}</h3><div class="meta">${topicCases[t].length} cases · ${ns.length} questions · ${ts.done} done${ts.done?' · '+Math.round(ts.ok/ts.done*100)+'% correct':''}${ts.fl?' · 🚩 '+ts.fl:''}</div></div>
+    html+=`<div class="topic"><div class="topic-head"><span style="font-size:24px">${TOPIC_ICON[t]||'📚'}</span><div><h3>${esc(t)}</h3><div class="meta">${topicCases[t].length} cases · ${ns.length} questions · ${ts.done} done${ts.done?' · '+Math.round(ts.ok/ts.done*100)+'% correct':''}${ts.fl?' · 🚩 '+ts.fl:''}</div></div>
       <div class="bar" title="${ts.ok} correct, ${ts.no} wrong"><i class="g" style="width:${ts.ok/ns.length*100}%"></i><i class="r" style="width:${ts.no/ns.length*100}%"></i></div>
       <button class="btn ghost" data-act="topic" data-t="${esc(t)}">Practise all</button></div>
       <div class="cases">${topicCases[t].map(id=>{const sc=SC[id], qs=caseQs[id];
@@ -1303,7 +1303,7 @@ function renderReport(){
   // by topic
   h+=`<div class="card"><h3>Scoreboard by topic</h3><p class="cap">Based on the latest attempt of each question.</p><div class="tablewrap"><table class="rt"><thead><tr><th>Topic</th><th class="num">Done</th><th class="num">Marks</th><th>Accuracy</th><th class="num">Avg time</th><th>Status</th></tr></thead><tbody>`+
     TOPICS.map(t=>{const x=agg(topicQs(t)), [c,l]=band(x.pct);
-      return `<tr><td>${TOPIC_ICON[t]} ${esc(t)}</td><td class="num">${x.done}/${x.total}</td><td class="num">${x.ok*2}/${x.done*2}</td><td><div style="display:flex;gap:8px;align-items:center">${bar(x.pct,x.pct>=50?'var(--ok)':'var(--bad)')}<span class="num" style="min-width:38px">${x.pct!=null?x.pct+'%':'—'}</span></div></td><td class="num" style="color:${x.avg>TARGET?'var(--flag)':'inherit'}">${x.avg!=null?fmt(x.avg):'—'}</td><td><span class="pill ${c}">${l}</span></td></tr>`}).join('')+`</tbody></table></div></div>`;
+      return `<tr><td>${TOPIC_ICON[t]||'📚'} ${esc(t)}</td><td class="num">${x.done}/${x.total}</td><td class="num">${x.ok*2}/${x.done*2}</td><td><div style="display:flex;gap:8px;align-items:center">${bar(x.pct,x.pct>=50?'var(--ok)':'var(--bad)')}<span class="num" style="min-width:38px">${x.pct!=null?x.pct+'%':'—'}</span></div></td><td class="num" style="color:${x.avg>TARGET?'var(--flag)':'inherit'}">${x.avg!=null?fmt(x.avg):'—'}</td><td><span class="pill ${c}">${l}</span></td></tr>`}).join('')+`</tbody></table></div></div>`;
   // time distribution + type
   const buckets=[['Under 1 min',0,60],['1 – 2 min',60,120],['2 – '+fmt(TARGET),120,TARGET],['Over '+fmt(TARGET),TARGET,1e9]].map(([l,a,b])=>{const ns=timed.filter(n=>ST.ans[n].secs>=a&&ST.ans[n].secs<b); const ok=ns.filter(n=>ST.ans[n].correct).length; return {l,cnt:ns.length,ok};});
   const maxB=Math.max(1,...buckets.map(b=>b.cnt));
