@@ -84,3 +84,19 @@ h2.s{font-size:18px;color:var(--navy)}
 .back{font-size:14px}
 .sh h1{font-size:clamp(22px,2.6vw,28px)}
 @media(max-width:600px){.pdays{gap:5px}.pdays button{padding:8px 0}.padd{grid-template-columns:1fr 1fr}.padd #pT{grid-column:1/-1}.padd .pri{grid-column:1/-1}.pf2{grid-template-columns:1fr}}
+/* ---- login / sign-up ---- */
+#auth{background:var(--bg)}
+.hero{background:linear-gradient(160deg,#fff,#eaf6f8 70%,#dff0f3);padding:56px clamp(28px,6vw,80px)}
+.hero .logo{width:min(340px,70%)}
+.hero h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.6px}
+.hero p{font-size:16px}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px}
+.pills span{border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;box-shadow:var(--sh)}
+.panel{background:var(--bg)}
+.box{max-width:430px;border-radius:18px;padding:30px;box-shadow:0 18px 50px rgba(15,39,71,.1)}
+.tabs{background:#edf3f5;border-radius:11px}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(15,39,71,.12)}
+.box h2{color:var(--navy);letter-spacing:-.3px}
+input{background:#fff;border-color:#cfdbe0}
+.go{background:var(--teal);box-shadow:0 6px 16px rgba(10,154,162,.28)}.go:hover{filter:none;background:#088890}
+@media(max-width:860px){#auth{grid-template-columns:1fr}.hero{padding:28px 20px 22px;gap:14px}.hero .logo{width:200px}.hero p,.pills{display:none}.panel{padding:18px 14px 32px}}
