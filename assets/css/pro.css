@@ -60,3 +60,27 @@ h2.s{font-size:18px;color:var(--navy)}
 @media(max-width:600px){main{padding:18px 14px 90px}.kp4{gap:10px}.kp4>div{padding:12px;gap:10px}.kp4 b{font-size:18px}.kp4 .ki{width:36px;height:36px}.hcd{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}.cont button{width:100%}.tools{grid-template-columns:1fr}.grid.k3,.grid{grid-template-columns:repeat(2,1fr);gap:10px}.sc{padding:13px}}
 .dsh .tdy{grid-column:span 12}
 @media(max-width:900px){.dsh .prog,.dsh .wk,.dsh .tdy{grid-column:span 12}}
+/* ---- buttons, inputs, planner, flashcards, profile, modals ---- */
+.mkb{border:1.5px solid #cfdbe0;background:#fff;color:var(--navy);border-radius:10px;padding:9px 16px;transition:background .15s,border-color .15s}
+.mkb:hover{background:#f0f6f7;border-color:var(--teal)}
+.mkb.pri{background:var(--teal);border-color:var(--teal);color:#fff}.mkb.pri:hover{background:#088890;border-color:#088890}
+.mkb:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(10,154,162,.3);outline-offset:1px}
+.frm input,.frm select,.padd input,.padd select,main select,main input[type=text],main input[type=password],main input[type=date],main input[type=number]{border:1.5px solid #cfdbe0;border-radius:10px;background:#fff}
+.frm input:focus,.frm select:focus,.padd input:focus,.padd select:focus{border-color:var(--teal);outline:0;box-shadow:0 0 0 3px rgba(10,154,162,.15)}
+.dc h2{font-size:16px;color:var(--navy)}
+.pdays button{border-radius:12px;border-color:var(--bd);box-shadow:var(--sh)}
+.pdays button.on{background:var(--teal);border-color:var(--teal)}.pdays button.on small{color:#d7f4f5}
+.pdays button.td:not(.on){border-color:var(--teal);color:#067a81}
+.gb i{background:var(--teal)}
+.ck input:checked+span{background:var(--teal);border-color:var(--teal)}
+.tl3 li{border-bottom-color:#eef2f4}
+.pf2{gap:16px}.pid b{color:var(--navy)}
+.fcard{border-radius:16px;border-top-width:4px;box-shadow:var(--sh);background:#fff}
+.fbt .mkb{min-width:130px}
+.fcs{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+.mkbox{border-radius:16px;box-shadow:0 24px 60px rgba(10,20,40,.25)}
+.mkbox h2,.mkbox h3{color:var(--navy)}
+.pdays i.some{background:#d97706}
+.back{font-size:14px}
+.sh h1{font-size:clamp(22px,2.6vw,28px)}
+@media(max-width:600px){.pdays{gap:5px}.pdays button{padding:8px 0}.padd{grid-template-columns:1fr 1fr}.padd #pT{grid-column:1/-1}.padd .pri{grid-column:1/-1}.pf2{grid-template-columns:1fr}}
