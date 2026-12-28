@@ -252,14 +252,22 @@ async function renderDash(){
  const L=aa&&Array.isArray(aa.log)?aa.log:[],q=L.length,ok=L.filter(x=>x.c).length,aaM=aa&&Array.isArray(aa.mocks)?aa.mocks.length:0;
  const plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),tp=plan.filter(x=>x.d===today);
  const ex=set.examDate?Math.ceil((new Date(set.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/DAYMS):null;
- el.innerHTML=`<div class="dsh">
+ const last=localStorage.getItem('ash_last_'+U),ls=last&&S.find(x=>x.c===last),lp=ls?Math.round(ld('ash_prog_'+U+'_'+ls.c,[]).length/ls.tp.length*100):0;
+ const hc=$('#hCd');if(hc)hc.innerHTML=ex==null?'<small>Exam countdown</small><button type="button" id="hEx">Set exam date</button>':`<small>Exam countdown${set.examSubj?' · '+esc(set.examSubj):''}</small><b>${ex>0?ex+' day'+(ex===1?'':'s'):ex===0?'Today':'Passed'}</b>`;
+ const he=$('#hEx');if(he)he.onclick=openProf;
+ el.innerHTML=`<div class="kp4">
+  <div><div class="ki" style="background:#fff3dc">⏱</div><div><b id="dTm">–</b><span>Total study time</span></div></div>
+  <div><div class="ki" style="background:#e6f6f7">🎯</div><div><b>${q}</b><span>Questions attempted</span><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div></div>
+  <div><div class="ki" style="background:#ece8ff">📝</div><div><b id="dMk">–</b><span>Mocks completed</span></div></div>
+  <div><div class="ki" style="background:#e5f7ea">🗂</div><div><b>${fcK}</b><span>Flashcards known</span></div></div></div>
+ ${ls?`<div class="cont"><div class="t"><small>Continue where you left off</small><h3>${ls.c} · ${esc(ls.n)}</h3><div class="cb"><i style="width:${lp}%"></i></div></div><button type="button" id="dCont">Open ${ls.c} →</button></div>`:''}
+ <div class="dsh">
   <div class="dc prog"><h2>Your learning progress</h2><div class="pg"><div class="ring" style="--p:${pct}"><b>${pct}%</b><small>syllabus</small></div>
-   <div class="pk3"><div><b>${q}</b><span>Questions attempted</span><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div><div><b id="dMk">–</b><span>Mocks completed</span></div><div><b id="dTm">–</b><span>Total study time</span></div></div></div>
-   <p class="dn">${td} of ${ta} syllabus topics ticked across all subjects${fcK?' · '+fcK+' flashcard'+(fcK===1?'':'s')+' known':''}.</p></div>
+   <div class="pgi"><b>${td} / ${ta}</b><span>syllabus topics ticked across all subjects</span></div></div></div>
   <div class="dc wk"><h2>Study time, last 7 days</h2><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
   <div class="dc tdy"><h2>Today’s plan</h2>${tp.length?'<ul class="tl2">'+tp.slice(0,5).map(x=>`<li class="${x.done?'dn2':''}"><span class="chip2" style="background:${lvColor(x.s)}">${esc(x.s||'•')}</span>${esc(x.t)}</li>`).join('')+'</ul>'+(tp.length>5?`<p class="dn">+${tp.length-5} more</p>`:''):'<p class="dn">Nothing planned for today.</p>'}<button class="mkb" type="button" id="dPl">Open study planner</button></div>
   <div class="dc exm"><h2>Exam countdown</h2>${ex==null?'<p class="dn">Set your exam date to see the days left.</p><button class="mkb" type="button" id="dEx">Set exam date</button>':`<div class="big">${ex>0?ex:ex===0?'Today':'–'}</div><p class="dn">${ex>0?'day'+(ex===1?'':'s')+' to go':ex===0?'Good luck!':'exam date has passed'}${set.examSubj?' · '+esc(set.examSubj):''}</p>`}</div></div>`;
- $('#dPl').onclick=openPlan;const de=$('#dEx');if(de)de.onclick=openProf;
+ $('#dPl').onclick=openPlan;const de=$('#dEx');if(de)de.onclick=openProf;const dc=$('#dCont');if(dc)dc.onclick=()=>openSub(last);
  let us=[],rs=[],pr=[];try{[us,rs,pr]=await Promise.all([CLOUD.myUsage(U),CLOUD.myMockResults(U).catch(()=>[]),CLOUD.myPractice(U).catch(()=>[])])}catch(e){if($('#dWk'))$('#dWk').innerHTML='<p class="dn">Could not load study time.</p>';return}
  if(!$('#dWk')||$('#dash')!==el)return;
  const by={};let all=0;us.forEach(u=>{by[u.date]=(by[u.date]||0)+u.seconds;all+=u.seconds});
@@ -271,7 +279,8 @@ async function renderDash(){
  $('#dTm').textContent=fmtMin(all);
  let st=0;for(let i=0;;i++){const k=dkey(Date.now()-i*DAYMS);if(by[k]>0)st++;else if(i===0)continue;else break}
  $('#dMk').textContent=rs.length+pr.filter(x=>x.status!=='in-progress').length+aaM;
- if(st>1){const g=document.createElement('small');g.className='streak';g.textContent='🔥 '+st+'-day study streak';$('#dGt').after(g)}}
+ if(st>1){const g=document.createElement('small');g.className='streak';g.textContent='🔥 '+st+'-day study streak';$('#dGt').after(g)}
+ const hs=$('#helloSub');if(hs)hs.textContent=st>1?'You have studied '+st+' days in a row. Keep it going!':td||q?'Welcome back. Pick up where you left off.':'Welcome! Choose a subject below to begin.'}
 
 /* ---- study planner ---- */
 let PWK=0,PSEL=dkey(Date.now());
@@ -422,14 +431,11 @@ function pick(){
  closeAA();
  sv('ash_sub_'+U,null);sv('ash_lib_'+U,null);$('#subj').classList.add('hide');$('#plan').classList.add('hide');$('#prof').classList.add('hide');$('#pick').classList.remove('hide');setNav('home');
  $('#rows').innerHTML=LV.map((v,i)=>`<div class="lvl" id="grp-${i}" style="--c:${v.c}"><i></i>${v.t} <small>· ${v.s}</small></div>
- <div class="grid ${v.k||''}">${S.filter(s=>s.l===i).map(s=>`<div class="card" tabindex="0" style="--c:${v.c}" data-c="${s.c}">
- <div class="in"><div class="f"><div><div class="code">${s.c}</div><h3>${s.n}</h3></div><span>Tap to flip ↻</span></div>
- <div class="b"><b>${s.c} · Key areas</b><ul>${s.tp.slice(0,3).map(t=>`<li>${t}</li>`).join('')}</ul><button data-open="${s.c}">Open ${s.c} →</button></div></div></div>`).join('')}</div>`).join('');
- document.querySelectorAll('.card').forEach(c=>{c.onclick=e=>{const o=e.target.closest('[data-open]');if(o)return openSub(o.dataset.open);document.querySelectorAll('.card.flip').forEach(x=>x!==c&&x.classList.remove('flip'));c.classList.toggle('flip')};
-  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)openSub(c.dataset.c)}});renderDash()}
+ <div class="grid ${v.k||''}">${S.filter(s=>s.l===i).map(s=>{const d=ld('ash_prog_'+U+'_'+s.c,[]).length,p=Math.round(d/s.tp.length*100);return `<button type="button" class="sc" style="--c:${v.c}" data-c="${s.c}"><span class="cd">${s.c}</span><h3>${s.n}</h3><p>${s.tp.slice(0,2).join(' · ')}</p><div class="pb"><i style="width:${p}%"></i></div><div class="ft"><span>${p?p+'% of topics done':'Not started'}</span><b>Open →</b></div></button>`}).join('')}</div>`).join('');
+ document.querySelectorAll('.sc').forEach(c=>{c.onclick=()=>openSub(c.dataset.c)});renderDash()}
 
 function openSub(code){
- const s=S.find(x=>x.c===code),v=LV[s.l];CUR=code;sv('ash_sub_'+U,code);sv('ash_lib_'+U,null);
+ const s=S.find(x=>x.c===code),v=LV[s.l];CUR=code;sv('ash_sub_'+U,code);try{localStorage.setItem('ash_last_'+U,code)}catch(e){}sv('ash_lib_'+U,null);
  const key='ash_prog_'+U+'_'+code,done=ld(key,[]);
  $('#pick').classList.add('hide');$('#plan').classList.add('hide');$('#prof').classList.add('hide');setNav('home');const el=$('#subj');el.classList.remove('hide');
  const pct=()=>Math.round(ld(key,[]).length/s.tp.length*100);
