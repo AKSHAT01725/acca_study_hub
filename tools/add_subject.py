@@ -28,7 +28,7 @@ def cut(pages, mode, first=1, last=999):
                 if mode == 'standalone' and prev < v <= min(prev + 2, last): key = prev = v
                 elif mode in ('written', 'multitask') and header: key = prev = v
                 elif mode == 'cases' and header: case = prev = v; q = 0; key = (v, 0)
-                elif mode == 'cases' and case and v == q + 1 and re.match(r'[A-Z$(â€œ0-9]', rest): q = v; key = (case, v)
+                elif mode == 'cases' and case and v == q + 1: q = v; key = (case, v)
             c = re.search(r'(?:scenario|information) relates to questions?\s+(\d+)', t)
             if mode == 'standalone' and c and first <= int(c[1]) <= last: key = ('s', int(c[1]))
             if key is not None:

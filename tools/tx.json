@@ -1,0 +1,284 @@
+{
+  "code": "TX",
+  "name": "Taxation",
+  "kit": "TX Exam Kit 2025-26",
+  "pdf": "TX_Exam_Kit.pdf",
+  "page_offset": 46,
+  "sections": [
+    {
+      "name": "Income Tax and National Insurance - Section A",
+      "type": "standalone",
+      "question_pages": [
+        1,
+        29
+      ],
+      "answer_pages": [
+        211,
+        248
+      ],
+      "first": 1,
+      "last": 92,
+      "expected": 92
+    },
+    {
+      "name": "Income Tax and National Insurance - Section B",
+      "type": "cases",
+      "question_pages": [
+        30,
+        37
+      ],
+      "answer_pages": [
+        249,
+        259
+      ],
+      "first": 93,
+      "last": 97,
+      "per_case": 5,
+      "expected": 25
+    },
+    {
+      "name": "Income Tax and National Insurance - Section C",
+      "type": "written",
+      "question_pages": [
+        38,
+        72
+      ],
+      "answer_pages": [
+        260,
+        371
+      ],
+      "first": 98,
+      "last": 127,
+      "expected": 30
+    },
+    {
+      "name": "Chargeable Gains - Section A",
+      "type": "standalone",
+      "question_pages": [
+        73,
+        83
+      ],
+      "answer_pages": [
+        373,
+        387
+      ],
+      "first": 128,
+      "last": 161,
+      "expected": 34
+    },
+    {
+      "name": "Chargeable Gains - Section B",
+      "type": "cases",
+      "question_pages": [
+        84,
+        104
+      ],
+      "answer_pages": [
+        388,
+        418
+      ],
+      "first": 162,
+      "last": 174,
+      "per_case": 5,
+      "expected": 65
+    },
+    {
+      "name": "Chargeable Gains - Section C",
+      "type": "written",
+      "question_pages": [
+        104,
+        108
+      ],
+      "answer_pages": [
+        419,
+        435
+      ],
+      "first": 175,
+      "last": 179,
+      "expected": 5
+    },
+    {
+      "name": "Inheritance Tax - Section A",
+      "type": "standalone",
+      "question_pages": [
+        109,
+        116
+      ],
+      "answer_pages": [
+        437,
+        446
+      ],
+      "first": 180,
+      "last": 201,
+      "expected": 22
+    },
+    {
+      "name": "Inheritance Tax - Section B",
+      "type": "cases",
+      "question_pages": [
+        117,
+        129
+      ],
+      "answer_pages": [
+        447,
+        465
+      ],
+      "first": 202,
+      "last": 209,
+      "per_case": 5,
+      "expected": 40
+    },
+    {
+      "name": "Inheritance Tax - Section C",
+      "type": "written",
+      "question_pages": [
+        130,
+        132
+      ],
+      "answer_pages": [
+        465,
+        476
+      ],
+      "first": 210,
+      "last": 212,
+      "expected": 3
+    },
+    {
+      "name": "Corporation Tax - Section A",
+      "type": "standalone",
+      "question_pages": [
+        133,
+        145
+      ],
+      "answer_pages": [
+        477,
+        496
+      ],
+      "first": 213,
+      "last": 251,
+      "expected": 39
+    },
+    {
+      "name": "Corporation Tax - Section B",
+      "type": "cases",
+      "question_pages": [
+        146,
+        152
+      ],
+      "answer_pages": [
+        497,
+        508
+      ],
+      "first": 252,
+      "last": 255,
+      "per_case": 5,
+      "expected": 20
+    },
+    {
+      "name": "Corporation Tax - Section C",
+      "type": "written",
+      "question_pages": [
+        153,
+        180
+      ],
+      "answer_pages": [
+        509,
+        569
+      ],
+      "first": 256,
+      "last": 270,
+      "expected": 15
+    },
+    {
+      "name": "VAT - Section A",
+      "type": "standalone",
+      "question_pages": [
+        181,
+        187
+      ],
+      "answer_pages": [
+        571,
+        578
+      ],
+      "first": 271,
+      "last": 292,
+      "expected": 22
+    },
+    {
+      "name": "VAT - Section B",
+      "type": "cases",
+      "question_pages": [
+        188,
+        207
+      ],
+      "answer_pages": [
+        578,
+        599
+      ],
+      "first": 293,
+      "last": 303,
+      "per_case": 5,
+      "expected": 55
+    },
+    {
+      "name": "VAT - Section C",
+      "type": "written",
+      "question_pages": [
+        207,
+        209
+      ],
+      "answer_pages": [
+        600,
+        607
+      ],
+      "first": 304,
+      "last": 306,
+      "expected": 3
+    },
+    {
+      "name": "Specimen Exam - Section A",
+      "type": "standalone",
+      "question_pages": [
+        610,
+        613
+      ],
+      "answer_pages": [
+        623,
+        626
+      ],
+      "first": 1,
+      "last": 15,
+      "expected": 15
+    },
+    {
+      "name": "Specimen Exam - Section B",
+      "type": "standalone",
+      "question_pages": [
+        614,
+        618
+      ],
+      "answer_pages": [
+        626,
+        630
+      ],
+      "first": 16,
+      "last": 30,
+      "expected": 15
+    },
+    {
+      "name": "Specimen Exam - Section C",
+      "type": "written",
+      "question_pages": [
+        619,
+        622
+      ],
+      "answer_pages": [
+        631,
+        637
+      ],
+      "first": 31,
+      "last": 33,
+      "expected": 3
+    }
+  ]
+}
