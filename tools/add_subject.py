@@ -1,4 +1,4 @@
-"""Add an exam-kit subject to the ACCA Study Hub website.
+﻿"""Add an exam-kit subject to the ACCA Study Hub website.
 Use:  python add_subject.py <website folder> <config.json>
 """
 import sys, re, json, os, time, shutil, pdfplumber
@@ -24,11 +24,11 @@ def cut(pages, mode, first=1, last=999):
             t = l['text'].strip(); m = re.match(r'^(\d{1,3})(?:\s+(.*))?$', t); key = None
             if m and l['x0'] < (left + 6 if mode == 'standalone' else 130):
                 v, rest = int(m[1]), m[2] or ''
-                header = prev < v <= min(prev + 1, last) and re.match(r'[A-Z]{2}', rest)
+                header = prev < v <= last
                 if mode == 'standalone' and prev < v <= min(prev + 2, last): key = prev = v
-                elif mode == 'written' and header: key = prev = v
+                elif mode in ('written', 'multitask') and header: key = prev = v
                 elif mode == 'cases' and header: case = prev = v; q = 0; key = (v, 0)
-                elif mode == 'cases' and case and v == q + 1 and re.match(r'[A-Z$(“0-9]', rest): q = v; key = (case, v)
+                elif mode == 'cases' and case and v == q + 1 and re.match(r'[A-Z$(â€œ0-9]', rest): q = v; key = (case, v)
             c = re.search(r'(?:scenario|information) relates to questions?\s+(\d+)', t)
             if mode == 'standalone' and c and first <= int(c[1]) <= last: key = ('s', int(c[1]))
             if key is not None:
@@ -150,7 +150,7 @@ def add(ref, sid, qseg, aseg, qt, at):
         x.update(type='numeric', answer=float(num[1].replace(',', '')), tolerance=0.01 if num[2] else 0.5)
     else:  # tables, tick boxes, matching: the student marks it
         x.update(type='single', options=['My answer matched the model answer', 'My answer did not match'], answer=0, expBlocks=[], stemBlocks=qi + [{'fold': ai}])
-        x['stem'] += ' – answer on paper, open the model answer, then mark yourself.'
+        x['stem'] += ' â€“ answer on paper, open the model answer, then mark yourself.'
     qs.append(x); return True
 
 for sec in cfg['sections']:
@@ -163,7 +163,7 @@ for sec in cfg['sections']:
         for i in range(first, last + 1):
             if i not in Q or i not in A: miss.append(f'{name} {i}'); continue
             if ('s', i) in Q:
-                case = f'{name}c{i}'; end = int((re.search(r'\d+\s*(?:–|-|to|and)\s*(\d+)', ' '.join(QT['s', i][:2])) or [0, i + 4])[1])
+                case = f'{name}c{i}'; end = int((re.search(r'\d+\s*(?:â€“|-|to|and)\s*(\d+)', ' '.join(QT['s', i][:2])) or [0, i + 4])[1])
                 scen.append(dict(id=case, title=f'Case: questions {i}-{end}', topic=name, blocks=text_blocks(QT['s', i]))); case_end = end
             g = (i - first) // 10; sid = f'{name}{g}'
             if i <= case_end: sid = case
@@ -179,6 +179,30 @@ for sec in cfg['sections']:
                 k = (c, i)
                 if k not in Q or k not in A: miss.append(f'{c} Q{i}'); continue
                 done += add(f'{c}_Q{i}', str(c), Q[k], A[k], QT[k], AT[k])
+    elif mode == 'multitask':
+        for n in range(first, last + 1):
+            if n not in Q or n not in A:
+                miss.append(f'{name} {n}')
+                continue
+            qi = text_blocks(QT[n])
+            ai = text_blocks(AT[n])
+            written.append(dict(
+                n=n,
+                title=f'Question {n}',
+                topic=name,
+                source='',
+                marks=10,
+                blocks=qi,
+                tips='',
+                examiner='',
+                scheme=[],
+                answer=[{
+                    'req': 'a',
+                    'title': 'Model answer',
+                    'blocks': ai
+                }]
+            ))
+            done += 1
     else:
         for n in range(first, last + 1):
             if n not in Q or n not in A: miss.append(f'{name} {n}'); continue
@@ -203,20 +227,20 @@ if miss and '--force' not in sys.argv:
 s = rd('practice/aa.html')
 data = json.dumps(dict(scenarios=scen, questions=qs, b=written), ensure_ascii=False).replace('</', '<\\/')
 topics = json.dumps([x['name'] for x in cfg['sections'] if x['type'] != 'written'])
-for a, b in [('ash-aa', f'ash-{low}'), ('aa-planner', f'{low}-planner'), ('AA Exam Kit 2026–27', cfg['kit']),
+for a, b in [('ash-aa', f'ash-{low}'), ('aa-planner', f'{low}-planner'), ('AA Exam Kit 2026â€“27', cfg['kit']),
              ('Audit &amp; Assurance', cfg['name']), ('Audit & Assurance', cfg['name']), ('AUDIT &amp; ASSURANCE', cfg['name'].upper()),
              ('AA Exam', f'{code} Exam'), ('AA workspace', f'{code} workspace'), ('(AA)', f'({code})'),
              ('Section A<small>OT case questions', 'Objective tests<small>OT and case questions'), ('Section B<small', 'Written<small'),
-             ('Section B ·', 'Written ·'), ('Section A OT case practice', 'Objective test practice'), ('Submit to tutor', 'Submit and see model answer'),
+             ('Section B Â·', 'Written Â·'), ('Section A OT case practice', 'Objective test practice'), ('Submit to tutor', 'Submit and see model answer'),
              ('Your tutor marks it and your marks, feedback and the model answer appear here once marking is done.', 'After you submit, compare your answer with the model answer.'),
              ('Awaiting tutor marking', 'Submitted'), ('314 objective', f'{len(qs)} objective'), ('63 case', f'{len(scen)} case')]:
     s = s.replace(a, b)
 s = re.sub(r'const TOPICS = \[.*?\];', lambda m: f'const TOPICS = {topics};', s, flags=re.S)
 s = re.sub(r'const HUB_CHAPTERS = \[.*?\n\];', 'const HUB_CHAPTERS = [];', s, flags=re.S)
-s = s.replace('function blocks(', 'function blocks(a){return a.map(x=>x.fold?`<details class="fold"><summary>✅ Show model answer</summary>${blocks(x.fold)}</details>`:x.img?`<img src="${x.img}" alt="Exam kit page" style="width:100%;background:#fff">`:blocks0([x])).join("")}\nfunction blocks0(', 1)
+s = s.replace('function blocks(', 'function blocks(a){return a.map(x=>x.fold?`<details class="fold"><summary>âœ… Show model answer</summary>${blocks(x.fold)}</details>`:x.img?`<img src="${x.img}" alt="Exam kit page" style="width:100%;background:#fff">`:blocks0([x])).join("")}\nfunction blocks0(', 1)
 s = s.replace('<div class="rich">${richText(q.explanation)', '${q.expBlocks?blocks(q.expBlocks):""}<div class="rich">${richText(q.explanation)')
 i = s.index('const q=BQ[n], b=bState(n), reqs=reqsOf(q), done=b.submitted;'); j = s.index('if(graded){', i)
-s = s[:j] + 'if(done&&!graded){ h+=q.answer.map(a=>`<details class="fold"><summary>✅ ${a.title}</summary><div class="rich">${blocks(a.blocks)}</div></details>`).join(""); }\n  ' + s[j:]
+s = s[:j] + 'if(done&&!graded){ h+=q.answer.map(a=>`<details class="fold"><summary>âœ… ${a.title}</summary><div class="rich">${blocks(a.blocks)}</div></details>`).join(""); }\n  ' + s[j:]
 s = s.replace('</head>', '<style>[data-tab="hub"],[data-act="hub"]{display:none!important}</style></head>')
 s = re.sub(r'(id="kit" type="application/json">).*?(</script>)', lambda m: m[1] + data + m[2], s, count=1, flags=re.S)
 
@@ -231,7 +255,7 @@ if not tile:
 
 items = tile.group(2)
 if "'Practice Questions'" not in items:
-    items = "['📝','Practice Questions','Topic-wise MCQs and written','engine']," + items
+    items = "['ðŸ“','Practice Questions','Topic-wise MCQs and written','engine']," + items
     app = app[:tile.start(2)] + items + app[tile.end(2):]
 
 # Enable practice for the generated subjects
@@ -299,3 +323,5 @@ for path, body in [
         f.write(body)
 
 print(f'SAVED {code}: {len(qs)} objective + {len(written)} written. Skipped: {len(miss)}')
+
+

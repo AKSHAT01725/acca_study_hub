@@ -1,0 +1,27 @@
+﻿{
+  "code": "MA",
+  "name": "Management Accounting",
+  "kit": "MA Exam Kit",
+  "pdf": "MA_Exam_Kit.pdf",
+  "page_offset": 17,
+  "sections": [
+    {
+      "name": "Section A",
+      "type": "standalone",
+      "question_pages": [1, 128],
+      "answer_pages": [151, 228],
+      "first": 1,
+      "last": 457,
+      "expected": 457
+    },
+    {
+      "name": "Section B",
+      "type": "multitask",
+      "question_pages": [129, 150],
+      "answer_pages": [229, 238],
+      "first": 458,
+      "last": 476,
+      "expected": 19
+    }
+  ]
+}

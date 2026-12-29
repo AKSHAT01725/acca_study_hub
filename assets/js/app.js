@@ -233,7 +233,7 @@ CLOUD.getSettings().then(s=>{document.body.classList.toggle('nodoubt',s.doubtsOp
 
 /* ================= student dashboard, planner, profile ================= */
 const FCS=['AA','PM','FR','FM','AFM','SBR','ATX'];/* subjects with a flashcard deck in assets/data/flashcards */
-const PRACT=['AA','AFM','ATX','FR','PM','SBR'];/* subjects that have a practice page in /practice */
+const PRACT=['AA','AFM','ATX','FR','MA','PM','SBR'];/* subjects that have a practice page in /practice */
 const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
 const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
 const fmtMin=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'};
