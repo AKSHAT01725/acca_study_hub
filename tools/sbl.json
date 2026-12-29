@@ -1,0 +1,21 @@
+﻿{
+  "code": "SBL",
+  "name": "Strategic Business Leader",
+  "kit": "SBL Exam Kit",
+  "pdf": "SBL_Exam_Kit.pdf",
+  "page_offset": 0,
+  "sections": [
+    {"name":"Dixon Smith Burrell","type":"fullcase","question_pages":[20,32],"answer_pages":[134,145],"expected":1},
+    {"name":"Rail Co","type":"fullcase","question_pages":[33,47],"answer_pages":[146,164],"expected":1},
+    {"name":"Swan Hill Company","type":"fullcase","question_pages":[48,59],"answer_pages":[165,176],"expected":1},
+    {"name":"Data Communications Services","type":"fullcase","question_pages":[60,74],"answer_pages":[177,194],"expected":1},
+    {"name":"TT4U","type":"fullcase","question_pages":[75,88],"answer_pages":[195,212],"expected":1},
+    {"name":"Nehby","type":"fullcase","question_pages":[89,105],"answer_pages":[213,235],"expected":1},
+    {"name":"Cofold Construction","type":"fullcase","question_pages":[106,119],"answer_pages":[236,256],"expected":1},
+    {"name":"HiLite","type":"fullcase","question_pages":[120,133],"answer_pages":[257,287],"expected":1},
+    {"name":"Peels Sleep Solutions","type":"fullcase","question_pages":[288,303],"answer_pages":[304,323],"expected":1},
+    {"name":"Yexmarine","type":"fullcase","question_pages":[324,339],"answer_pages":[340,359],"expected":1},
+    {"name":"Corjetz","type":"fullcase","question_pages":[360,377],"answer_pages":[378,399],"expected":1},
+    {"name":"NCTech","type":"fullcase","question_pages":[400,417],"answer_pages":[418,440],"expected":1}
+  ]
+}

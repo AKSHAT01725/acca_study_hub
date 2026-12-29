@@ -1,4 +1,4 @@
-﻿"""Add an exam-kit subject to the ACCA Study Hub website.
+"""Add an exam-kit subject to the ACCA Study Hub website.
 Use:  python add_subject.py <website folder> <config.json>
 """
 import sys, re, json, os, time, shutil, pdfplumber
@@ -48,6 +48,20 @@ def render(tag, parts):
         cache[no].crop((0, int(a * k), cache[no].width, int(b * k))).save(f'{tmp_dir}/{name}', quality=55)
         out.append({'img': f'{img_rel}/{name}'})
     return out
+
+
+def read_range(pages):
+    lines = []
+    for no in range(pages[0], pages[1] + 1):
+        page = pdf.pages[no - 1]
+        lines.extend(
+            line["text"].strip()
+            for line in page.extract_text_lines()
+            if 45 < line["top"] < page.height - 40
+            and "KAPLAN" not in line["text"]
+        )
+        page.flush_cache()
+    return lines
 
 
 def text_blocks(lines):
@@ -156,10 +170,37 @@ def add(ref, sid, qseg, aseg, qt, at):
 for sec in cfg['sections']:
     name, mode, first, last = sec['name'], sec['type'], sec.get('first', 1), sec.get('last', 999)
     print('Reading', name, '...')
-    Q, QT = cut(sec['question_pages'], mode, first, last)
-    A, AT = cut(sec['answer_pages'], mode, first, last)
+    if mode == 'fullcase':
+        Q, QT, A, AT = {}, {}, {}, {}
+    else:
+        Q, QT = cut(sec['question_pages'], mode, first, last)
+        A, AT = cut(sec['answer_pages'], mode, first, last)
     done = 0; case_end, case = 0, None
-    if mode == 'standalone':
+    if mode == 'fullcase':
+        qi = text_blocks(read_range(sec['question_pages']))
+        ai = text_blocks(read_range(sec['answer_pages']))
+        if not qi or not ai:
+            miss.append(name)
+        else:
+            written.append(dict(
+                n=len(written) + 1,
+                title=name,
+                topic=name,
+                source='',
+                marks=100,
+                blocks=qi,
+                tips='',
+                examiner='',
+                scheme=[],
+                answer=[{
+                    'req': 'a',
+                    'title': 'Model answer',
+                    'blocks': ai
+                }]
+            ))
+            done += 1
+    elif mode == 'standalone':
+
         for i in range(first, last + 1):
             if i not in Q or i not in A: miss.append(f'{name} {i}'); continue
             if ('s', i) in Q:
