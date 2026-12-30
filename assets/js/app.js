@@ -100,13 +100,13 @@ function openLib(kind){
   $('#dl').innerHTML=list.length?groups.filter(x=>list.some(r=>(GROUP[r.cat]||r.group)===x)).map(x=>`<h3 class="gh">${esc(x)} <small>· ${list.filter(r=>(GROUP[r.cat]||r.group)===x).length}</small></h3><div class="docs">${list.filter(r=>(GROUP[r.cat]||r.group)===x).map(r=>`<button type="button" class="doc" data-id="${esc(r.id)}"><div class="pi"><img loading="lazy" alt="" src="${esc(r.thumb||'')}" onerror="this.replaceWith(document.createTextNode('PDF'))"></div><div><b>${esc(r.title)}</b><span>${esc(r.desc||'')}</span><em>${[r.pages?r.pages+' page'+(r.pages===1?'':'s'):'',r.size?fmtMB(r.size):''].filter(Boolean).join(' · ')||'PDF'}</em></div></button>`).join('')}</div>`).join(''):'<p class="empty">No PDFs match your search.</p>';
   $('#dl').querySelectorAll('.doc').forEach(b=>{const r=rows.find(x=>x.id===b.dataset.id);b.onclick=()=>viewPdf(r)})};
  $('#qs').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw();scrollTo(0,0)}
-function closeAA(){const nv=$('#nav');nv&&nv.classList.remove('hide');const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
+function closeAA(){const se=document.querySelector('#side [data-aa=engine].on');if(se)se.classList.remove('on');const nv=$('#nav');nv&&nv.classList.remove('hide');const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
 function launchAA(){
  if(!U)return;
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230y&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230aa&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   try{const doc=f.contentDocument,a=doc.getElementById('app'),b=subBar(doc,subject.toUpperCase());a.parentNode.insertBefore(b,a);b.style.cssText='max-width:1148px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box';
@@ -482,6 +482,7 @@ function openSub(code){
  const main=document.querySelector('main'),ob=main.querySelector(':scope>.subbar');if(ob)ob.remove();
  const bar=subBar(document,code);main.appendChild(bar);bar.style.order='-1';
  bar.querySelector('select').onchange=e=>openSub(e.target.value);
+ side.querySelectorAll('[data-aa]').forEach(t=>t.addEventListener('click',()=>side.querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',x===t))));
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
