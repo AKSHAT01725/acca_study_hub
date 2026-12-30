@@ -291,13 +291,17 @@ function nav(t){
  $('#side').classList.remove('open');$('#scrim').classList.remove('open');scrollTo(0,0);
  if(t==='A')drawAnalytics();if(t==='J')drawSubjects();if(t==='L')drawLibrary();
  if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
-var PTAB='ovr';
+var PTAB='ovr',SS={};
 async function profile(uid){
  closeModal();CURU=uid;nav('P');
  var u=rows.filter(function(r){return r.id===uid})[0];if(!u){nav('S');return}
  $('#pP').innerHTML='<div class="crumb"><a id="pb">Students</a> › Student profile</div><div class="card"><p class="sub">Loading…</p></div>';$('#pb').onclick=function(){nav('S')};
  var S={},md={attempts:[],grades:[],results:[],practice:[]};
- try{var st=await CLOUD.loadState(uid);S=JSON.parse((st.aa&&st.aa.json)||'{}')}catch(e){}
+ SS={};S={log:[],mocks:[]};
+ try{var st=await CLOUD.loadState(uid);
+  var put=function(cd,j){try{var o=JSON.parse(j||'{}');if(o&&typeof o==='object')SS[cd]=o}catch(e){}};
+  if(st.aa)put('AA',st.aa.json);Object.keys(st.subs||{}).forEach(function(cd){put(cd,st.subs[cd].json)});
+  Object.keys(SS).forEach(function(cd){(SS[cd].log||[]).forEach(function(l){S.log.push(Object.assign({sub:cd},l))});(SS[cd].mocks||[]).forEach(function(m){S.mocks.push(Object.assign({sub:cd},m))})})}catch(e){}
  try{md=await CLOUD.studentMock(uid)}catch(e){}
  if(CURU!==uid)return;
  var log=S.log||[],ok=log.filter(function(l){return l.c}).length,aam=(S.mocks||[]).slice().reverse();
@@ -309,12 +313,20 @@ async function profile(uid){
  '<div class="card"><div class="pf-head"><span class="av">'+esc(initials(u.name||u.email))+'</span><div style="min-width:0;flex:1"><div class="tools" style="margin:0"><h1 style="margin:0">'+esc(u.name||'(no name)')+'</h1>'+stPill(u.status)+'</div>'+
  '<div class="pf-meta"><span>✉ '+esc(u.email)+'</span><span>Joined '+fd(u.createdAt)+'</span><span>Last login '+fd(u.lastLogin)+'</span></div></div>'+
  '<div class="pf-btns">'+(u.status==='deleted'?'':(u.status==='suspended'?'<button class="btn2" data-a="unsuspend">Unsuspend</button>':u.status==='banned'?'':'<button class="btn-w" data-a="suspend">Suspend</button>')+(u.status==='banned'?'<button class="btn2" data-a="unban">Unban</button>':'<button class="btn-d" data-a="ban">Ban</button>')+'<button class="btn-d" data-a="delete">Delete account</button>')+'</div></div></div>'+
- '<div class="kpis">'+mk('Total learning time',fm(u.all),'c-amber','clock')+mk('Questions attempted',log.length,'c-blue','book')+mk('Overall accuracy',log.length?Math.round(ok/log.length*100)+'%':'–','c-teal','target')+mk('Mocks completed',aam.length+done,'c-purple','edit')+mk('Correct answers',ok,'c-green','check')+mk('Incorrect answers',log.length-ok,'c-red','x')+mk('Tab switches',us.reduce(function(a,x){return a+(x.switches||0)},0),'c-amber','pause')+'</div>'+
+ '<div class="kpis">'+mk('Total learning time',fm(u.all),'c-amber','clock')+mk('Section A questions attempted',log.length,'c-blue','book')+mk('Overall accuracy',log.length?Math.round(ok/log.length*100)+'%':'–','c-teal','target')+mk('Mocks completed',aam.length+done,'c-purple','edit')+mk('Written answers marked',Object.keys(SS).reduce(function(a,cd){return a+((SS[cd].blog||[]).length)},0),'c-teal','edit')+mk('Correct answers',ok,'c-green','check')+mk('Incorrect answers',log.length-ok,'c-red','x')+mk('Tab switches',us.reduce(function(a,x){return a+(x.switches||0)},0),'c-amber','pause')+'</div>'+
  '<div class="ptabs" id="ptabs">'+[['ovr','Overview'],['mock','Mock history'],['secb','Section B'],['use','Daily usage'],['acc','Account']].map(function(t){return '<button data-t="'+t[0]+'" class="'+(PTAB===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="ptab"></div>';
  $('#pP').innerHTML=h;$('#pb').onclick=function(){nav('S')};
  $('#pP .pf-btns').onclick=function(e){var a=e.target.dataset&&e.target.dataset.a;if(a)act(uid,a)};
  $('#ptabs').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;PTAB=t;document.querySelectorAll('#ptabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});ptab(u,S,md,us,sb,aam,log,ok)};
  ptab(u,S,md,us,sb,aam,log,ok)}
+
+/* per-subject practice summary (Section A objective, written B/C, built-in mocks) */
+function subjTable(pm,mm){
+ var cs=Object.keys(SS).filter(function(cd){var o=SS[cd];return (o.log||[]).length||(o.blog||[]).length||(o.mocks||[]).length||Object.keys(o.bAns||{}).some(function(k){return o.bAns[k]&&o.bAns[k].submitted})}).sort();
+ if(!cs.length)return '<p class="sub" style="margin:0">No practice recorded yet.</p>';
+ var pc=function(a,b){return b?Math.round(a/b*100)+'%':'–'};
+ return '<div class="wrap"><table><thead><tr><th>Subject</th><th>Section A</th><th>Accuracy</th><th>Written marked</th><th>Written avg</th><th>Awaiting</th><th>Built-in mocks</th><th>Time on Qs</th></tr></thead><tbody>'+cs.map(function(cd){var o=SS[cd],L=o.log||[],ok=L.filter(function(l){return l.c}).length,W=o.blog||[],wa=Object.keys(o.bAns||{}).filter(function(k){var b=o.bAns[k];return b&&b.submitted&&!b.scored}).length;
+  return '<tr><td><b>'+esc(cd)+'</b></td><td>'+L.length+'</td><td>'+pc(ok,L.length)+'</td><td>'+W.length+'</td><td>'+pc(W.reduce(function(a,x){return a+(+x.score||0)},0),W.reduce(function(a,x){return a+(+x.max||0)},0))+'</td><td>'+(wa?'<b style="color:#b45309">'+wa+'</b>':'0')+'</td><td>'+(o.mocks||[]).length+'</td><td>'+fm(L.reduce(function(a,l){return a+(l.s||0)},0))+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function mockOfId(id){return MOCKS.filter(function(m){return m.id===id})[0]}
 function ptab(u,S,md,us,sb,aam,log,ok){
  var el=$('#ptab'),h='';
@@ -323,15 +335,15 @@ function ptab(u,S,md,us,sb,aam,log,ok){
   for(var i=13;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=d.toLocaleDateString('en-CA');days.push({k:k,l:d.getDate(),v:by[k]||0})}
   var mx=Math.max.apply(null,days.map(function(x){return x.v}).concat([1]));
   var pm=log.filter(function(l){return l.m==='practice'}),mm=log.filter(function(l){return l.m==='mock'}),pc=function(a){return a.length?Math.round(a.filter(function(l){return l.c}).length/a.length*100)+'%':'–'};
-  h='<div class="grid2"><div class="card"><h3 style="margin-top:0">Learning time, last 14 days</h3><div class="bars">'+days.map(function(x){return '<div title="'+esc(x.k+': '+fm(x.v))+'"><i style="height:'+Math.max(2,Math.round(x.v/mx*100))+'%"></i><small>'+x.l+'</small></div>'}).join('')+'</div></div>'+
-  '<div class="card"><h3 style="margin-top:0">Question practice (AA)</h3><p>Practice mode accuracy: <b>'+pc(pm)+'</b> <span class="sub">('+pm.length+' answered)</span></p><p>Built-in mock accuracy: <b>'+pc(mm)+'</b> <span class="sub">('+mm.length+' answered)</span></p><p>Time on questions: <b>'+fm(log.reduce(function(a,l){return a+(l.s||0)},0))+'</b></p><p class="sub" style="margin:0">Live mocks taken: '+md.attempts.length+' · Section B submitted: '+sb.length+'</p></div></div>'}
+  h='<div><div class="card"><h3 style="margin-top:0">Learning time, last 14 days</h3><div class="bars">'+days.map(function(x){return '<div title="'+esc(x.k+': '+fm(x.v))+'"><i style="height:'+Math.max(2,Math.round(x.v/mx*100))+'%"></i><small>'+x.l+'</small></div>'}).join('')+'</div></div>'+
+  '<div class="card"><h3 style="margin-top:0">Practice by subject</h3>'+subjTable(pm,mm)+'<p class="sub" style="margin:8px 0 0">Live mocks taken: '+md.attempts.length+' · Section B submitted: '+sb.length+'</p></div></div>'}
  else if(PTAB==='mock'){
   h='<div class="card"><h3 style="margin-top:0">Live mocks</h3>'+(md.attempts.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Subject</th><th>Started</th><th>State</th><th>Marks</th></tr></thead><tbody>'+md.attempts.sort(function(a,b){return ts(b.startedAt)-ts(a.startedAt)}).map(function(a){
     var m=mockOfId(a.mockId)||{title:a.mockId,subject:''},r=md.results.filter(function(x){return x.mockId===a.mockId})[0],g=md.grades.filter(function(x){return x.mockId===a.mockId})[0];
     var mk=r?'<span class="pill p-rel">Released '+esc(r.total)+' / '+esc(r.max)+'</span>':g?'<span class="pill p-gr">Marked · not released</span>':(a.status==='in-progress'?'<span class="pill p-mut">In progress</span>':'<span class="pill p-sub">Needs marking</span>');
     return '<tr class="clk" data-mk="'+esc(a.mockId)+'"><td>'+esc(m.title)+'</td><td>'+esc(m.subject)+'</td><td>'+fd(a.startedAt)+'</td><td>'+esc(m.id?astat(m,a):a.status)+'</td><td>'+mk+'</td></tr>'}).join('')+'</tbody></table></div><p class="sub" style="margin:8px 0 0">Click a row to open this student’s answers and mark them.</p>':'<p class="sub" style="margin:0">No live mocks attempted.</p>')+'</div>'+
   '<div class="card"><h3 style="margin-top:0">Practice on finished mocks</h3>'+(md.practice.length?'<div class="wrap"><table><thead><tr><th>Mock</th><th>Attempts</th><th>Objective score</th><th>Last</th></tr></thead><tbody>'+md.practice.map(function(p){return '<tr><td>'+esc(p.title||p.mockId)+'</td><td>'+esc(p.tries||1)+'</td><td>'+(p.status==='in-progress'?'In progress':(p.mcqMax?esc(p.mcqScore)+' / '+esc(p.mcqMax):'–'))+'</td><td>'+fn(p.submittedMs||p.updatedAt)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'+
-  '<div class="card"><h3 style="margin-top:0">AA built-in mocks <small class="sub" style="font-weight:400">· click a row for details</small></h3>'+(aam.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+aam.map(function(m,i){return '<tr class="clk" data-aam="'+i+'"><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'}
+  '<div class="card"><h3 style="margin-top:0">Built-in practice mocks <small class="sub" style="font-weight:400">· click a row for details</small></h3>'+(aam.length?'<div class="wrap"><table><thead><tr><th>Date</th><th>Cases</th><th>Score</th><th>Time</th></tr></thead><tbody>'+aam.map(function(m,i){return '<tr class="clk" data-aam="'+i+'"><td>'+fn(m.t)+'</td><td style="white-space:normal">'+esc((m.cases||[]).join(', '))+'</td><td>'+m.ok+' / '+m.q+' ('+Math.round(m.ok/m.q*100)+'%)</td><td>'+fm(m.secs)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">None yet.</p>')+'</div>'}
  else if(PTAB==='secb'){
   h='<div class="card">'+(sb.length?'<div class="wrap"><table><thead><tr><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody>'+sb.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+(x.subject?esc(x.subject)+' · ':'')+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub" style="margin:0">Nothing submitted.</p>')+'</div>'}
  else if(PTAB==='use'){
@@ -487,7 +499,7 @@ async function studentMockOpen(uid,mockId){
  mgrade(m,a,key,g,function(){closeModal();profile(uid)})}
 /* AA built-in mock: only a summary is stored for these */
 function aaMockInfo(m){if(!m)return;
- openModal('<h2>AA built-in mock</h2><p class="sub">'+fn(m.t)+'</p><table><tbody><tr><td>Cases</td><td style="white-space:normal">'+esc((m.cases||[]).join(', ')||'–')+'</td></tr><tr><td>Score</td><td>'+esc(m.ok)+' / '+esc(m.q)+' ('+(m.q?Math.round(m.ok/m.q*100):0)+'%)</td></tr><tr><td>Time used</td><td>'+fm(m.secs)+'</td></tr></tbody></table>'+
+ openModal('<h2>'+esc(m.sub||'AA')+' built-in mock</h2><p class="sub">'+fn(m.t)+'</p><table><tbody><tr><td>Cases</td><td style="white-space:normal">'+esc((m.cases||[]).join(', ')||'–')+'</td></tr><tr><td>Score</td><td>'+esc(m.ok)+' / '+esc(m.q)+' ('+(m.q?Math.round(m.ok/m.q*100):0)+'%)</td></tr><tr><td>Time used</td><td>'+fm(m.secs)+'</td></tr></tbody></table>'+
   '<p class="sub">These practice mocks are marked automatically in the student’s browser. Only the score and time are saved, not each answer, so there is nothing to mark here.</p><div class="row"><button class="btn2" id="oc">Close</button></div>');$('#oc').onclick=closeModal}
 async function manage(id){
  var m=MOCKS.filter(function(x){return x.id===id})[0];openModal('<h2>'+esc(m.title)+'</h2><p>Loading…</p>');
