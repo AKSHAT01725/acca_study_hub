@@ -8,7 +8,7 @@ const dirty={};let dTimer=null;
 function cloudQueue(k,v){if(!U||!window.CLOUD)return;dirty[k]=JSON.stringify(v);clearTimeout(dTimer);dTimer=setTimeout(cloudFlush,2000)}
 function cloudFlush(){clearTimeout(dTimer);const m=Object.assign({},dirty);if(!U||!Object.keys(m).length)return;Object.keys(m).forEach(k=>delete dirty[k]);CLOUD.saveProgress(U,m).catch(()=>Object.assign(dirty,m,dirty))}
 let aaPending=null,aaTimer=null;
-function aaFlush(){clearTimeout(aaTimer);if(!U||!aaPending)return;const p=aaPending;aaPending=null;CLOUD.saveAA(U,p.json,p.ts).catch(()=>{if(!aaPending)aaPending=p})}
+function aaFlush(){clearTimeout(aaTimer);if(!U||!aaPending)return;const p=aaPending;aaPending=null;CLOUD.saveAA(U,p.json,p.ts,p.code).catch(()=>{if(!aaPending)aaPending=p})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cloudFlush();aaFlush()}});
 /* count every time a student leaves the tab while a practice screen is open (shown in the admin student report) */
 (()=>{let t0=0,sub='';addEventListener('visibilitychange',()=>{const w=document.getElementById('aaWrap'),on=w&&!w.classList.contains('hide');
@@ -125,7 +125,7 @@ function pullGrades(){if(!U)return;CLOUD.fetchResults(U).then(list=>{if(list&&li
 setInterval(()=>{if(document.querySelector('#aaWrap iframe'))pullGrades()},60000);
 addEventListener('message',e=>{const f=document.querySelector('#aaWrap iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='bsubmit'&&U){const d=e.data;CLOUD.submitB(U,NAME,EMAIL,Object.assign({},d,{subject:CUR})).then(()=>aaSend({ash:'bsubmitted',n:d.n,subAt:d.subAt})).catch(x=>console.warn('submit',x))}
  if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='pullgrades')pullGrades();
- if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='back')closeAA();if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='state'&&U&&typeof e.data.json==='string'){aaPending={json:e.data.json,ts:e.data.ts||Date.now()};clearTimeout(aaTimer);aaTimer=setTimeout(aaFlush,3000)}});
+ if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='back')closeAA();if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='state'&&U&&typeof e.data.json==='string'){aaPending={json:e.data.json,ts:e.data.ts||Date.now(),code:CUR||'AA'};clearTimeout(aaTimer);aaTimer=setTimeout(aaFlush,3000)}});
 addEventListener('resize',()=>{const w=$('#aaWrap');if(!w.classList.contains('hide'))w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px'});
 $('#logout').onclick=async()=>{closeAA();cloudFlush();aaFlush();try{await CLOUD.logout()}catch(e){}U=null;NAME='';tab('login');show('auth')};
 
@@ -135,7 +135,8 @@ async function begin(user){
  if(ss.blocked){await CLOUD.logout();U=null;show('auth');const e=new Error('blocked');e.code='app/blocked-'+ss.kind;throw e}
  const st=await CLOUD.loadState(user.uid);
  Object.keys(st.data||{}).forEach(k=>{try{localStorage.setItem(k,st.data[k]);mem[k]=JSON.parse(st.data[k])}catch(e){}});
- if(st.aa&&st.aa.json){try{const key='ash-aa-ot-v1-'+user.uid,loc=JSON.parse(localStorage.getItem(key)||'null');if(!loc||(loc._ts||0)<=(st.aa.ts||0))localStorage.setItem(key,st.aa.json)}catch(e){}}
+ const restore=(code,x)=>{if(!x||!x.json)return;try{const key='ash-'+code.toLowerCase()+'-ot-v1-'+user.uid,loc=JSON.parse(localStorage.getItem(key)||'null');if(!loc||(loc._ts||0)<=(x.ts||0))localStorage.setItem(key,x.json)}catch(e){}};
+ restore('AA',st.aa);Object.keys(st.subs||{}).forEach(c=>restore(c,st.subs[c]));
  enter(user)}
 
 setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
@@ -402,26 +403,32 @@ async function openPerf(code){
  const res=d.mocks.filter(m=>d.RS[m.id]).map(m=>({m,r:d.RS[m.id]})).sort((a,b)=>(a.r.releasedAt||0)-(b.r.releasedAt||0));
  const prd=pr.filter(x=>x.status!=='in-progress'&&x.mcqMax);
  let aa=null;
- if(code==='AA'){try{const st=JSON.parse(localStorage.getItem('ash-aa-ot-v1-'+U)||'null');if(st&&Array.isArray(st.log)&&st.log.length)aa=st}catch(e){}}
+ try{const st=JSON.parse(localStorage.getItem('ash-'+code.toLowerCase()+'-ot-v1-'+U)||'null');if(st&&((st.log||[]).length||(st.blog||[]).length||(st.mocks||[]).length||Object.keys(st.bAns||{}).some(k=>st.bAns[k]&&st.bAns[k].submitted)))aa=st}catch(e){}
+ const WL=aa?(aa.blog||[]):[],WSUB=aa?Object.keys(aa.bAns||{}).filter(k=>aa.bAns[k]&&aa.bAns[k].submitted&&!aa.bAns[k].scored).length:0;
  const tpDone=ld('ash_prog_'+U+'_'+code,[]).length,tpAll=sj?sj.tp.length:0;
  const kpi=(v,l,sub)=>`<div class="kpi"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
  const bars=(arr,mx)=>`<div class="pbars">${arr.map(x=>`<div class="pb1" title="${esc(x.t)}"><i style="height:${Math.max(3,Math.round(x.v/(mx||1)*100))}%;background:${x.c||'#08a8b0'}"></i><small>${esc(x.l)}</small></div>`).join('')}</div>`;
  let h='<div class="kpis">';
  h+=kpi(res.length?pc(res.reduce((a,x)=>a+x.r.total,0),res.reduce((a,x)=>a+x.r.max,0))+'%':'–','Live mock average',res.length+' released result'+(res.length===1?'':'s'));
  h+=kpi(prd.length?pc(prd.reduce((a,x)=>a+x.mcqScore,0),prd.reduce((a,x)=>a+x.mcqMax,0))+'%':'–','Mock practice (objective)',prd.length+' practice attempt'+(prd.length===1?'':'s'));
- if(code==='AA'){const L=aa?aa.log:[],ok=L.filter(x=>x.c).length;h+=kpi(L.length?pc(ok,L.length)+'%':'–','Question practice accuracy',L.length+' question'+(L.length===1?'':'s')+' attempted')}
+ if(aa){const L=aa.log||[],ok=L.filter(x=>x.c).length;h+=kpi(L.length?pc(ok,L.length)+'%':'–','Section A accuracy (objective)',L.length+' question'+(L.length===1?'':'s')+' attempted');
+  h+=kpi(WL.length?pc(WL.reduce((a,x)=>a+(+x.score||0),0),WL.reduce((a,x)=>a+(+x.max||0),0))+'%':'–','Written answers (Section B / C)',WL.length+' marked'+(WSUB?' · '+WSUB+' awaiting marks':''))}
  h+=kpi(tpAll?pc(tpDone,tpAll)+'%':'–','Syllabus topics completed',tpDone+' of '+tpAll);
  h+='</div>';
  if(res.length){h+='<h3 class="ph">Live mock marks</h3>'+bars(res.map(x=>({v:pc(x.r.total,x.r.max),l:pc(x.r.total,x.r.max)+'%',t:x.m.title+': '+x.r.total+' / '+x.r.max})),100)+'<div class="mklist">'+res.slice().reverse().map(x=>`<div class="mkitem"><div><b>${esc(x.m.title)}</b><small>Objective ${esc(x.r.mcqScore)} / ${esc(x.r.mcqMax)}${x.r.writtenMax?' · Written '+esc(x.r.writtenScore)+' / '+esc(x.r.writtenMax):''}</small></div><div><b style="font-size:18px">${esc(x.r.total)} / ${esc(x.r.max)}</b> <button class="mkb" data-r="${esc(x.m.id)}">Details</button></div></div>`).join('')+'</div>'}
  if(prd.length){h+='<h3 class="ph">Mock practice</h3><div class="mklist">'+prd.slice().sort((a,b)=>(b.submittedMs||0)-(a.submittedMs||0)).map(x=>`<div class="mkitem"><div><b>${esc(x.title)}</b><small>${esc(x.tries||1)} attempt${(x.tries||1)===1?'':'s'} · ${x.submittedMs?fdt(x.submittedMs):''}</small></div><b style="font-size:18px">${esc(x.mcqScore)} / ${esc(x.mcqMax)}</b></div>`).join('')+'</div>'}
  if(aa){
-  const L=aa.log,days={};L.forEach(x=>{const k=new Date(x.t).toLocaleDateString('en-CA');(days[k]=days[k]||{n:0,c:0}).n++;if(x.c)days[k].c++});
+  const L=aa.log||[],days={};L.forEach(x=>{const k=new Date(x.t).toLocaleDateString('en-CA');(days[k]=days[k]||{n:0,c:0}).n++;if(x.c)days[k].c++});
   const last=[];for(let i=13;i>=0;i--){const dt=new Date(Date.now()-i*864e5),k=dt.toLocaleDateString('en-CA'),v=days[k]||{n:0,c:0};last.push({v:v.n,l:dt.getDate()+'',t:dt.toDateString()+': '+v.n+' question'+(v.n===1?'':'s')+(v.n?', '+pc(v.c,v.n)+'% correct':''),c:v.n&&pc(v.c,v.n)<50?'#d97706':'#08a8b0'})}
   const mx=Math.max(1,...last.map(x=>x.v)),pm=L.filter(x=>x.m==='practice'),mm=L.filter(x=>x.m==='mock');
-  h+='<h3 class="ph">Question practice, last 14 days</h3>'+bars(last,mx)+'<p class="sub" style="color:#5d6b82;font-size:12px;margin:4px 0 0">Bar height = questions answered that day. Amber = under 50% correct.</p>';
-  h+='<div class="kpis" style="margin-top:12px">'+kpi(pm.length?pc(pm.filter(x=>x.c).length,pm.length)+'%':'–','Practice mode accuracy',pm.length+' answered')+kpi(mm.length?pc(mm.filter(x=>x.c).length,mm.length)+'%':'–','Built-in mock accuracy',mm.length+' answered')+kpi(fmtT(L.reduce((a,x)=>a+(x.s||0),0)),'Time on questions')+'</div>';
-  if((aa.mocks||[]).length)h+='<h3 class="ph">AA built-in mocks</h3><div class="mklist">'+aa.mocks.slice().reverse().slice(0,8).map(x=>`<div class="mkitem"><div><b>${fdt(x.t)}</b><small>${esc(x.q)} questions · ${fmtT(x.secs)}</small></div><b style="font-size:18px">${esc(x.ok)} / ${esc(x.q)} (${pc(x.ok,x.q)}%)</b></div>`).join('')+'</div>'}
- if(!res.length&&!prd.length&&!aa)h+=`<div class="libnote"><b>No ${esc(code)} results yet.</b><br>Your marks and accuracy will appear here after you finish a live mock (once your tutor releases the marks), practise a finished mock under Mock Exams${code==='AA'?', or answer questions in Practice Questions':''}.</div>`;
+  h+=(L.length?'<h3 class="ph">Section A question practice, last 14 days</h3>'+bars(last,mx)+'<p class="sub" style="color:#5d6b82;font-size:12px;margin:4px 0 0">Bar height = questions answered that day. Amber = under 50% correct.</p>':'');
+  if(L.length)h+='<div class="kpis" style="margin-top:12px">'+kpi(pm.length?pc(pm.filter(x=>x.c).length,pm.length)+'%':'–','Practice mode accuracy',pm.length+' answered')+kpi(mm.length?pc(mm.filter(x=>x.c).length,mm.length)+'%':'–','Built-in mock accuracy',mm.length+' answered')+kpi(fmtT(L.reduce((a,x)=>a+(x.s||0),0)),'Time on questions')+'</div>';
+
+  if(WL.length||WSUB){h+='<h3 class="ph">Written answers (Section B / C)</h3>';
+   if(WL.length){const wl=WL.slice().sort((x,y)=>(y.t||0)-(x.t||0));h+='<div class="mklist">'+wl.slice(0,12).map(x=>{const p=pc(+x.score||0,+x.max||0);return `<div class="mkitem"><div><b>Q${esc(x.n)}${x.parts?'':''}</b><small>${x.t?fdt(x.t):''}${x.s?' · '+fmtT(x.s):''}${x.parts?' · '+esc(String(x.parts).slice(0,90)):''}</small></div><b style="font-size:18px;${p<50?'color:#d97706':''}">${esc(x.score)} / ${esc(x.max)} (${p}%)</b></div>`}).join('')+'</div>'}
+   if(WSUB)h+=`<p class="sub" style="font-size:13px;margin:8px 0 0">${WSUB} submitted answer${WSUB===1?' is':'s are'} waiting for your tutor to mark.</p>`}
+  if((aa.mocks||[]).length)h+='<h3 class="ph">'+esc(code)+' built-in mocks</h3><div class="mklist">'+aa.mocks.slice().reverse().slice(0,8).map(x=>`<div class="mkitem"><div><b>${fdt(x.t)}</b><small>${esc(x.q)} questions · ${fmtT(x.secs)}</small></div><b style="font-size:18px">${esc(x.ok)} / ${esc(x.q)} (${pc(x.ok,x.q)}%)</b></div>`).join('')+'</div>'}
+ if(!res.length&&!prd.length&&!aa)h+=`<div class="libnote"><b>No ${esc(code)} results yet.</b><br>Your marks and accuracy will appear here after you answer questions in Practice Questions (Section A or written Section B / C), finish a live mock (once your tutor releases the marks), or practise a finished mock under Mock Exams.</div>`;
  $('#pf').innerHTML=h;
  $('#pf').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>viewResult(d.RS[b.dataset.r]))}
 /* on opening a subject: show how many mocks are open on the tile, and the start popup */

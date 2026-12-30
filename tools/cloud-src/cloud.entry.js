@@ -69,9 +69,11 @@ window.CLOUD={
   const out={data:{},aa:null};
   try{const p=await getDoc(doc(db,'users',uid,'state','progress'));if(p.exists())out.data=p.data().data||{}}catch(e){console.warn('load progress',e)}
   try{const a=await getDoc(doc(db,'users',uid,'state','aa'));if(a.exists())out.aa={json:a.data().json,ts:a.data().ts||0}}catch(e){console.warn('load aa',e)}
+  /* every other subject keeps its own practice state in a document called sub_<code> */
+  out.subs={};try{const q=await getDocs(collection(db,'users',uid,'state'));q.docs.forEach(d=>{if(/^sub_[a-z0-9]{1,6}$/.test(d.id)){out.subs[d.id.slice(4).toUpperCase()]={json:d.data().json,ts:d.data().ts||0}}})}catch(e){console.warn('load subjects',e)}
   return out},
  saveProgress(uid,map){return setDoc(doc(db,'users',uid,'state','progress'),{data:map,updatedAt:serverTimestamp()},{merge:true})},
- saveAA(uid,json,ts){return setDoc(doc(db,'users',uid,'state','aa'),{json,ts,updatedAt:serverTimestamp()})},
+ saveAA(uid,json,ts,code){const c=String(code||'AA').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,6)||'aa';return setDoc(doc(db,'users',uid,'state',c==='aa'?'aa':'sub_'+c),{json,ts,updatedAt:serverTimestamp()})},
  /* usage */
  startUsage(user){
   uInfo={uid:user.uid,name:user.displayName||'',email:user.email||''};
