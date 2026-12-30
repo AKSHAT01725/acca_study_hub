@@ -1,0 +1,16 @@
+/* Light theme taken from the logo: navy text, teal accent, pale tints (no dark fills) */
+body{background:#f6fcfd!important}
+.top .tabs button.on,.tabs button.on,#nav button.on,.pdays button.on,.secsw button.on,
+.btn:not(.ghost),.go,.mkb.pri,.action.primary,.planner-btn.primary,.account-primary,.pdfopen,.doubt-fab,.fab,.av{
+ background:#d5f1f3!important;color:#0b2a5b!important;border:1px solid #8fd6da!important;box-shadow:none!important}
+.btn:not(.ghost):hover,.go:hover,.mkb.pri:hover,.doubt-fab:hover,.fab:hover{background:#c2ebee!important}
+.cont,.dsh .prog,.planner-hero,.b{background:linear-gradient(135deg,#e9f8f9,#e8f0fb)!important;color:#0b2a5b!important;border:1px solid #cfe6ec!important}
+.cont *,.dsh .prog *,.planner-hero *,.b *{color:#0b2a5b!important}
+.subbar{display:flex;align-items:center;gap:12px;background:#e8f6f8;border:1px solid #bfe4e8;border-radius:12px;padding:10px 16px;margin:0 0 18px;font:600 14.5px/1.3 system-ui,sans-serif;color:#0b2a5b}
+.subbar select{flex:1;min-width:0;border:0;background:transparent;color:#0b2a5b;font:inherit;cursor:pointer;padding:4px 0}
+main>.subbar{display:none}
+main>#subj:not(.hide)~.subbar{display:flex}
+main:not(.hide){display:flex;flex-direction:column}
+main>*{width:100%}
+main>.subbar{order:-1;box-sizing:border-box}
+.fab svg,.doubt-fab svg{stroke:#0b2a5b!important;color:#0b2a5b!important}

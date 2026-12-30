@@ -106,9 +106,11 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230x&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230y&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
+  try{const doc=f.contentDocument,a=doc.getElementById('app'),b=subBar(doc,subject.toUpperCase());a.parentNode.insertBefore(b,a);b.style.cssText='max-width:1148px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box';
+   b.querySelector('select').onchange=e=>{const c=e.target.value;closeAA();openSub(c);if(PRACT.includes(c))launchAA()}}catch(e){}
   if(subject==='aa'){
    try{CLOUD.watch(f.contentDocument)}catch(e){}
    setTimeout(pullGrades,1500);
@@ -456,6 +458,12 @@ function pick(){
 /* keep the sidebar just below the header, also when the page was still hidden at load */
 new ResizeObserver(()=>{const h=document.querySelector('.top').offsetHeight;if(h)document.documentElement.style.setProperty('--hdr',h+'px')}).observe(document.querySelector('.top'));
 
+/* subject bar shown while a subject is open (dashboard and exam practice) */
+function subBar(doc,code){
+ const d=doc.createElement('div');d.className='subbar';
+ d.innerHTML='<span aria-hidden="true">📖</span><select aria-label="Change subject">'+S.map(x=>`<option value="${x.c}"${x.c===code?' selected':''}>For Exams from ${x.c==='TX'||x.c==='ATX'?'June 2026 to March 2027, and June 2027':'September 2026 to June 2027'} - (${x.c}) ${x.n}</option>`).join('')+'</select>';
+ return d}
+
 function openSub(code){
  const s=S.find(x=>x.c===code),v=LV[s.l];CUR=code;sv('ash_sub_'+U,code);try{localStorage.setItem('ash_last_'+U,code)}catch(e){}sv('ash_lib_'+U,null);
  const key='ash_prog_'+U+'_'+code,done=ld(key,[]);
@@ -471,6 +479,9 @@ function openSub(code){
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div></div></div>`;
  const side=el.querySelector('.sidenav'),old=$('#side');if(old)old.remove();side.id='side';$('#app').insertBefore(side,document.querySelector('main'));
+ const main=document.querySelector('main'),ob=main.querySelector(':scope>.subbar');if(ob)ob.remove();
+ const bar=subBar(document,code);main.appendChild(bar);bar.style.order='-1';
+ bar.querySelector('select').onchange=e=>openSub(e.target.value);
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
