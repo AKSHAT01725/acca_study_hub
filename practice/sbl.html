@@ -778,7 +778,7 @@ function richText(t){
     return out;
   }).join('');
 }
-function blocks(a){return a.map(x=>x.fold?`<details class="fold"><summary>âœ… Show model answer</summary>${blocks(x.fold)}</details>`:x.img?`<img src="${x.img}" alt="Exam kit page" style="width:100%;background:#fff">`:blocks0([x])).join("")}
+function blocks(a){return a.map(x=>x.fold?`<details class="fold"><summary>✅ Show model answer</summary>${blocks(x.fold)}</details>`:x.img?`<img src="${x.img}" alt="Exam kit page" style="width:100%;background:#fff">`:blocks0([x])).join("")}
 function blocks0(bs){
   return (bs||[]).map(b=>{
     if(b.p!=null) return richText(b.p);
@@ -1170,7 +1170,7 @@ function renderB(n){
   if(done&&!graded){
     h+=`<div class="rcard" style="border-color:var(--flag);background:var(--flagSoft)"><b>⏳ Submitted — awaiting your tutor's marking</b><div style="color:var(--muted);font-size:14px;margin-top:4px">Your answer has been sent to your tutor and is saved to your account. Your marks, feedback and the model answer will appear on this page as soon as it has been marked.${ST.name?'':' (Add your name so your tutor knows who you are.)'}</div><div style="margin-top:10px"><button class="btn ghost" data-act="bpull">↻ Check for marks</button></div></div>`;
   }
-  if(done&&!graded){ h+=q.answer.map(a=>`<details class="fold"><summary>âœ… ${a.title}</summary><div class="rich">${blocks(a.blocks)}</div></details>`).join(""); }
+  if(done&&!graded){ h+=q.answer.map(a=>`<details class="fold"><summary>✅ ${a.title}</summary><div class="rich">${blocks(a.blocks)}</div></details>`).join(""); }
   if(graded){
     h+=`<div class="rcard" style="border-color:var(--ok);background:var(--okSoft)"><b>✅ Marked by your tutor: ${gr.score} / ${q.marks}</b>${gr.overall?`<div class="rich" style="margin-top:8px;font-size:14.5px"><div class="lbl">Tutor's overall comment</div><div style="white-space:pre-wrap">${esc(gr.overall)}</div></div>`:''}</div>`;
     h+=(q.tips?`<details class="fold"><summary>💡 Key answer tips</summary><div class="rich">${richText(q.tips)}</div></details>`:'')+(q.examiner?`<details class="fold"><summary>🧑‍🏫 Examiner's comments</summary><div class="rich">${richText(q.examiner)}</div></details>`:'');
