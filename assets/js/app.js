@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230aa&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230ac&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   try{const doc=f.contentDocument,a=doc.getElementById('app'),b=subBar(doc,subject.toUpperCase());a.parentNode.insertBefore(b,a);b.style.cssText='max-width:1148px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box';

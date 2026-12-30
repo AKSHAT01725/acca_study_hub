@@ -22,3 +22,5 @@ html body,#app{background:#f8fbff url(../img/waves.svg) center/cover fixed no-re
 @media(min-width:900px){
  html .top .tabs button.on{background:#0f2a52!important;color:#fff!important;box-shadow:0 6px 14px rgba(15,42,82,.22)!important}
 }
+/* waves in the top navbar */
+#app header.top{background:#fff url(../img/waves-head.svg) center/100% 100% no-repeat!important}

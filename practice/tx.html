@@ -633,6 +633,7 @@ body{background:#fff}
 </style>
 <script>addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.back-ash');if(b)parent.postMessage({ash:'back'},'*')})</script>
 <style>[data-tab="hub"],[data-act="hub"]{display:none!important}</style><style id="side-nav">
+@media(min-width:900px){.grid.solo .qcard .stemwrap{display:none}.scen{top:16px;max-height:calc(100vh - 40px)}}
 .top .logo img{display:none}
 @media(min-width:900px){
 body{padding-left:224px}
@@ -936,8 +937,9 @@ function renderQuestion(q){
   let h='';
   h+=`<div class="qhead"><span class="qnum">${esc(label(n))}</span><span class="marks">${q.marks||2} marks</span><span class="qtimer" id="qtimer" data-n="${n}" role="timer" aria-live="off"></span>
      <button class="flagbtn ${ST.flags[n]?'on':''}" data-act="flag" data-n="${n}" title="Flag (F)">🚩 ${ST.flags[n]?'Flagged':'Flag'}</button></div>`;
-  h+=`<div class="stem">${richText(q.stem)}</div>`;
+  h+=`<div class="stemwrap"><div class="stem">${richText(q.stem)}</div>`;
   if(q.stemBlocks&&q.stemBlocks.length) h+=`<div class="rich" style="margin-bottom:12px">${blocks(q.stemBlocks)}</div>`;
+  h+='</div>';
   const tCls=(sel,isAns)=> shown ? (isAns ? (sel?'right':'missed') : (sel?'wrong':'')) : (sel?'sel':'');
   if(q.type==='single'||q.type==='single-table'||q.type==='multi'){
     const multi=q.type==='multi';
@@ -1017,15 +1019,17 @@ function renderPractice(){
   let vis=visibleNs(); if(!vis.length){ ses.filter='all'; vis=ses.ns; }
   if(!vis.includes(ses.ns[ses.i])) ses.i=ses.ns.indexOf(vis[0]);
   const n=ses.ns[ses.i], q=Q[n], sc=SC[q.scenario];
+  /* stand-alone question (no real case): show the question itself on the left */
+  const solo=/stand-alone objective|original illustrative/i.test(JSON.stringify(sc.blocks));
   const exam=ses.exam&&!ses.finished;
   const vi=vis.indexOf(n);
   const st=statsFor(ses.ns);
   setTopExtra(ses.end&&!ses.finished?`<span class="timer" id="timer">--:--</span>`:'');
   let h=`<div class="pbar"><button class="iconbtn" data-act="home">← Home</button><div><h2>${esc(ses.title)}</h2><div class="sub">${exam?'Exam mode · '+ses.ns.filter(x=>ses.pending[x]!==undefined&&complete(Q[x],ses.pending[x])).length+' of '+ses.ns.length+' answered · marked when you finish':(ses.exam?'Mock review':'Instant feedback')+' · '+st.ok+' correct · '+st.no+' wrong'}${st.fl?' · 🚩 '+st.fl:''}</div></div><div class="spacer"></div>
     ${exam?`<button class="btn" data-act="finish">Finish &amp; mark</button>`:''}</div>
-  <details class="panel mobile-scen"><summary>📄 ${esc(sc.title)} — case details</summary><div class="rich">${blocks(sc.blocks)}</div></details>
-  <div class="grid">
-    <aside class="panel scen scen-desk"><span class="tag">${esc(sc.topic)}</span><h3>${esc(sc.title)}</h3><div class="rich">${blocks(sc.blocks)}</div></aside>
+  <details class="panel mobile-scen" ${solo?'hidden':''}><summary>📄 ${esc(sc.title)} — case details</summary><div class="rich">${blocks(sc.blocks)}</div></details>
+  <div class="grid${solo?' solo':''}">
+    <aside class="panel scen scen-desk"><span class="tag">${esc(sc.topic)}</span><h3>${esc(solo?'Question '+label(n).replace(/^Q/,''):sc.title)}</h3><div class="rich">${solo?richText(q.stem)+(q.stemBlocks?blocks(q.stemBlocks):''):blocks(sc.blocks)}</div></aside>
     <section>
       <div class="panel qcard" id="qcard">${renderQuestion(q)}</div>
       <div class="navrow"><button class="btn ghost" data-act="prev" ${vi<=0?'disabled':''}>← Previous</button><span class="sub" style="align-self:center;color:var(--muted);font-size:13px">${vi+1} of ${vis.length}</span><button class="btn" data-act="next" ${vi>=vis.length-1?'disabled':''}>Next →</button></div>
