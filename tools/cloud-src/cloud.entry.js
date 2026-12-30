@@ -163,6 +163,10 @@ window.CLOUD={
  /* student left the practice/mock tab: count it on today's usage doc (one doc per student per day) */
  async noteSwitch(ev){const u=auth.currentUser;if(!u)return;const d=today();
   try{await setDoc(doc(db,'usage',u.uid+'_'+d),{uid:u.uid,name:u.displayName||(uInfo&&uInfo.name)||'',email:u.email||'',date:d,seconds:increment(0),switches:increment(1),swEv:arrayUnion({t:Date.now(),s:String(ev.s||'').slice(0,12),a:Math.round(ev.a||0)}),updatedAt:serverTimestamp()},{merge:true})}catch(err){}},
+ /* ---- study-notes library (admin-managed list of PDFs) ---- */
+ async listLibraryDocs(){return (await getDocs(collection(db,'libraryDocs'))).docs.map(d=>({id:d.id,...d.data()}))},
+ saveLibraryDoc(id,data){return setDoc(doc(db,'libraryDocs',id),Object.assign({},data,{updatedAt:Date.now()}))},
+ deleteLibraryDoc(id){return deleteDoc(doc(db,'libraryDocs',id))},
  /* ---- student profile ---- */
  async myUsage(uid){const q=await getDocs(query(collection(db,'usage'),where('uid','==',uid)));return q.docs.map(d=>{const x=d.data();return{date:x.date,seconds:x.seconds||0,switches:x.switches||0}})},
  accountInfo(){const u=auth.currentUser;return u?{created:u.metadata.creationTime,last:u.metadata.lastSignInTime}:{}},

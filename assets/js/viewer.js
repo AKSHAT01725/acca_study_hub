@@ -33,6 +33,7 @@ async function open() {
   try {
     var lib = await fetch(new URL('../data/library.json', import.meta.url).href, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw Object.assign(new Error('Library not found'), { http: r.status }); } return r.json(); });
     var info = lib.documents.filter(function (d) { return d.id === uid; })[0];
+    if (!info) { try { info = JSON.parse(localStorage.getItem('ash_vdoc_' + uid) || 'null'); } catch (e) { info = null; } if (info && (String(info.file).indexOf('..') > -1 || !/^pdfs\/[^?#\\]+\.pdf$/i.test(info.file || ''))) { info = null; } }
     if (!info) { throw Object.assign(new Error('Not found'), { http: 404 }); }
     DOC = info;
     $('dl').href = fileUrl(); $('edl').href = fileUrl(); $('dl').setAttribute('download', info.file.split('/').pop()); $('edl').setAttribute('download', info.file.split('/').pop());

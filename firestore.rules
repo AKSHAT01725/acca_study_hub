@@ -212,6 +212,12 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'open');
     }
 
+    // Study-notes library entries added or edited by an admin (the PDF files themselves live in the GitHub repo)
+    match /libraryDocs/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /config/{docId} {
       allow read: if signedIn();
       allow write: if isAdmin();

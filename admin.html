@@ -73,6 +73,26 @@ td.act{position:relative;text-align:right;width:84px}
  #burger{display:flex}.grid2,.grid2.g11{grid-template-columns:1fr}.topbar{padding:0 12px}main{padding:14px}.me div{display:none}.pf-btns{margin-left:0}
 }
 .bars.thin div{min-width:7px}.bars.thin{gap:3px}.sc{overflow-x:auto}.dim td{opacity:.55}.tgl{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.tgl input{width:auto;margin:3px 0 0}.setcard h3{margin-top:0}.ta{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0}.ans{white-space:pre-wrap;background:#eefaf3;border-radius:8px;padding:10px;margin:6px 0}.qq{white-space:pre-wrap;background:#f1f5fc;border-radius:8px;padding:10px;margin:6px 0}
+
+/* ---- pro polish (matches the student site) ---- */
+:root{--brand:#0f2747;--teal:#0a9aa2;--bg:#f5f8fa;--line:#e3eaee}
+body{background:var(--bg)}
+.card,.kpi,.stat{border-radius:14px;box-shadow:0 1px 2px rgba(15,39,71,.04),0 6px 18px rgba(15,39,71,.05)}
+.go{background:var(--teal)}.go:hover{filter:none;background:#088890}
+.btn2{border-color:#cfdbe0;color:var(--brand);border-radius:10px}.btn2:hover{background:#f0f6f7;border-color:var(--teal)}
+.chip.on{background:var(--teal);border-color:var(--teal)}
+th{background:#f4f8f9;position:sticky;top:0}
+tr.clk:hover{background:#f0f8f9}
+td,th{padding:11px 14px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,154,162,.15)}
+#side nav a.on{background:#e3f5f6;color:#067a81}
+.topbar{box-shadow:0 1px 0 var(--line)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}.kpi{padding:12px;gap:10px}.kpi .ic{width:38px;height:38px}.kpi b{font-size:22px}
+.btn2 svg,.go svg{width:16px;height:16px}.btn2,.go{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.att{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.att a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-decoration:none;color:inherit}
+.att a:hover{border-color:var(--teal);background:#f0f8f9}.att a b{font-size:22px;line-height:1;min-width:30px}.att a span{font-size:13px;color:var(--muted)}
+.att a.z{opacity:.55}.att a.hot b{color:#b45309}
 </style>
 </head>
 <body>
@@ -95,6 +115,7 @@ td.act{position:relative;text-align:right;width:84px}
    <a data-nav="Q"><i data-ic="chat"></i>Doubts <span id="tQn" class="badge"></span></a>
    <a data-nav="B"><i data-ic="ban"></i>Banned students <span id="tBn" class="badge" style="background:#8a94a6"></span></a>
    <a data-nav="J"><i data-ic="book"></i>Subjects</a>
+   <a data-nav="L"><i data-ic="edit"></i>Study notes library</a>
    <a data-nav="A"><i data-ic="chart"></i>Analytics</a>
    <a data-nav="T"><i data-ic="cog"></i>Settings</a>
    <hr>
@@ -119,7 +140,10 @@ td.act{position:relative;text-align:right;width:84px}
      <div class="kpi"><span class="ic c-amber"><i data-ic="clock"></i></span><div><b id="sT">–</b><span>Learning time today</span></div></div>
      <div class="kpi"><span class="ic c-red"><i data-ic="edit"></i></span><div><b id="dM">–</b><span>Section B to mark</span></div></div>
      <div class="kpi"><span class="ic c-purple"><i data-ic="target"></i></span><div><b id="dK">–</b><span>Mocks open now</span></div></div>
+     <div class="kpi"><span class="ic c-teal"><i data-ic="chat"></i></span><div><b id="dQ">–</b><span>Doubts waiting</span></div></div>
+     <div class="kpi"><span class="ic c-amber"><i data-ic="pause"></i></span><div><b id="dS">–</b><span>Tab switches, last 7 days</span></div></div>
     </div>
+    <div class="card"><h3 style="margin-top:0">Needs your attention</h3><div class="att" id="dAtt"></div></div>
     <div class="grid2">
      <div class="card"><h3 style="margin-top:0">Learning time, last 14 days</h3><div class="bars" id="dBars"></div><p class="sub" id="dBn" style="margin:8px 0 0;font-size:12px"></p></div>
      <div class="card"><h3 style="margin-top:0">Newest students</h3><div id="dNew"></div></div>
@@ -131,8 +155,8 @@ td.act{position:relative;text-align:right;width:84px}
     <div class="card">
      <div class="tools"><input id="q" type="search" placeholder="Search name or email…">
       <div class="chips" id="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="active">Active</button><button class="chip" data-f="suspended">Suspended</button><button class="chip" data-f="banned">Banned</button><button class="chip" data-f="deleted">Deleted</button></div>
-      <button class="btn2" id="rf" style="margin-left:auto">Refresh</button></div>
-     <div class="wrap"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="joined">Joined</th><th data-k="last">Last login</th><th data-k="today">Today</th><th data-k="week">Last 7 days</th><th data-k="all">All time</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <button class="btn2" id="exp" style="margin-left:auto">Export CSV</button><button class="btn2" id="rf">Refresh</button></div>
+     <div class="wrap"><table><thead><tr><th data-k="name">Name</th><th data-k="email">Email</th><th data-k="joined">Joined</th><th data-k="last">Last login</th><th data-k="today">Today</th><th data-k="week">Last 7 days</th><th data-k="all">All time</th><th data-k="sw" title="Times the student left the practice or mock tab in the last 7 days">Tab switches (7 d)</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
      <div class="pager"><span id="em2" class="sub" style="margin:0"></span><div><button id="pg1">‹ Prev</button> <span id="pgn"></span> <button id="pg2">Next ›</button></div></div>
     </div>
    </section>
@@ -150,6 +174,13 @@ td.act{position:relative;text-align:right;width:84px}
     <div class="wrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Question</th><th>Asked</th><th>Status</th></tr></thead><tbody id="qb"></tbody></table></div><p id="qe" class="sub"></p></div></section>
    <section id="pB" class="hide"><div class="ph"><div><h1>Banned students</h1><p class="sub" style="margin:0">Banned and suspended accounts. Restore them here, or open the profile.</p></div></div><div class="card">
     <div class="wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Since</th><th></th></tr></thead><tbody id="bb"></tbody></table></div><p id="be" class="sub"></p></div></section>
+   <section id="pL" class="hide">
+    <div class="ph"><div><h1>Study notes library</h1><p class="sub" style="margin:0">The PDFs students see under Study Notes, Question banks, Revision notes and Mock papers. Put the PDF file in the GitHub repo (folder <b>pdfs/&lt;subject&gt;/</b>), then add or edit its details here.</p></div><button class="btn2" id="lbAdd" style="background:var(--teal);border-color:var(--teal);color:#fff"><i data-ic="plus"></i> Add PDF</button></div>
+    <div class="card">
+     <div class="tools"><input id="lbQ" type="search" placeholder="Search title or file name…"><select id="lbS"></select><span class="sub" id="lbE" style="margin:0 0 0 auto"></span><button class="btn2" id="rfL">Refresh</button></div>
+     <div class="wrap"><table><thead><tr><th>Title and PDF location</th><th>Subject</th><th>Section</th><th>Status</th><th></th></tr></thead><tbody id="lbB"></tbody></table></div>
+    </div>
+   </section>
    <section id="pJ" class="hide"><div class="ph"><div><h1>Subjects</h1><p class="sub" style="margin:0">What each subject has on the site: study PDFs, mocks, attempts and student doubts.</p></div><button class="btn2" id="rfJ">Refresh</button></div><div class="card">
     <div class="wrap"><table><thead><tr><th>Subject</th><th>Study PDFs</th><th>Mocks (open / total)</th><th>Mock attempts</th><th>Doubts (open / total)</th><th>Section B waiting</th></tr></thead><tbody id="jb"></tbody></table></div><p id="je" class="sub"></p></div></section>
    <section id="pA" class="hide"><div class="ph"><div><h1>Analytics</h1><p class="sub" style="margin:0">Real usage numbers from student activity. Learning time counts only while a student is active on the site.</p></div><button class="btn2" id="rfA">Refresh</button></div>
@@ -202,7 +233,7 @@ function draw(){
  var q=$('#q').value.trim().toLowerCase();
  var r=rows.filter(function(x){return (FILT==='all'||x.status===FILT)&&(!q||(x.name+' '+x.email).toLowerCase().indexOf(q)>-1)}).sort(function(a,b){var A=a[sk],B=b[sk];if(typeof A==='string')return asc?A.localeCompare(B):B.localeCompare(A);return asc?A-B:B-A});
  var pages=Math.max(1,Math.ceil(r.length/PSZ));if(PG>pages)PG=pages;var cut=r.slice((PG-1)*PSZ,PG*PSZ);
- $('#tb').innerHTML=cut.map(function(x){return '<tr class="clk" data-u="'+esc(x.id)+'"><td><b>'+esc(x.name||'–')+'</b></td><td>'+esc(x.email)+'</td><td>'+fd(x.createdAt)+'</td><td>'+fd(x.lastLogin)+'</td><td>'+fm(x.today)+'</td><td>'+fm(x.week)+'</td><td>'+fm(x.all)+'</td><td>'+stPill(x.status)+'</td><td class="act"><button class="iconbtn" data-v="'+esc(x.id)+'" title="Open profile" aria-label="Open profile" style="display:inline-flex">'+ic('eye')+'</button> <button class="iconbtn" data-m="'+esc(x.id)+'" title="More" aria-label="More actions" style="display:inline-flex">'+ic('dots')+'</button></td></tr>'}).join('')||'<tr><td colspan="9">No students match.</td></tr>';
+ $('#tb').innerHTML=cut.map(function(x){return '<tr class="clk" data-u="'+esc(x.id)+'"><td><b>'+esc(x.name||'–')+'</b></td><td>'+esc(x.email)+'</td><td>'+fd(x.createdAt)+'</td><td>'+fd(x.lastLogin)+'</td><td>'+fm(x.today)+'</td><td>'+fm(x.week)+'</td><td>'+fm(x.all)+'</td><td>'+(x.sw?'<b style="color:#b45309">'+x.sw+'</b>':'<span class="sub">0</span>')+'</td><td>'+stPill(x.status)+'</td><td class="act"><button class="iconbtn" data-v="'+esc(x.id)+'" title="Open profile" aria-label="Open profile" style="display:inline-flex">'+ic('eye')+'</button> <button class="iconbtn" data-m="'+esc(x.id)+'" title="More" aria-label="More actions" style="display:inline-flex">'+ic('dots')+'</button></td></tr>'}).join('')||'<tr><td colspan="9">No students match.</td></tr>';
  $('#em2').textContent='Showing '+(r.length?(PG-1)*PSZ+1:0)+' to '+Math.min(PG*PSZ,r.length)+' of '+r.length+' student'+(r.length===1?'':'s');
  $('#pgn').textContent='Page '+PG+' of '+pages;$('#pg1').disabled=PG<=1;$('#pg2').disabled=PG>=pages;
 }
@@ -229,14 +260,18 @@ async function act(uid,a){
 async function load(){
  var td=new Date().toLocaleDateString('en-CA'),wk=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');
  var res=await Promise.all([CLOUD.listUsers(),CLOUD.listUsage(),CLOUD.listSubmissions(),CLOUD.listAllMocks(),CLOUD.listDoubts().catch(function(){return[]}),CLOUD.getSettings(),CLOUD.listAdmins()]);DOUBTS=res[4];SET=res[5]||{};ADMINS=res[6]||[];USERS=res[0];USAGE=res[1];SUBS=res[2];MOCKS=res[3].sort(function(a,b){return b.startMs-a.startMs});var by={};
- USAGE.forEach(function(u){var o=by[u.uid]||(by[u.uid]={today:0,week:0,all:0});o.all+=u.seconds||0;if(u.date>=wk)o.week+=u.seconds||0;if(u.date===td)o.today+=u.seconds||0});
- rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,since:u.bannedAt||u.suspendedAt||u.deletedAt||0,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all,status:stOf(u)}});
+ USAGE.forEach(function(u){var o=by[u.uid]||(by[u.uid]={today:0,week:0,all:0,sw:0});o.all+=u.seconds||0;if(u.date>=wk){o.week+=u.seconds||0;o.sw=(o.sw||0)+(u.switches||0)}if(u.date===td)o.today+=u.seconds||0});
+ rows=USERS.map(function(u){var o=by[u.id]||{today:0,week:0,all:0};return{id:u.id,name:u.name||'',email:u.email||'',createdAt:u.createdAt,lastLogin:u.lastLogin,since:u.bannedAt||u.suspendedAt||u.deletedAt||0,joined:ts(u.createdAt),last:ts(u.lastLogin),today:o.today,week:o.week,all:o.all,sw:o.sw||0,status:stOf(u)}});
  draw();drawSubs();drawMocks();drawDash();drawBanned();drawDoubts();drawSettings();ATT={};
 }
 function drawDash(){
  var td=new Date().toLocaleDateString('en-CA'),live=rows.filter(function(r){return r.status!=='deleted'});
  $('#sN').textContent=live.length;$('#sA').textContent=live.filter(function(r){return r.today>0}).length;$('#sT').textContent=fm(live.reduce(function(a,r){return a+r.today},0));
  var todo=SUBS.filter(function(x){return x.status!=='graded'});$('#dM').textContent=todo.length;
+ var openQ=DOUBTS.filter(function(d){return d.status!=='answered'}).length,sw7=live.reduce(function(a,r){return a+(r.sw||0)},0),susp=rows.filter(function(r){return r.status==='suspended'}).length,heavy=live.filter(function(r){return (r.sw||0)>=10}).length;
+ $('#dQ').textContent=openQ;$('#dS').textContent=sw7;
+ $('#dAtt').innerHTML=[['Q',openQ,'Doubts waiting for an answer'],['M',todo.length,'Section B answers to mark'],['S',heavy,'Students with 10+ tab switches this week'],['B',susp,'Suspended students']].map(function(x){return '<a data-go="'+x[0]+'" class="'+(x[1]?'hot':'z')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a>'}).join('');
+ document.querySelectorAll('#dAtt a').forEach(function(a){a.onclick=function(){var g=a.dataset.go;if(g==='S'){FILT='all';sk='sw';asc=false;PG=1;nav('S');draw()}else nav(g==='B'?'S':g);if(g==='B'){FILT='suspended';PG=1;document.querySelectorAll('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.f==='suspended')});draw()}}});
  var t=Date.now();$('#dK').textContent=MOCKS.filter(function(m){return m.published&&t>=m.startMs&&t<=m.endMs}).length;
  var days=[],tot={};USAGE.forEach(function(u){tot[u.date]=(tot[u.date]||0)+(u.seconds||0)});
  for(var i=13;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=d.toLocaleDateString('en-CA');days.push({k:k,l:d.getDate(),v:tot[k]||0})}
@@ -251,10 +286,10 @@ function drawDash(){
 
 
 function nav(t){
- ['D','S','P','M','K','Q','B','J','A','T'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
+ ['D','S','P','M','K','Q','B','J','A','T','L'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
  document.querySelectorAll('#side nav a[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===t||(t==='P'&&a.dataset.nav==='S'))});
  $('#side').classList.remove('open');$('#scrim').classList.remove('open');scrollTo(0,0);
- if(t==='A')drawAnalytics();if(t==='J')drawSubjects();
+ if(t==='A')drawAnalytics();if(t==='J')drawSubjects();if(t==='L')drawLibrary();
  if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
 var PTAB='ovr';
 async function profile(uid){
@@ -509,6 +544,11 @@ $('#rfD').onclick=function(){reload()};
 $('#out2').onclick=function(){CLOUD.logout()};
 document.querySelectorAll('th[data-k]').forEach(function(t){t.onclick=function(){var k=t.dataset.k;asc=sk===k?!asc:false;sk=k;PG=1;draw()}});
 $('#q').oninput=function(){PG=1;draw()};
+$('#exp').onclick=function(){var q=$('#q').value.trim().toLowerCase();
+ var r=rows.filter(function(x){return (FILT==='all'||x.status===FILT)&&(!q||(x.name+' '+x.email).toLowerCase().indexOf(q)>-1)});
+ var c=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ var out=[['Name','Email','Status','Joined','Last login','Study today (min)','Study last 7 days (min)','Study all time (min)','Tab switches last 7 days']].concat(r.map(function(x){return [x.name,x.email,x.status,x.joined?new Date(x.joined).toISOString().slice(0,10):'',x.last?new Date(x.last).toISOString().slice(0,10):'',Math.round(x.today/60),Math.round(x.week/60),Math.round(x.all/60),x.sw]}));
+ var blob=new Blob(['\ufeff'+out.map(function(l){return l.map(c).join(',')}).join('\r\n')],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='acca-students-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)};
 
 /* ---------- Banned students ---------- */
 function drawBanned(){
@@ -565,6 +605,68 @@ async function drawSubjects(){
  $('#jb').innerHTML=html;$('#je').textContent='Dimmed rows have no content yet. Practice questions exist for AA only. Section B marking is AA only.';
 }
 $('#rfJ').onclick=function(){ATT={};load().then(drawSubjects)};
+
+
+/* ---------- Study notes library ---------- */
+var LBASE=[],LSAVED=[],LREC=[];
+var LCATS=[['study-material','Study notes','Core study notes'],['practice-questions','Question banks and exam kits','Question banks and exam kits'],['revision-notes','Revision notes','Revision notes'],['mock-exams','Mock papers and solutions','Mock papers and solutions']];
+function catName(k){var c=LCATS.filter(function(x){return x[0]===k})[0];return c?c[1]:k||'–'}
+async function drawLibrary(){
+ $('#lbE').textContent='Loading…';
+ try{var r=await fetch('assets/data/library.json?'+Date.now());LBASE=(await r.json()).documents||[]}catch(e){LBASE=[]}
+ var err='';try{LSAVED=await CLOUD.listLibraryDocs()}catch(e){LSAVED=[];err='Could not load saved changes ('+(e.code||e.message)+'). Publish the latest firestore.rules.'}
+ var sv={};LSAVED.forEach(function(d){sv[d.id]=d});var ids={};
+ LREC=LBASE.map(function(b){ids[b.id]=1;var o=sv[b.id]||{};return Object.assign({},b,{title:o.title!=null?o.title:b.title,desc:o.desc!=null?o.desc:b.desc,subject:o.subject||b.subject,cat:o.cat||b.cat,tags:o.tags!=null?o.tags:b.tags,hidden:!!o.hidden,builtin:true})});
+ LSAVED.forEach(function(d){if(!ids[d.id]&&d.file)LREC.push(Object.assign({},d,{builtin:false}))});
+ var sel=$('#lbS'),cur=sel.value||'all';sel.innerHTML='<option value="all">All subjects</option>'+SUBJECTS.map(function(s){return '<option value="'+s[0].toLowerCase()+'">'+esc(s[0])+' · '+esc(s[1])+'</option>'}).join('');sel.value=cur;
+ $('#lbE').textContent=err; renderLib()}
+function renderLib(){
+ var q=$('#lbQ').value.trim().toLowerCase(),sub=$('#lbS').value;
+ var r=LREC.filter(function(d){return (sub==='all'||String(d.subject).toLowerCase()===sub)&&(!q||(d.title+' '+d.file+' '+(d.tags||'')).toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return String(a.subject).localeCompare(String(b.subject))||String(a.title).localeCompare(String(b.title))});
+ $('#lbB').innerHTML=r.map(function(d){return '<tr'+(d.hidden?' style="opacity:.55"':'')+'><td style="white-space:normal;min-width:220px"><b>'+esc(d.title)+'</b>'+(d.desc?'<div class="sub" style="margin:2px 0 0;font-size:12.5px">'+esc(d.desc)+'</div>':'')+'<code style="font-size:11.5px;color:#5b6b70;word-break:break-all">'+esc(d.file)+'</code></td><td>'+esc(String(d.subject).toUpperCase())+'</td><td style="white-space:normal;min-width:110px">'+esc(catName(d.cat))+'</td><td style="white-space:nowrap">'+(d.hidden?'<span class="pill p-sub">Hidden</span>':'<span class="pill p-rel">Visible</span>')+' <span class="pill p-mut">'+(d.builtin?'Built-in':'Added')+'</span></td><td style="text-align:right"><button class="btn2" data-l="edit" data-id="'+esc(d.id)+'">Edit</button> <button class="btn2" data-l="dup" data-id="'+esc(d.id)+'">Copy</button> <button class="btn2" data-l="hide" data-id="'+esc(d.id)+'">'+(d.hidden?'Show':'Hide')+'</button>'+(d.builtin?'':' <button class="btn2" data-l="del" data-id="'+esc(d.id)+'" style="color:var(--bad)">Delete</button>')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="sub">No PDFs match.</td></tr>';
+ if(!$('#lbE').textContent)$('#lbE').textContent=r.length+' PDF'+(r.length===1?'':'s')}
+function libSave(id,data){return CLOUD.saveLibraryDoc(id,data)}
+function libForm(rec,mode){
+ var b=mode==='edit'&&rec.builtin,subj=(rec&&rec.subject)||($('#lbS').value!=='all'?$('#lbS').value:'aa');
+ var path=mode==='edit'?rec.file:'',folder=path?path.replace(/[^\/]*$/,''):'pdfs/'+subj+'/',fname=path?path.split('/').pop():'';
+ openModal('<h2>'+(mode==='edit'?'Edit PDF details':mode==='dup'?'Add PDF (copied from another)':'Add PDF')+'</h2><p class="sub">'+(b?'This PDF is part of the site. You can change how it is listed; the file itself stays where it is.':'First upload the PDF file to the GitHub repo, then fill in these details.')+'</p>'+
+ '<div class="grid2 g11"><div><label>Subject</label><select id="lfS">'+SUBJECTS.map(function(s){return '<option value="'+s[0].toLowerCase()+'"'+(s[0].toLowerCase()===String(subj).toLowerCase()?' selected':'')+'>'+esc(s[0])+' · '+esc(s[1])+'</option>'}).join('')+'</select></div>'+
+ '<div><label>Section</label><select id="lfC">'+LCATS.map(function(x){return '<option value="'+x[0]+'"'+(rec&&rec.cat===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select></div></div>'+
+ '<label>Title (shown to students)</label><input id="lfT" maxlength="120" value="'+esc(mode==='dup'?'':(rec&&rec.title)||'')+'" placeholder="e.g. Chapter 3: Audit evidence, summary notes">'+
+ '<label>Short description (optional)</label><input id="lfD" maxlength="200" value="'+esc((rec&&rec.desc)||'')+'" placeholder="One line about what is inside">'+
+ (b?'<label>PDF location</label><p><code>'+esc(rec.file)+'</code></p>':
+ '<div class="grid2 g11"><div><label>Folder in the repo</label><input id="lfF" value="'+esc(folder)+'"></div><div><label>PDF file name</label><input id="lfN" value="'+esc(mode==='dup'?'':fname)+'" placeholder="chapter-3-audit-evidence.pdf"></div></div>'+
+ '<p class="sub" style="margin:0">Full location: <code id="lfP"></code> <button class="btn2" type="button" id="lfK" style="padding:3px 10px;font-size:12.5px">Check file</button> <span id="lfR"></span></p>')+
+ '<label>Chapter / topic / tags (optional, helps students search)</label><input id="lfG" maxlength="120" value="'+esc((rec&&rec.tags)||'')+'" placeholder="e.g. audit evidence, chapter 3">'+
+ '<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="lfV" style="width:auto;margin:0"'+(rec&&rec.hidden?'':' checked')+'> Visible to students</label>'+
+ '<p class="err" id="lfE"></p><div class="row"><button class="go" id="lfSv">Save</button><button class="btn2" id="lfX">Cancel</button></div>');
+ var full=function(){var f=($('#lfF').value||'').trim().replace(/\\/g,'/'),n=($('#lfN').value||'').trim();if(f&&f.slice(-1)!=='/')f+='/';if(n&&!/\.pdf$/i.test(n))n+='.pdf';return f+n};
+ var check=async function(){var p=full(),o=$('#lfR');if(!/^pdfs\/[^?#\\]+\.pdf$/i.test(p)||p.indexOf('..')>-1){o.innerHTML='<span style="color:var(--bad)">Location must start with pdfs/ and end with .pdf</span>';return null}
+  o.textContent='Checking…';try{var r=await fetch(encodeURI(p),{method:'HEAD',cache:'no-store'});if(r.ok){var n=+r.headers.get('content-length')||0;o.innerHTML='<span style="color:var(--ok)">✓ File found'+(n?' ('+(n/1048576).toFixed(1)+' MB)':'')+'</span>';return n||1}o.innerHTML='<span style="color:var(--warn)">Not found yet. Upload it to GitHub at this location and wait a minute.</span>';return 0}catch(e){o.textContent='Could not check.';return 0}};
+ if(!b){var upd=function(){$('#lfP').textContent=full()||'pdfs/…'};$('#lfF').oninput=$('#lfN').oninput=function(){upd();$('#lfR').textContent=''};
+  var fTouched=mode==='edit'||mode==='dup';$('#lfF').addEventListener('input',function(){fTouched=true});
+  $('#lfS').onchange=function(){if(!fTouched){$('#lfF').value='pdfs/'+$('#lfS').value+'/';upd()}};
+  $('#lfN').addEventListener('blur',function(){var t=$('#lfT');if(!t.value.trim()&&$('#lfN').value.trim()){t.value=$('#lfN').value.trim().replace(/\.pdf$/i,'').replace(/[-_]+/g,' ').replace(/^./,function(x){return x.toUpperCase()})}});
+  upd();$('#lfK').onclick=check}
+ $('#lfX').onclick=closeModal;
+ $('#lfSv').onclick=async function(){
+  var t=$('#lfT').value.trim(),E=$('#lfE');E.textContent='';if(!t){E.textContent='Please enter a title.';return}
+  var data={subject:$('#lfS').value,cat:$('#lfC').value,title:t,desc:$('#lfD').value.trim(),tags:$('#lfG').value.trim(),hidden:!$('#lfV').checked},id;
+  try{
+   if(b){id=rec.id;data.override=true}
+   else{var p=full();if(!/^pdfs\/[^?#\\]+\.pdf$/i.test(p)||p.indexOf('..')>-1){E.textContent='PDF location must start with pdfs/ and end with .pdf (for example pdfs/fm/chapter-1.pdf).';return}
+    var dupe=LREC.filter(function(x){return x.file===p&&(mode!=='edit'||x.id!==rec.id)})[0];if(dupe&&!confirm('This file is already listed as "'+dupe.title+'". Add it again?'))return;
+    var sz=await check();if(sz===0&&!confirm('The file was not found at this location yet. Save anyway? Students will see an error until it is uploaded.'))return;
+    data.file=p;data.group=catName(data.cat);if(sz>1)data.size=sz;
+    if(mode==='edit'){id=rec.id;data.addedAt=rec.addedAt||Date.now()}else{id='x-'+data.subject+'-'+p.split('/').pop().replace(/\.pdf$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-'+Date.now().toString(36);data.addedAt=Date.now()}}
+   await libSave(id,data);closeModal();drawLibrary()
+  }catch(e){E.textContent='Could not save: '+(e.code||e.message)}}}
+$('#lbAdd').onclick=function(){libForm(null,'add')};
+$('#rfL').onclick=drawLibrary;$('#lbQ').oninput=renderLib;$('#lbS').onchange=renderLib;
+$('#lbB').onclick=async function(e){var b=e.target.closest('[data-l]');if(!b)return;var rec=LREC.filter(function(x){return x.id===b.dataset.id})[0];if(!rec)return;var a=b.dataset.l;
+ if(a==='edit')libForm(rec,'edit');else if(a==='dup')libForm(rec,'dup');
+ else if(a==='hide'){try{var cur=LSAVED.filter(function(x){return x.id===rec.id})[0]||{};var d=Object.assign({},cur);delete d.id;d.hidden=!rec.hidden;if(rec.builtin)d.override=true;else Object.assign(d,{subject:rec.subject,cat:rec.cat,title:rec.title,desc:rec.desc,tags:rec.tags||'',file:rec.file,group:rec.group});await libSave(rec.id,d);drawLibrary()}catch(x){alert('Could not save: '+(x.code||x.message))}}
+ else if(a==='del'){if(!confirm('Remove "'+rec.title+'" from the library? The PDF file in GitHub is not deleted.'))return;try{await CLOUD.deleteLibraryDoc(rec.id);drawLibrary()}catch(x){alert('Could not delete: '+(x.code||x.message))}}};
 
 /* ---------- Doubts ---------- */
 $('#qs').innerHTML+=SUBJECTS.map(function(s){return '<option value="'+esc(s[0])+'">'+esc(s[0])+'</option>'}).join('');

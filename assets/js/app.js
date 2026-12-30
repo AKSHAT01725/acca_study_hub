@@ -74,7 +74,18 @@ function loadLib(){
  }).catch(()=>{});
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function viewPdf(d){location.href='viewer.html?doc='+encodeURIComponent(d.id)}
+let LIBBASE=null;
+/* merge the admin-managed list (Firestore) into the built-in library.json list */
+async function mergeLib(){
+ if(!LIB||!window.CLOUD||!CLOUD.listLibraryDocs)return;
+ if(!LIBBASE)LIBBASE=JSON.parse(JSON.stringify(LIB.documents||[]));
+ let l=[];try{l=await CLOUD.listLibraryDocs()}catch(e){return}
+ const base=LIBBASE.map(d=>Object.assign({},d)),by={};base.forEach(d=>by[d.id]=d);
+ l.forEach(x=>{const b=by[x.id];
+  if(b){['subject','cat','title','desc','tags','hidden'].forEach(k=>{if(x[k]!==undefined)b[k]=x[k]})}
+  else if(x.file&&x.subject&&x.title)base.push(x)});
+ LIB.documents=base.filter(d=>!d.hidden)}
+function viewPdf(d){try{if(!(LIBBASE||[]).some(x=>x.id===d.id))localStorage.setItem('ash_vdoc_'+d.id,JSON.stringify(d))}catch(e){}location.href='viewer.html?doc='+encodeURIComponent(d.id)}
 function openLib(kind){
  const el=$('#subj'),code=CUR,rows=libDocs(code,kind);
  const groups=[...new Set(rows.map(r=>GROUP[r.cat]||r.group||'Other'))];let q='',g='All';
@@ -86,7 +97,7 @@ function openLib(kind){
   $('#ch').innerHTML=['All',...groups].map(x=>`<button type="button" class="${x===g?'on':''}" data-g="${esc(x)}">${esc(x)}</button>`).join('');
   $('#ch').querySelectorAll('button').forEach(b=>b.onclick=()=>{g=b.dataset.g;draw()});
   const list=rows.filter(r=>(g==='All'||(GROUP[r.cat]||r.group)===g)&&(!q||(r.title+' '+(r.desc||'')+' '+(r.tags||'')).toLowerCase().includes(q)));
-  $('#dl').innerHTML=list.length?groups.filter(x=>list.some(r=>(GROUP[r.cat]||r.group)===x)).map(x=>`<h3 class="gh">${esc(x)} <small>· ${list.filter(r=>(GROUP[r.cat]||r.group)===x).length}</small></h3><div class="docs">${list.filter(r=>(GROUP[r.cat]||r.group)===x).map(r=>`<button type="button" class="doc" data-id="${esc(r.id)}"><div class="pi"><img loading="lazy" alt="" src="${esc(r.thumb||'')}" onerror="this.replaceWith(document.createTextNode('PDF'))"></div><div><b>${esc(r.title)}</b><span>${esc(r.desc||'')}</span><em>${r.pages} page${r.pages===1?'':'s'} · ${fmtMB(r.size)}</em></div></button>`).join('')}</div>`).join(''):'<p class="empty">No PDFs match your search.</p>';
+  $('#dl').innerHTML=list.length?groups.filter(x=>list.some(r=>(GROUP[r.cat]||r.group)===x)).map(x=>`<h3 class="gh">${esc(x)} <small>· ${list.filter(r=>(GROUP[r.cat]||r.group)===x).length}</small></h3><div class="docs">${list.filter(r=>(GROUP[r.cat]||r.group)===x).map(r=>`<button type="button" class="doc" data-id="${esc(r.id)}"><div class="pi"><img loading="lazy" alt="" src="${esc(r.thumb||'')}" onerror="this.replaceWith(document.createTextNode('PDF'))"></div><div><b>${esc(r.title)}</b><span>${esc(r.desc||'')}</span><em>${[r.pages?r.pages+' page'+(r.pages===1?'':'s'):'',r.size?fmtMB(r.size):''].filter(Boolean).join(' · ')||'PDF'}</em></div></button>`).join('')}</div>`).join(''):'<p class="empty">No PDFs match your search.</p>';
   $('#dl').querySelectorAll('.doc').forEach(b=>{const r=rows.find(x=>x.id===b.dataset.id);b.onclick=()=>viewPdf(r)})};
  $('#qs').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};draw();scrollTo(0,0)}
 function closeAA(){const nv=$('#nav');nv&&nv.classList.remove('hide');const w=$('#aaWrap');w.innerHTML='';w.classList.add('hide');document.querySelector('main').classList.remove('hide');document.querySelector('footer').classList.remove('hide')}
@@ -142,6 +153,7 @@ async function enter(user){
  $('#uname').textContent=NAME;$('#av').textContent=NAME.trim().charAt(0).toUpperCase();
  $('#hello').textContent='Hello, '+NAME.split(' ')[0]+'! 👋';
  CLOUD.startUsage(user);
+ await mergeLib();
  CLOUD.isAdmin(user.uid).then(ok=>$('#adminLink').classList.toggle('hide',!ok));
  const cur=ld('ash_sub_'+U,null),lib=ld('ash_lib_'+U,null);
  if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app');route()}
@@ -233,7 +245,7 @@ CLOUD.getSettings().then(s=>{document.body.classList.toggle('nodoubt',s.doubtsOp
 
 /* ================= student dashboard, planner, profile ================= */
 const FCS=['AA','PM','FR','FM','AFM','SBR','ATX'];/* subjects with a flashcard deck in assets/data/flashcards */
-const PRACT=['AA','AFM','ATX','SBL','TX','FR','MA','PM','SBR'];/* subjects that have a practice page in /practice */
+const PRACT=['AA','AFM','ATX','FR','PM','SBR'];/* subjects that have a practice page in /practice */
 const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
 const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
 const fmtMin=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'};
