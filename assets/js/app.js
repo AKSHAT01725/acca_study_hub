@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230u&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230v&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){

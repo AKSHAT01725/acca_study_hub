@@ -1104,7 +1104,7 @@ function renderResults(){
 
 /* ================= SECTION B ================= */
 const NUMW={TWO:2,THREE:3,FOUR:4,FIVE:5,SIX:6,SEVEN:7,EIGHT:8,NINE:9,TEN:10};
-function reqsOf(q){ return q.blocks.filter(b=>b.req).map(b=>b.req); }
+function reqsOf(q){ const l=q.blocks.filter(b=>b.req).map(b=>b.req); return l.length?l:[{id:((q.answer||[])[0]||{}).req||'a',label:'Your answer',marks:q.marks,text:'Answer every part of the question. Label each part (a), (b), (c). Use Spreadsheet for calculations.'}]; }
 function bState(n){ return ST.bAns[n] || (ST.bAns[n]={ans:{},submitted:false,marks:{}}); }
 function defaultRows(r){ const m=(r.text||'').match(/\b(TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN)\b/); return m?NUMW[m[1]]:4; }
 function bAgg(ns){ let done=0,sc=0,mx=0,secs=0,allow=0; ns.forEach(n=>{const b=ST.bAns[n]; if(b&&b.scored){done++;sc+=b.score;mx+=BQ[n].marks;secs+=b.secs||0;allow+=BQ[n].marks*108;}}); return {done,total:ns.length,pct:mx?Math.round(sc/mx*100):null,sc,mx,secs,allow}; }
