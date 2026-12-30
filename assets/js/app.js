@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230t&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230u&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){
@@ -246,7 +246,7 @@ CLOUD.getSettings().then(s=>{document.body.classList.toggle('nodoubt',s.doubtsOp
 
 /* ================= student dashboard, planner, profile ================= */
 const FCS=['AA','PM','FR','FM','AFM','SBR','ATX'];/* subjects with a flashcard deck in assets/data/flashcards */
-const PRACT=['AA','AFM','ATX','TX','MA','SBL','FR','PM','SBR'];/* subjects that have a practice page in /practice */
+const PRACT=['AA','AFM','ATX','FR','MA','PM','SBL','SBR','TX'];/* subjects that have a practice page in /practice */
 const DAYMS=864e5,dkey=t=>new Date(t).toLocaleDateString('en-CA');
 const getSet=()=>Object.assign({goal:60,examSubj:'',examDate:''},ld('ash_set_'+U,{}));
 const fmtMin=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+'h '+m+'m':m+'m'};
