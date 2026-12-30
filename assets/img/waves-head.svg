@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 100" preserveAspectRatio="none">
+<rect width="1600" height="100" fill="#fff"/>
+<path d="M330 100C460 80 520 30 640 0H1060C860 15 720 90 560 100Z" fill="#eaf2fd"/>
+<path d="M470 100C640 85 740 10 920 0H1010C820 25 750 85 640 100Z" fill="#dfebfb" opacity=".7"/>
+<path d="M980 100C1180 30 1380 10 1600 35V100Z" fill="#eef4fd"/>
+<path d="M1160 100C1300 55 1450 50 1600 70V100Z" fill="#e6f5f7"/>
+</svg>
