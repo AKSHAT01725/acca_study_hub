@@ -39,7 +39,7 @@
  function sync(){document.body.classList.toggle('ash-in',app?!app.classList.contains('hide'):remembered())}
  sync();if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
  /* jump to a level group when arriving from a footer link (after login) */
- function jump(){var m=location.hash.match(/^#(grp-\d)$/);if(!m)return;var t=document.getElementById(m[1]);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+ function jump(){var m=location.hash.match(/^#(grp-\d)$/);if(!m)return;var t=document.getElementById(m[1]);if(t&&!window.goTo)t.scrollIntoView({behavior:'smooth',block:'start'})}
  if(app)new MutationObserver(function(){setTimeout(jump,300)}).observe(app,{attributes:true,attributeFilter:['class']});
  window.addEventListener('hashchange',jump);
 })();

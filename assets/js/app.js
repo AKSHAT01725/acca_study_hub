@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230ad&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230ae&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   try{const doc=f.contentDocument,a=doc.getElementById('app'),b=subBar(doc,subject.toUpperCase());a.parentNode.insertBefore(b,a);b.style.cssText='max-width:1148px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box';
@@ -143,9 +143,13 @@ async function begin(user){
 
 setTimeout(()=>{if($('#boot')&&!U)show('auth')},9000);
 /* footer / deep links: index.html#practice etc. open the right screen once logged in */
+/* scroll so the heading lands just below the header; repeat once in case the dashboard above is still loading */
+function goTo(get){const run=()=>{const t=get();if(!t||!t.offsetParent)return;scrollTo({top:t.getBoundingClientRect().top+scrollY-document.querySelector('.top').offsetHeight-16,behavior:'smooth'})};setTimeout(run,80);setTimeout(run,700)}
+const subjHead=()=>$('#rows').previousElementSibling;
 function route(){const h=location.hash.replace('#','');if(!U||!h)return;
- const m={subjects:()=>{pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)},home:()=>{pick();scrollTo(0,0)},
+ const m={subjects:()=>{closeAA();pick();goTo(subjHead)},home:()=>{pick();scrollTo(0,0)},
   doubt:()=>{if(!CUR&&$('#pick').classList.contains('hide'))pick();doubtModal()},practice:()=>{pick();subjectPicker('Which subject do you want to practise?',PRACT,()=>launchAA())},mocks:()=>{pick();subjectPicker('Which subject’s mock exams do you want to see?',null,c=>openLive(c))},progress:()=>{pick();subjectPicker('Which subject’s learning progress do you want to see?',null,c=>openPerf(c))},study:()=>{pick();subjectPicker('Which subject do you want to study?',null,()=>openLib('notes'))}};
+ const g=/^grp-\d$/.test(h);if(g){closeAA();pick();goTo(()=>document.getElementById(h));history.replaceState(null,'',location.pathname+location.search);return}
  if(m[h]){history.replaceState(null,'',location.pathname+location.search);m[h]()}}
 addEventListener('hashchange',route);
 /* logo in the header always returns to the dashboard */
@@ -256,7 +260,7 @@ const lvColor=code=>{const s=S.find(x=>x.c===code);return s?LV[s.l].c:'#5b6b86'}
 function hideViews(){['pick','subj','plan','prof'].forEach(x=>$('#'+x).classList.add('hide'))}
 function setNav(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;closeAA();
- if(v==='home'){pick()}else if(v==='subjects'){pick();setTimeout(()=>{const r=$('#rows');r&&r.scrollIntoView({behavior:'smooth'})},60)}else if(v==='plan')openPlan();else openProf()});
+ if(v==='home'){pick()}else if(v==='subjects'){pick();setNav('subjects');goTo(subjHead)}else if(v==='plan')openPlan();else openProf()});
 
 let DASHC=null;
 async function renderDash(){
