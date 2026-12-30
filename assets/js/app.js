@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20261230v&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261230w&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){
@@ -467,10 +467,12 @@ function openSub(code){
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
  <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div></div></div>`;
+ const side=el.querySelector('.sidenav'),old=$('#side');if(old)old.remove();side.id='side';$('#app').insertBefore(side,document.querySelector('main'));
+ const hdr=()=>document.documentElement.style.setProperty('--hdr',document.querySelector('.top').offsetHeight+'px');hdr();onresize=hdr;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
- el.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):t.dataset.aa==='doubt'?openDoubts(code):t.dataset.aa==='cards'?openCards(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ side.querySelectorAll('[data-aa]').forEach(t=>{const go=()=>t.dataset.aa==='engine'?launchAA():t.dataset.aa==='live'?openLive(code):t.dataset.aa==='mockex'?openMockExams(code):t.dataset.aa==='perf'?openPerf(code):t.dataset.aa==='doubt'?openDoubts(code):t.dataset.aa==='cards'?openCards(code):openLib(t.dataset.aa);t.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  el.querySelectorAll('#tl input').forEach(c=>c.onchange=()=>{let d=ld(key,[]);const i=+c.dataset.i;d=c.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);sv(key,d);c.parentElement.classList.toggle('d',c.checked);upd()});
  scrollTo(0,0)}
 
