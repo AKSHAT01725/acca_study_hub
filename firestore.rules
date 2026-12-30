@@ -129,7 +129,7 @@ service cloud.firestore {
     }
     // One attempt per student per mock. Time is enforced here with the SERVER clock (request.time).
     match /mockAttempts/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
       allow create: if signedIn() && !isBanned(request.auth.uid)
         && request.resource.data.uid == request.auth.uid
         && id == request.resource.data.mockId + '_' + request.auth.uid
@@ -164,7 +164,7 @@ service cloud.firestore {
     }
     // Practice attempts on finished mocks: private to the student (admins can read)
     match /mockPractice/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
       allow create, update: if signedIn() && !isBanned(request.auth.uid)
         && request.resource.data.uid == request.auth.uid
         && id == request.resource.data.mockId + '_' + request.auth.uid;
@@ -172,7 +172,7 @@ service cloud.firestore {
     }
     // Marks RELEASED to the student
     match /mockResults/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
       allow write: if isAdmin();
     }
 

@@ -95,8 +95,8 @@ window.CLOUD={
  /* student */
  async listMocks(subject){const q=await getDocs(query(collection(db,'mocks'),where('subject','==',subject),where('published','==',true)));
   return q.docs.map(d=>{const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}})},
- async getMock(id){const d=await getDoc(doc(db,'mocks',id));if(!d.exists())return null;const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}},
- async getAttempt(mockId,uid){const d=await getDoc(doc(db,'mockAttempts',mockId+'_'+uid));return d.exists()?d.data():null},
+ async getMock(id){let d;try{d=await getDoc(doc(db,'mocks',id))}catch(e){if(e.code==='permission-denied')return null;throw e}if(!d.exists())return null;const x=d.data();return {id:d.id,...x,startMs:x.startAt.toMillis(),endMs:x.endAt.toMillis()}},
+ async getAttempt(mockId,uid){let d;try{d=await getDoc(doc(db,'mockAttempts',mockId+'_'+uid))}catch(e){if(e.code==='permission-denied')return null;throw e}return d.exists()?d.data():null},
  async myAttempts(uid){const q=await getDocs(query(collection(db,'mockAttempts'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
  /* start (or resume) an attempt; returns {attempt, offset} where offset = serverTime - clientTime in ms */
  async startMock(mockId,uid,name,email){
