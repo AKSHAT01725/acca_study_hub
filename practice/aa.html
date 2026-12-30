@@ -632,6 +632,20 @@ body{background:#fff}
 .back-ash:hover{background:var(--brandSoft)}
 </style>
 <script>addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.back-ash');if(b)parent.postMessage({ash:'back'},'*')})</script>
+<style id="side-nav">
+@media(min-width:900px){
+body{padding-left:224px}
+.top{position:fixed!important;inset:0 auto 0 0;width:224px;overflow-y:auto;border-bottom:0!important;border-right:1px solid var(--line)}
+.top .wrap{flex-direction:column;align-items:stretch;height:auto!important;padding:16px 12px;gap:12px}
+.top .logo{white-space:normal;text-align:left}
+.top .spacer{display:none}
+.top .back-ash{order:1;text-align:left;padding:10px 12px}
+.top .tabs{order:2;display:flex;flex-direction:column;gap:4px;width:100%;background:none;border:0;padding:0}
+.top .tabs button{text-align:left;padding:12px 14px;font-size:14px}
+.top .tabs button.on{background:#0f2a52;color:#fff}
+.top #topExtra{order:3}
+}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">

@@ -458,13 +458,15 @@ function openSub(code){
  const key='ash_prog_'+U+'_'+code,done=ld(key,[]);
  $('#pick').classList.add('hide');$('#plan').classList.add('hide');$('#prof').classList.add('hide');setNav('home');const el=$('#subj');el.classList.remove('hide');
  const pct=()=>Math.round(ld(key,[]).length/s.tp.length*100);
- el.innerHTML=`<button class="back" id="bk">← Change subject</button>
- <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
+ el.innerHTML=`<div class="sidelay"><aside class="sidenav">
  <h2 class="s">Your ${s.c} study tools</h2>
  <div class="tools">${[['📘','Study Notes','Notes, exam kits and question banks','notes'],['📝','Practice Questions','Topic-wise MCQs and written','engine'],['🎯','Live Mocks','Mocks scheduled by your tutor','live'],['🧠','Flashcards','Definitions and formulae','cards'],['⏱','Mock Exams','Finished live mocks to practise again','mockex'],['🔁','Smart Revision','Revision notes, quick sheets and mock papers','rev'],['📊','My Performance','Marks, accuracy and progress','perf'],['💬','Ask a Doubt','Ask your tutor a question','doubt']].map(t=>{const lib=t[3]==='notes'||t[3]==='rev',n=lib?libDocs(code,t[3]).length:0,on=(lib&&n>0)||t[3]==='live'||t[3]==='mockex'||t[3]==='perf'||t[3]==='doubt'||(t[3]==='cards'&&FCS.includes(code))||(t[3]==='engine'&&PRACT.includes(code));return `<div class="tool${on?' live':''}" ${on?'role="button" tabindex="0" data-aa="'+t[3]+'"':''}><div class="ic">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span><br><em${t[3]==='live'?' id="liveEm"':''}>${on?(lib?n+' PDF'+(n===1?'':'s')+' ›':'Open ›'):(lib?'Coming soon':'Coming next')}</em></div>`}).join('')}</div>
+ </aside><div class="sidemain">
+ <button class="back" id="bk">← Change subject</button>
+ <div class="sh" style="--c:${v.c}"><div class="code">${s.c}</div><div style="flex:1;min-width:220px"><h1>${s.n}</h1><p>${v.t}</p><div class="bar"><b id="pb"></b></div><p id="pt" style="font-size:13px"></p></div></div>
  ${code==='AA'?'<p class="aanote">AA Exam Practice includes 314 exam-style objective test questions, 77 written scenarios, timed mocks, a scoreboard and a study planner. Study Notes and Smart Revision hold your AA PDF library.</p>':''}
  <h2 class="s">Syllabus topics · tick when completed</h2>
- <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+ <div id="tl">${s.tp.map((t,i)=>`<label class="tp ${done.includes(i)?'d':''}"><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</div></div></div>`;
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
