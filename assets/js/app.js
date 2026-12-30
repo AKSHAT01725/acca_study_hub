@@ -123,7 +123,7 @@ function launchAA(){
 function aaSend(m){const f=document.querySelector('#aaWrap iframe');try{f&&f.contentWindow.postMessage(m,'*')}catch(e){}}
 function pullGrades(){if(!U)return;CLOUD.fetchResults(U).then(list=>{if(list&&list.length)aaSend({ash:'grades',list})}).catch(()=>{})}
 setInterval(()=>{if(document.querySelector('#aaWrap iframe'))pullGrades()},60000);
-addEventListener('message',e=>{const f=document.querySelector('#aaWrap iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='bsubmit'&&U){const d=e.data;CLOUD.submitB(U,NAME,EMAIL,d).then(()=>aaSend({ash:'bsubmitted',n:d.n,subAt:d.subAt})).catch(x=>console.warn('submit',x))}
+addEventListener('message',e=>{const f=document.querySelector('#aaWrap iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='bsubmit'&&U){const d=e.data;CLOUD.submitB(U,NAME,EMAIL,Object.assign({},d,{subject:CUR})).then(()=>aaSend({ash:'bsubmitted',n:d.n,subAt:d.subAt})).catch(x=>console.warn('submit',x))}
  if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='pullgrades')pullGrades();
  if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='back')closeAA();if(f&&e.source===f.contentWindow&&e.data&&e.data.ash==='state'&&U&&typeof e.data.json==='string'){aaPending={json:e.data.json,ts:e.data.ts||Date.now()};clearTimeout(aaTimer);aaTimer=setTimeout(aaFlush,3000)}});
 addEventListener('resize',()=>{const w=$('#aaWrap');if(!w.classList.contains('hide'))w.style.top=document.querySelector('.top').getBoundingClientRect().bottom+'px'});

@@ -82,8 +82,11 @@ window.CLOUD={
  flushUsage,
  /* admin lists */
  /* Section B submissions -> admin marking -> release */
- submitB(uid,name,email,d){const id=uid+'_'+d.n+'_'+d.subAt;
-  return setDoc(doc(db,'submissions',id),{uid,name:name||'',email:email||'',n:String(d.n),subAt:+d.subAt,label:d.label||'',title:d.title||'',topic:d.topic||'',max:+d.max||0,secs:+d.secs||0,reqs:d.reqs||[],status:'submitted',released:false,createdAt:serverTimestamp()})},
+ async submitB(uid,name,email,d){const id=uid+'_'+d.n+'_'+d.subAt;
+  const base={uid,name:name||'',email:email||'',n:String(d.n),subAt:+d.subAt,label:d.label||'',title:d.title||'',topic:d.topic||'',max:+d.max||0,secs:+d.secs||0,reqs:d.reqs||[],status:'submitted',released:false,createdAt:serverTimestamp()};
+  /* the subject is stored when the published rules allow it; older rules reject the extra field, so retry without it */
+  if(d.subject&&/^[A-Za-z0-9]{1,6}$/.test(d.subject)){try{return await setDoc(doc(db,'submissions',id),Object.assign({subject:String(d.subject).toUpperCase()},base))}catch(e){if(e.code!=='permission-denied')throw e}}
+  return setDoc(doc(db,'submissions',id),base)},
  async fetchResults(uid){const q=await getDocs(query(collection(db,'results'),where('uid','==',uid)));return q.docs.map(d=>d.data())},
  async listSubmissions(){return (await getDocs(collection(db,'submissions'))).docs.map(d=>({id:d.id,...d.data()}))},
  async saveGrade(id,grade){await updateDoc(doc(db,'submissions',id),{grade,status:'graded',released:false,updatedAt:serverTimestamp()});try{await deleteDoc(doc(db,'results',id))}catch(e){}},

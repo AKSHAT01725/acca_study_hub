@@ -73,14 +73,14 @@ service cloud.firestore {
         && id.matches('^' + request.auth.uid + '_.*')
         && request.resource.data.status == 'submitted'
         && request.resource.data.released == false
-        && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','label','title','topic','max','secs','reqs','status','released','createdAt']);
+        && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','subject','label','title','topic','max','secs','reqs','status','released','createdAt']);
       allow update: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid
             && resource.data.status == 'submitted'
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.status == 'submitted'
             && request.resource.data.released == false
-            && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','label','title','topic','max','secs','reqs','status','released','createdAt']));
+            && request.resource.data.keys().hasOnly(['uid','name','email','n','subAt','subject','label','title','topic','max','secs','reqs','status','released','createdAt']));
       allow delete: if isAdmin();
     }
 
