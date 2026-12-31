@@ -12,7 +12,7 @@ img_rel = f'pmimg/{low}'; img_dir = os.path.join(site, 'practice', img_rel)
 tmp_dir = img_dir + '_new'; shutil.rmtree(tmp_dir, ignore_errors=True); os.makedirs(tmp_dir)
 cache = {}
 
-def cut(pages, mode, first=1, last=999):
+def cut(pages, mode, first=1, last=999, header_phrase=None, header_exceptions=()):
     """Find where every question starts. Keys: n (standalone), (case,q) (cases), n (written)."""
     seg, txt, cur, prev, case, q = {}, {}, None, first - 1, None, 0
     for no in range(pages[0] + OFF, pages[1] + OFF + 1):
@@ -26,7 +26,13 @@ def cut(pages, mode, first=1, last=999):
                 v, rest = int(m[1]), m[2] or ''
                 header = prev < v <= last
                 if mode == 'standalone' and prev < v <= min(prev + 2, last): key = prev = v
-                elif mode in ('written', 'multitask') and header: key = prev = v
+                elif mode in ('written', 'multitask') and header:
+                    valid_title = (
+                        not header_phrase
+                        or header_phrase.lower() in t.lower()
+                        or any(t.upper().startswith(x.upper()) for x in header_exceptions)
+                    )
+                    if valid_title: key = prev = v
                 elif mode == 'cases' and header: case = prev = v; q = 0; key = (v, 0)
                 elif mode == 'cases' and case and v == q + 1: q = v; key = (case, v)
             c = re.search(r'(?:scenario|information) relates to questions?\s+(\d+)', t)
@@ -173,8 +179,8 @@ for sec in cfg['sections']:
     if mode == 'fullcase':
         Q, QT, A, AT = {}, {}, {}, {}
     else:
-        Q, QT = cut(sec['question_pages'], mode, first, last)
-        A, AT = cut(sec['answer_pages'], mode, first, last)
+        Q, QT = cut(sec['question_pages'], mode, first, last, sec.get('header_phrase'), sec.get('header_exceptions', ()))
+        A, AT = cut(sec['answer_pages'], mode, first, last, sec.get('header_phrase'), sec.get('header_exceptions', ()))
     done = 0; case_end, case = 0, None
     if mode == 'fullcase':
         qi = text_blocks(read_range(sec['question_pages']))

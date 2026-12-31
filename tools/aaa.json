@@ -1,0 +1,41 @@
+﻿{
+  "code": "AAA",
+  "name": "Advanced Audit and Assurance",
+  "kit": "AAA Exam Kit 2026-27",
+  "pdf": "tools/AAA_Exam_Kit.pdf",
+  "page_offset": 23,
+  "sections": [
+    {
+      "name": "Practice Section A",
+      "type": "written",
+      "question_pages": [1, 72],
+      "answer_pages": [175, 416],
+      "first": 1,
+      "last": 17,
+      "expected": 17,
+      "header_phrase": "Walk in the footsteps",
+      "header_exceptions": ["1 HART"]
+    },
+    {
+      "name": "Practice Section B",
+      "type": "written",
+      "question_pages": [73, 174],
+      "answer_pages": [417, 748],
+      "first": 18,
+      "last": 68,
+      "expected": 51,
+      "header_phrase": "Walk in the footsteps",
+      "header_exceptions": ["20 BURTON & CO", "41 OAK & CO"]
+    },
+    {
+      "name": "Specimen Exam",
+      "type": "written",
+      "question_pages": [749, 758],
+      "answer_pages": [759, 784],
+      "first": 1,
+      "last": 3,
+      "expected": 3,
+      "header_phrase": "Walk in the footsteps"
+    }
+  ]
+}
