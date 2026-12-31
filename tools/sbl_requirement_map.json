@@ -1,0 +1,378 @@
+{
+  "Dixon Smith Burrell": [
+    {
+      "id": "t1a",
+      "marks": 12
+    },
+    {
+      "id": "t1b",
+      "marks": 16
+    },
+    {
+      "id": "t2ai",
+      "marks": 14
+    },
+    {
+      "id": "t2aii",
+      "marks": 10
+    },
+    {
+      "id": "t2bi",
+      "marks": 6
+    },
+    {
+      "id": "t2bii",
+      "marks": 10
+    },
+    {
+      "id": "t3a",
+      "marks": 16
+    },
+    {
+      "id": "t3b",
+      "marks": 16
+    }
+  ],
+  "Rail Co": [
+    {
+      "id": "t1ai",
+      "marks": 8
+    },
+    {
+      "id": "t1aii",
+      "marks": 10
+    },
+    {
+      "id": "t1b",
+      "marks": 16
+    },
+    {
+      "id": "t1c",
+      "marks": 8
+    },
+    {
+      "id": "t2a",
+      "marks": 12
+    },
+    {
+      "id": "t2b",
+      "marks": 10
+    },
+    {
+      "id": "t3ai",
+      "marks": 12
+    },
+    {
+      "id": "t3aii",
+      "marks": 8
+    },
+    {
+      "id": "t3bi",
+      "marks": 8
+    },
+    {
+      "id": "t3b",
+      "marks": 8
+    }
+  ],
+  "Swan Hill Company": [
+    {
+      "id": "t1a",
+      "marks": 13
+    },
+    {
+      "id": "t1b",
+      "marks": 13
+    },
+    {
+      "id": "t1c",
+      "marks": 16
+    },
+    {
+      "id": "t2a",
+      "marks": 10
+    },
+    {
+      "id": "t2bi",
+      "marks": 10
+    },
+    {
+      "id": "t2bii",
+      "marks": 14
+    },
+    {
+      "id": "t3a",
+      "marks": 18
+    },
+    {
+      "id": "t3b",
+      "marks": 6
+    }
+  ],
+  "Data Communications Services": [
+    {
+      "id": "t1a",
+      "marks": 22
+    },
+    {
+      "id": "t1b",
+      "marks": 14
+    },
+    {
+      "id": "t1c",
+      "marks": 5
+    },
+    {
+      "id": "t2ai",
+      "marks": 9
+    },
+    {
+      "id": "t2aii",
+      "marks": 10
+    },
+    {
+      "id": "t2bi",
+      "marks": 5
+    },
+    {
+      "id": "t2bii",
+      "marks": 9
+    },
+    {
+      "id": "t3a",
+      "marks": 16
+    },
+    {
+      "id": "t3b",
+      "marks": 10
+    }
+  ],
+  "TT4U": [
+    {
+      "id": "t1a",
+      "marks": 12
+    },
+    {
+      "id": "t1b",
+      "marks": 16
+    },
+    {
+      "id": "t1c",
+      "marks": 12
+    },
+    {
+      "id": "t2a",
+      "marks": 12
+    },
+    {
+      "id": "t2b",
+      "marks": 14
+    },
+    {
+      "id": "t3a",
+      "marks": 10
+    },
+    {
+      "id": "t3b",
+      "marks": 14
+    },
+    {
+      "id": "t3c",
+      "marks": 10
+    }
+  ],
+  "Nehby": [
+    {
+      "id": "t1a",
+      "marks": 24
+    },
+    {
+      "id": "t1bi",
+      "marks": 6
+    },
+    {
+      "id": "t1bii",
+      "marks": 12
+    },
+    {
+      "id": "t2a",
+      "marks": 12
+    },
+    {
+      "id": "t2bi",
+      "marks": 10
+    },
+    {
+      "id": "t2bii",
+      "marks": 16
+    },
+    {
+      "id": "t3i",
+      "marks": 6
+    },
+    {
+      "id": "t3ii",
+      "marks": 14
+    }
+  ],
+  "Cofold Construction": [
+    {
+      "id": "t1a",
+      "marks": 22
+    },
+    {
+      "id": "t1b",
+      "marks": 8
+    },
+    {
+      "id": "t2a",
+      "marks": 18
+    },
+    {
+      "id": "t2b",
+      "marks": 12
+    },
+    {
+      "id": "t3ai",
+      "marks": 10
+    },
+    {
+      "id": "t3aii",
+      "marks": 18
+    },
+    {
+      "id": "t3b",
+      "marks": 12
+    }
+  ],
+  "HiLite": [
+    {
+      "id": "t1a",
+      "marks": 20
+    },
+    {
+      "id": "t1b",
+      "marks": 16
+    },
+    {
+      "id": "t2a",
+      "marks": 14
+    },
+    {
+      "id": "t2b",
+      "marks": 16
+    },
+    {
+      "id": "t3a",
+      "marks": 18
+    },
+    {
+      "id": "t3b",
+      "marks": 16
+    }
+  ],
+  "Peels Sleep Solutions": [
+    {
+      "id": "t1a",
+      "marks": 20
+    },
+    {
+      "id": "t1b",
+      "marks": 14
+    },
+    {
+      "id": "t2a",
+      "marks": 22
+    },
+    {
+      "id": "t2b",
+      "marks": 16
+    },
+    {
+      "id": "t3a",
+      "marks": 12
+    },
+    {
+      "id": "t3b",
+      "marks": 16
+    }
+  ],
+  "Yexmarine": [
+    {
+      "id": "t1",
+      "marks": 30
+    },
+    {
+      "id": "t2a",
+      "marks": 18
+    },
+    {
+      "id": "t2b",
+      "marks": 14
+    },
+    {
+      "id": "t3a",
+      "marks": 20
+    },
+    {
+      "id": "t3b",
+      "marks": 18
+    }
+  ],
+  "Corjetz": [
+    {
+      "id": "t1a",
+      "marks": 16
+    },
+    {
+      "id": "t1b",
+      "marks": 16
+    },
+    {
+      "id": "t2a",
+      "marks": 20
+    },
+    {
+      "id": "t2bi",
+      "marks": 6
+    },
+    {
+      "id": "t2bii",
+      "marks": 14
+    },
+    {
+      "id": "t3a",
+      "marks": 20
+    },
+    {
+      "id": "t3b",
+      "marks": 8
+    }
+  ],
+  "NCTech": [
+    {
+      "id": "t1a",
+      "marks": 18
+    },
+    {
+      "id": "t1b",
+      "marks": 18
+    },
+    {
+      "id": "t2a",
+      "marks": 10
+    },
+    {
+      "id": "t2b",
+      "marks": 20
+    },
+    {
+      "id": "t3a",
+      "marks": 18
+    },
+    {
+      "id": "t3b",
+      "marks": 16
+    }
+  ]
+}
