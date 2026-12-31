@@ -163,8 +163,37 @@ async function enter(user){
  await mergeLib();
  CLOUD.isAdmin(user.uid).then(ok=>$('#adminLink').classList.toggle('hide',!ok));
  const cur=ld('ash_sub_'+U,null),lib=ld('ash_lib_'+U,null);
- if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app');route()}
+ if(cur&&S.find(s=>s.c===cur)){openSub(cur);if(lib==='notes'||lib==='rev')openLib(lib)}else pick();show('app');route();refreshNotes();clearInterval(NPOLL);NPOLL=setInterval(refreshNotes,180000)}
 
+
+/* ================= notifications: marks released, doubts answered (in-app) ================= */
+let NOTES=[],NPOLL=null;
+const nSeen=()=>{const v=ld('ash_ns_'+U,null);return v==null?Date.now()-7*864e5:+v};
+const nTime=ms=>{const d=Date.now()-ms,h=Math.floor(d/36e5);return h<1?Math.max(1,Math.floor(d/6e4))+' min ago':h<24?h+' h ago':h<48?'yesterday':fdt(ms)};
+async function refreshNotes(){
+ if(!U)return;
+ const [rs,sb,db]=await Promise.all([CLOUD.myMockResults(U).catch(()=>[]),CLOUD.fetchResults(U).catch(()=>[]),CLOUD.myDoubts(U).catch(()=>[])]);
+ const n=[];
+ rs.forEach(r=>n.push({t:r.releasedAt||0,k:'mock',ic:'📝',title:esc(r.title||'Mock')+': marks released',sub:esc(r.total)+' / '+esc(r.max)+(r.model?' · model answer attached':''),r}));
+ sb.forEach(r=>n.push({t:r.releasedAt||r.gradedAt||0,k:'sb',ic:'✍️',title:'Section B marks released (Q'+esc(r.n)+')',sub:'Score '+esc(r.score)+'. Open the question in Practice to read your tutor’s comments.'}));
+ db.filter(d=>d.status==='answered'&&d.answeredAt).forEach(d=>n.push({t:d.answeredAt,k:'doubt',ic:'💬',title:'Your tutor answered your doubt',sub:esc((d.subject||'')+(d.topic?' · '+d.topic:''))}));
+ NOTES=n.filter(x=>x.t).sort((a,b)=>b.t-a.t);drawNotes()}
+function drawNotes(openNow){
+ const seen=nSeen(),un=NOTES.filter(x=>x.t>seen),bn=$('#bellN');
+ if(bn){bn.textContent=un.length>9?'9+':un.length;bn.classList.toggle('hide',!un.length)}
+ const nt=$('#dNote');
+ if(nt){nt.innerHTML=un.length?`<div class="nbanner"><span class="nbi">🔔</span><div><b>${un.length===1?un[0].title:un.length+' new updates for you'}</b><small>${un.length===1?un[0].sub:un.slice(0,3).map(x=>x.title).join(' · ')}</small></div><button type="button" class="mkb pri" id="nbV">View</button><button type="button" class="nbx" id="nbD" aria-label="Dismiss">✕</button></div>`:'';
+  const v=$('#nbV');if(v)v.onclick=()=>openBell();const d=$('#nbD');if(d)d.onclick=()=>{sv('ash_ns_'+U,Date.now());drawNotes()}}
+ const p=$('#bellP');if(p&&openNow){
+  p.innerHTML=`<div class="bph"><b>Notifications</b></div>`+(NOTES.length?NOTES.slice(0,12).map((x,i)=>`<button type="button" class="bni${x.t>seen?' nw':''}" data-i="${i}"><span class="bic">${x.ic}</span><span><b>${x.title}</b><small>${x.sub}</small><em>${nTime(x.t)}</em></span></button>`).join(''):'<p class="bpe">No updates yet. When your tutor releases marks or answers a doubt, it shows up here.</p>');
+  p.querySelectorAll('.bni').forEach(b=>b.onclick=()=>{const x=NOTES[+b.dataset.i];closeBell();if(!x)return;if(x.k==='mock'&&x.r)viewResult(x.r);else if(x.k==='doubt')doubtModal('mine')})}}
+function openBell(){const p=$('#bellP');if(!p)return;drawNotes(true);p.classList.remove('hide');$('#bell').setAttribute('aria-expanded','true');
+ /* everything shown now counts as seen; the blue highlight stays until the panel closes */
+ sv('ash_ns_'+U,Date.now());const bn=$('#bellN');if(bn)bn.classList.add('hide');const nt=$('#dNote');if(nt)nt.innerHTML=''}
+function closeBell(){const p=$('#bellP');if(p)p.classList.add('hide');const b=$('#bell');if(b)b.setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{const b=$('#bell');if(!b)return;if(e.target.closest('#bell')){const p=$('#bellP');p.classList.contains('hide')?openBell():closeBell()}else if(!e.target.closest('#bellP'))closeBell()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBell()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&U)refreshNotes()});
 
 /* ================= flashcards ================= */
 const FCC={};

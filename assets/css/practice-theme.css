@@ -1,0 +1,71 @@
+/* ACCA Study Hub: one navy + teal look for the practice screens and the live-mock screen.
+   Loaded after each page's own styles, so it only changes colours, shapes and buttons. */
+:root{
+  --bg:#f5f8fa; --surface:#ffffff; --surface2:#f1f6f8; --ink:#0f2747; --muted:#5f7185; --line:#dfe8ee;
+  --brand:#087f86; --brand2:#0a9aa2; --brandSoft:#e3f5f6;
+  --ok:#0f8a5f; --okSoft:#e3f5ec; --bad:#c2372f; --badSoft:#fbe9e7;
+  --flag:#d97706; --flagSoft:#fdf1dc;
+  --shadow:0 1px 2px rgba(15,39,71,.04),0 8px 22px rgba(15,39,71,.06);
+  --r:16px; --navy:#0f2747; --teal:#0a9aa2;
+}
+:root[data-theme="dark"]{
+  --bg:#0a1628; --surface:#10213b; --surface2:#152a48; --ink:#e8f0f8; --muted:#9db0c6; --line:#23395a;
+  --brand:#5fd6dc; --brand2:#8be4e8; --brandSoft:#12324a;
+  --ok:#3fcf8e; --okSoft:#123024; --bad:#ff7a70; --badSoft:#3a1b1a; --flag:#f5a524; --flagSoft:#3a2a0f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1628; --surface:#10213b; --surface2:#152a48; --ink:#e8f0f8; --muted:#9db0c6; --line:#23395a;
+    --brand:#5fd6dc; --brand2:#8be4e8; --brandSoft:#12324a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+/* type: same sans as the rest of the site, no serif headings */
+.serif,.hero h1,.logo .mark{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero h1{font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+h1,h2,h3{color:var(--ink)}
+.hero .eyebrow{color:var(--brand)}
+/* buttons */
+.btn{background:linear-gradient(135deg,#087f86,#0a9aa2);color:#fff;border-radius:12px;padding:11px 18px;box-shadow:0 4px 12px rgba(10,154,162,.25);transition:filter .15s,transform .15s}
+.btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover:not(:disabled){border-color:var(--teal);color:var(--brand)}
+.iconbtn{border-radius:12px}.iconbtn:hover{border-color:var(--teal)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:2px}
+/* cards */
+.panel,.stat,.action,.card{border-radius:var(--r);border-color:var(--line);box-shadow:var(--shadow)}
+.stat b{color:var(--navy)}:root[data-theme="dark"] .stat b{color:var(--ink)}
+.action:hover:not(:disabled){border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 16%,transparent),0 12px 26px rgba(15,39,71,.1)}
+.tag{background:var(--brandSoft);color:var(--brand)}
+.opt{border-radius:14px}
+.opt:hover:not(:disabled){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 4%,var(--surface))}
+.opt.sel{border-color:var(--teal)}.opt.sel .k{background:var(--teal);border-color:var(--teal)}
+.chip{border-radius:12px}.chip:hover{border-color:var(--teal)}
+details.fold{border-radius:14px}details.fold summary{color:var(--navy)}
+:root[data-theme="dark"] details.fold summary{color:var(--ink)}
+.selfmark{border:1px solid color-mix(in srgb,var(--teal) 28%,transparent)}
+input,select,textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+/* live mock screen */
+header{background:linear-gradient(135deg,#0f2747,#12395f 70%,#0b5a68)}
+.timer{border-radius:12px}
+.btn.pri{background:linear-gradient(135deg,#087f86,#0a9aa2);border-color:transparent;color:#fff}
+header .btn{border-radius:12px;background:#fff;color:var(--navy);box-shadow:none}
+header .btn.pri{background:linear-gradient(135deg,#087f86,#0a9aa2);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.msg a.btn{text-decoration:none}.msg .btn{background:#fff;color:var(--navy);box-shadow:none;border:1.5px solid var(--line)}.msg .btn.pri{background:linear-gradient(135deg,#087f86,#0a9aa2);color:#fff;border-color:transparent}
+.msg{border-radius:18px;box-shadow:var(--shadow);border-top:4px solid var(--teal)}
+.msg h1{color:var(--navy)}
+.q button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.ws{border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.ws h4{color:var(--navy)}
+#ans h3{color:var(--navy)}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#gut:hover,#gut.drag{background:#bfe4e8}
+
+/* purple accents in the older practice styles become navy + teal */
+.action.primary,.secsw button.on,.pdfopen,.planner-btn.primary{background:linear-gradient(135deg,#087f86,#0a9aa2)!important;color:#fff!important}
+.planner-hero{background:linear-gradient(125deg,#0f2747,#12395f 58%,#0b6f7a)!important}
+.account-brand .abmark{background:linear-gradient(135deg,#0f2747,#0a9aa2)!important}
+.section-title h2,.scen h3,.modal h3,.rep h2,.adm h2,.pdfwrap h1,.planner-head h1,.pulse-copy h2,.ring b{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;font-weight:800}
+.doubt-fab{background:linear-gradient(135deg,#0f2747,#0a9aa2)!important}

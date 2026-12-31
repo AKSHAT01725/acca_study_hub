@@ -110,6 +110,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
   <a class="sb-brand" href="#" id="sbBrand" title="Go to dashboard" style="text-decoration:none;color:inherit"><img src="assets/img/icon.webp" alt=""><div><b>ACCA Study Hub</b><small>Admin panel</small></div></a>
   <nav>
    <a data-nav="D"><i data-ic="home"></i>Dashboard</a>
+   <a data-nav="I" id="tI"><i data-ic="edit"></i>To mark <span id="tIn" class="badge"></span></a>
    <a data-nav="S" id="tS"><i data-ic="users"></i>Students</a>
    <a data-nav="M" id="tM"><i data-ic="edit"></i>Section B marking <span id="tMn" class="badge"></span></a>
    <a data-nav="K" id="tK"><i data-ic="clock"></i>Timed mocks</a>
@@ -162,6 +163,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
     </div>
    </section>
    <section id="pP" class="hide"></section>
+   <section id="pI" class="hide"><div class="ph"><div><h1>To mark</h1><p class="sub" style="margin:0">Every written answer waiting for you, in one list: Section B answers and live-mock answers. Oldest first. Click a row to mark it.</p></div><button class="btn2" id="rfI">Refresh</button></div>
+    <div class="card"><div class="tools" id="iChips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="mark">Needs marks</button><button class="chip" data-f="ready">Marked, not released</button><select id="iSub" title="Filter by subject"><option value="all">All subjects</option></select></div>
+    <div class="wrap"><table><thead><tr><th>Student</th><th>Type</th><th>Item</th><th>Waiting since</th><th>Waiting</th><th>Status</th></tr></thead><tbody id="iB"></tbody></table></div>
+    <p id="iE" class="sub"></p></div></section>
    <section id="pM" class="hide"><div class="ph"><div><h1>Section B marking</h1><p class="sub" style="margin:0">Students’ written answers arrive here. Enter marks, save, then release. The student sees nothing until you release.</p></div></div><div class="card">
     <div class="tools"><select id="fl"><option value="todo">Needs marking</option><option value="graded">Marked, not released</option><option value="released">Released</option><option value="all">All</option></select><select id="fsub" title="Filter by subject"><option value="all">All subjects</option></select><button class="go" id="rf2">Refresh</button><button class="btn2" id="relAll">Release all marked</button></div>
     <div class="wrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody id="mb"></tbody></table></div>
@@ -272,7 +277,7 @@ function drawDash(){
  var todo=SUBS.filter(function(x){return x.status!=='graded'});$('#dM').textContent=todo.length;
  var openQ=DOUBTS.filter(function(d){return d.status!=='answered'}).length,sw7=live.reduce(function(a,r){return a+(r.sw||0)},0),susp=rows.filter(function(r){return r.status==='suspended'}).length,heavy=live.filter(function(r){return (r.sw||0)>=10}).length;
  $('#dQ').textContent=openQ;$('#dS').textContent=sw7;
- $('#dAtt').innerHTML=[['Q',openQ,'Doubts waiting for an answer'],['M',todo.length,'Section B answers to mark'],['S',heavy,'Students with 10+ tab switches this week'],['B',susp,'Suspended students']].map(function(x){return '<a data-go="'+x[0]+'" class="'+(x[1]?'hot':'z')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a>'}).join('');
+ $('#dAtt').innerHTML=[['Q',openQ,'Doubts waiting for an answer'],['I',todo.length,'Section B answers to mark'],['S',heavy,'Students with 10+ tab switches this week'],['B',susp,'Suspended students']].map(function(x){return '<a data-go="'+x[0]+'" class="'+(x[1]?'hot':'z')+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></a>'}).join('');
  document.querySelectorAll('#dAtt a').forEach(function(a){a.onclick=function(){var g=a.dataset.go;if(g==='S'){FILT='all';sk='sw';asc=false;PG=1;nav('S');draw()}else nav(g==='B'?'S':g);if(g==='B'){FILT='suspended';PG=1;document.querySelectorAll('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.f==='suspended')});draw()}}});
  var t=Date.now();$('#dK').textContent=MOCKS.filter(function(m){return m.published&&t>=m.startMs&&t<=m.endMs}).length;
  var days=[],tot={};USAGE.forEach(function(u){tot[u.date]=(tot[u.date]||0)+(u.seconds||0)});
@@ -288,10 +293,10 @@ function drawDash(){
 
 
 function nav(t){
- ['D','S','P','M','K','Q','B','J','A','T','L'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
+ ['D','S','P','M','K','Q','B','J','A','T','L','I'].forEach(function(k){$('#p'+k).classList.toggle('hide',k!==t)});
  document.querySelectorAll('#side nav a[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===t||(t==='P'&&a.dataset.nav==='S'))});
  $('#side').classList.remove('open');$('#scrim').classList.remove('open');scrollTo(0,0);
- if(t==='A')drawAnalytics();if(t==='J')drawSubjects();if(t==='L')drawLibrary();
+ if(t==='I')loadInbox();if(t==='A')drawAnalytics();if(t==='J')drawSubjects();if(t==='L')drawLibrary();
  if(t==='K')loadMocks().catch(function(e){$('#em4').textContent='Could not load: '+(e.code||e.message)})}
 var PTAB='ovr',SS={};
 async function profile(uid){
@@ -362,7 +367,7 @@ function ptab(u,S,md,us,sb,aam,log,ok){
  el.onclick=function(e){var b=e.target.closest('[data-a]');if(b){act(u.id,b.dataset.a);return}var r=e.target.closest('tr[data-g]');if(r){grade(r.dataset.g);return}r=e.target.closest('tr[data-mk]');if(r){studentMockOpen(u.id,r.dataset.mk);return}r=e.target.closest('tr[data-aam]');if(r)aaMockInfo(aam[+r.dataset.aam])}}
 
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.remove('hide');$('#modal').scrollTop=0}
-function closeModal(){$('#modal').classList.add('hide')}
+function closeModal(){$('#modal').classList.add('hide');if(!$('#pI').classList.contains('hide'))setTimeout(function(){loadInbox()},150)}
 $('#modal').onclick=function(e){if(e.target.id==='modal')closeModal()};
 /* ---- marking ---- */
 function pill(x){return x.released?'<span class="pill p-rel">Released</span>':x.status==='graded'?'<span class="pill p-gr">Marked · not released</span>':'<span class="pill p-sub">Needs marking</span>'}
@@ -370,7 +375,7 @@ $('#fsub').onchange=function(){drawSubs()};
 function fillSubSel(){var el=$('#fsub');if(el.options.length>1)return;el.innerHTML='<option value="all">All subjects</option>'+SUBJECTS.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[0])+' · '+esc(x[1])+'</option>'}).join('')+'<option value="-">Not recorded (older)</option>'}
 function drawSubs(){
  fillSubSel();var fs=$('#fsub').value,f=$('#fl').value,r=SUBS.filter(function(x){return (fs==='all'||(fs==='-'?!x.subject:x.subject===fs))&&(f==='all'||(f==='todo'&&x.status!=='graded')||(f==='graded'&&x.status==='graded'&&!x.released)||(f==='released'&&x.released))}).sort(function(a,b){return b.subAt-a.subAt});
- var todo=SUBS.filter(function(x){return x.status!=='graded'}).length;$('#tMn').textContent=todo?'('+todo+')':'';
+ var todo=SUBS.filter(function(x){return x.status!=='graded'}).length;$('#tMn').textContent=todo?'('+todo+')':'';if(!INB.loaded)$('#tIn').textContent=todo||'';
  $('#mb').innerHTML=r.map(function(x){return '<tr class="clk" data-g="'+esc(x.id)+'"><td>'+esc(x.name||x.email)+'</td><td>'+(x.subject?'<b>'+esc(x.subject)+'</b>':'<span class="sub">–</span>')+'</td><td>'+esc(x.label)+' · '+esc(x.title)+'</td><td>'+fn(x.subAt)+'</td><td>'+(x.grade?x.grade.score+' / '+x.max:'–')+'</td><td>'+pill(x)+'</td></tr>'}).join('')||'<tr><td colspan="6">Nothing here.</td></tr>';
  $('#em3').textContent=r.length+' submission'+(r.length===1?'':'s');
  document.querySelectorAll('#mb tr.clk').forEach(function(t){t.onclick=function(){grade(t.dataset.g)}});
@@ -760,6 +765,38 @@ $('#addS').onclick=function(){
    $('#nsD').onclick=function(){closeModal();nav('S');reload()}
   }catch(x){$('#nsGo').disabled=false;m.textContent=CLOUD.nice(x)}};
 };
+
+/* ================= To mark inbox: Section B answers + live-mock answers ================= */
+var INB={loaded:false,items:[],f:'all',sub:'all',busy:false};
+function ago(t){var d=Math.max(0,Date.now()-t),h=Math.floor(d/36e5);if(h<1)return Math.max(1,Math.floor(d/6e4))+' min';if(h<48)return h+' h';return Math.floor(h/24)+' days'}
+async function loadInbox(){
+ if(INB.busy)return;INB.busy=true;$('#iE').textContent='Loading…';
+ try{
+  var items=[];
+  SUBS.forEach(function(x){if(x.status==='graded'&&x.released)return;items.push({k:'b',id:x.id,name:x.name||x.email,email:x.email,subj:x.subject||'',type:'Section B'+(x.subject?' · '+x.subject:''),what:(x.label||'')+' '+(x.title||''),t:x.subAt||0,st:x.status==='graded'?'ready':'mark'})});
+  var ms=MOCKS.filter(function(m){return partsOf(m).length});
+  var rs=await Promise.all(ms.map(function(m){return Promise.all([CLOUD.listMockAttempts(m.id),CLOUD.listMockGrades(m.id),CLOUD.getMockKey(m.id).catch(function(){return {}})])}));
+  ms.forEach(function(m,i){var ats=rs[i][0],G={};rs[i][1].forEach(function(g){G[g.id]=g});var key=rs[i][2];
+   ats.forEach(function(a){if(!(a.status!=='in-progress'||Date.now()>deadlineOf(m,a)+20000))return;var g=G[a.id];if(g&&g.released)return;
+    var t=a.submittedAt&&a.submittedAt.toMillis?a.submittedAt.toMillis():deadlineOf(m,a);
+    items.push({k:'m',id:a.id,m:m,a:a,g:g,key:key,name:a.name||a.email,email:a.email,subj:m.subject||'',type:'Live mock · '+(m.subject||''),what:m.title,t:t,st:g?'ready':'mark'})})});
+  items.sort(function(a,b){return a.t-b.t});INB.items=items;INB.loaded=true;
+  var n=items.filter(function(x){return x.st==='mark'}).length;$('#tIn').textContent=n||'';
+  var subs={};items.forEach(function(x){if(x.subj)subs[x.subj]=1});var sel=$('#iSub'),cur=INB.sub;sel.innerHTML='<option value="all">All subjects</option>'+Object.keys(subs).sort().map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');sel.value=subs[cur]?cur:'all';INB.sub=sel.value;
+  drawInbox();
+ }catch(e){$('#iE').textContent='Could not load: '+(e.code||e.message)}
+ INB.busy=false}
+function drawInbox(){
+ var l=INB.items.filter(function(x){return (INB.f==='all'||x.st===INB.f)&&(INB.sub==='all'||x.subj===INB.sub)});
+ $('#iB').innerHTML=l.map(function(x,i){return '<tr class="clk" data-i="'+INB.items.indexOf(x)+'"><td>'+esc(x.name)+'</td><td>'+esc(x.type)+'</td><td style="white-space:normal">'+esc(x.what)+'</td><td>'+fn(x.t)+'</td><td>'+ago(x.t)+'</td><td>'+(x.st==='ready'?'<span class="pill p-gr">Marked, not released</span>':'<span class="pill p-sub">Needs marks</span>')+'</td></tr>'}).join('')||'<tr><td colspan="6">Nothing waiting. All written answers are marked and released.</td></tr>';
+ var a=INB.items.filter(function(x){return x.st==='mark'}).length,b=INB.items.length-a;
+ $('#iE').textContent=a+' need marks · '+b+' marked but not yet released';
+ document.querySelectorAll('#iChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.f===INB.f)})}
+$('#iB').onclick=function(e){var r=e.target.closest('tr[data-i]');if(!r)return;var x=INB.items[+r.dataset.i];if(!x)return;
+ if(x.k==='b')grade(x.id);else mgrade(x.m,x.a,x.key,x.g,function(){closeModal()})};
+document.querySelectorAll('#iChips .chip').forEach(function(c){c.onclick=function(){INB.f=c.dataset.f;drawInbox()}});
+$('#iSub').onchange=function(){INB.sub=this.value;drawInbox()};
+$('#rfI').onclick=function(){loadInbox()};
 function reload(){load().catch(function(e){$('#em2').textContent='Could not load: '+(e.code||e.message)})}
 $('#rf').onclick=reload;$('#rf2').onclick=reload;
 $('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};
