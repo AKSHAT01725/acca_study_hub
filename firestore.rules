@@ -92,7 +92,7 @@ service cloud.firestore {
 
     // ---------- Timed mock exams ----------
     function mockOf(m) { return get(/databases/$(database)/documents/mocks/$(m)).data; }
-    function attemptKeys() { return ['uid','mockId','name','email','startedAt','lastSeen','answers','status','submittedAt','deadlineAt','unlockedAt']; }
+    function attemptKeys() { return ['uid','mockId','name','email','startedAt','lastSeen','answers','status','submittedAt','deadlineAt','unlockedAt','swN','sw']; }
     // True once a mock's window is over and the tutor allows practice on it (default: allowed)
     function practiceOpen(m) { return mockOf(m).get('practice', true) == true && request.time > mockOf(m).endAt + duration.value(20, 's'); }
     function attemptRunning(m) { return exists(/databases/$(database)/documents/mockAttempts/$(m + '_' + request.auth.uid)) && get(/databases/$(database)/documents/mockAttempts/$(m + '_' + request.auth.uid)).data.status == 'in-progress'
@@ -119,6 +119,14 @@ service cloud.firestore {
               && request.time <= get(/databases/$(database)/documents/mockAttempts/$(id + '_' + request.auth.uid)).data.deadlineAt + duration.value(20, 's'))
           // practice on a finished mock
           || (signedIn() && mockOf(id).published == true && practiceOpen(id) && !attemptRunning(id));
+        allow write: if isAdmin();
+      }
+
+      // Model answer PDF (binary chunks). A student can read it only when their released result carries model:true.
+      match /modelChunks/{c} {
+        allow read: if isAdmin() || (signedIn()
+          && exists(/databases/$(database)/documents/mockResults/$(id + '_' + request.auth.uid))
+          && get(/databases/$(database)/documents/mockResults/$(id + '_' + request.auth.uid)).data.get('model', false) == true);
         allow write: if isAdmin();
       }
     }

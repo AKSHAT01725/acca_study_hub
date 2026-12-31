@@ -28,6 +28,7 @@ header b{font-size:15px}.brand{display:flex;align-items:center;gap:8px;font-weig
 .q button{width:38px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.q button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 textarea{width:100%;min-height:220px;line-height:1.55;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical}
 .ws{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:#fbfcff}.ws h4{margin:0 0 2px;font-size:15px}.ws .mkq{color:var(--muted);font-size:13px}.ws .rqt{white-space:pre-wrap;background:#f1f5fc;border-radius:8px;padding:9px 10px;margin:8px 0;font-size:14px}.ws .wc{text-align:right;color:var(--muted);font-size:12px;margin-top:2px}
+.wsh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wsh h4{margin:0}.wsh .amode{margin:0}.ws .sheetmount{margin:8px 0 2px}.swn{font-size:12px;color:#cfe0ff}
 #exam.wide{grid-template-columns:1fr}#exam.wide #paper,#exam.wide #gut{display:none}
 .tabs{display:none}.save{font-size:12px;color:#cfe0ff}
 .warn{background:#fff2d6;color:var(--warn);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:14px}
@@ -41,7 +42,7 @@ textarea{width:100%;min-height:220px;line-height:1.55;padding:10px;border:1px so
 <header>
   <a class="btn" href="index.html" id="back" style="text-decoration:none">← Back</a>
   <span class="brand"><img src="assets/img/icon.webp" alt="ACCA Study Hub logo"><span>ACCA Study <i>Hub</i></span></span><span class="ttlw"><b id="ttl">Mock exam</b></span><span class="sp"></span>
-  <button class="btn hide" id="wide" type="button">⛶ Focus worksheet</button><span class="save" id="sv"></span><span class="timer hide" id="tm">--:--</span>
+  <button class="btn hide" id="wide" type="button">⛶ Focus worksheet</button><span class="save" id="sv"></span><span class="swn hide" id="swn" data-n="0"></span><span class="timer hide" id="tm">--:--</span>
   <button class="btn pri hide" id="sub">Submit</button>
 </header>
 <div id="msg" class="msg"><h1>Loading…</h1></div>
@@ -53,6 +54,7 @@ textarea{width:100%;min-height:220px;line-height:1.55;padding:10px;border:1px so
 </div>
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/vendor/cloud.bundle.js"></script>
+<script src="assets/js/sheet.js?v=20261230s"></script>
 <script type="module">
 import * as pdfjsLib from './assets/vendor/pdfjs/pdf.min.mjs';
 const BASE=new URL('./assets/vendor/pdfjs/',location.href).href;
@@ -86,7 +88,7 @@ CLOUD.onUser(async u=>{
   const when=t<MOCK.startMs?'<p><b>This mock opens on '+fd(MOCK.startMs)+'.</b></p>':t>MOCK.endMs?'<p><b>This mock closed on '+fd(MOCK.endMs)+'.</b></p>':'';
   const open=t>=MOCK.startMs&&t<=MOCK.endMs;
   say('<h1>'+esc(MOCK.title)+'</h1><p>'+esc(MOCK.subject)+' · '+MOCK.durationMin+' minutes · open '+fd(MOCK.startMs)+' to '+fd(MOCK.endMs)+'</p>'+(MOCK.instructions?'<p style="white-space:pre-wrap;color:var(--ink)">'+esc(MOCK.instructions)+'</p>':'')+
-   '<p>Once you press Start, the timer begins and <b>cannot be paused</b>. Your answers save automatically. When time ends the mock closes by itself and your answers are saved.</p>'+when,
+   '<p>Once you press Start, the timer begins and <b>cannot be paused</b>. Your answers save automatically. When time ends the mock closes by itself and your answers are saved.</p><p>Leaving this tab or window during the mock is recorded and your tutor can see it.</p>'+when,
    '<div class="row">'+(open?'<button class="btn pri" id="go" style="background:#1f8f55;color:#fff;border-color:#1f8f55">Start mock now</button>':'')+'<a class="btn" href="index.html">Not now</a></div>');
   if(open)$('#go').onclick=()=>begin();
  }catch(e){say('<h1>Could not open the mock</h1><p>'+esc(e.code||e.message)+'</p>','<div class="row"><a class="btn" href="index.html">Back</a></div>')}
@@ -133,15 +135,31 @@ function redrawPaper(){if(!HOLD)return;const r=HOLD.box.getBoundingClientRect();
  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redrawPaper,250)});
 })();
 const wc=t=>(String(t).trim().match(/\S+/g)||[]).length;
+
+/* worksheet answer can be typed text or a spreadsheet; the written answer always keeps a text copy so it can be marked and shown to the student */
+function mountSheets(){
+ if(!window.ASheet)return;
+ document.querySelectorAll('#ans .sheetmount').forEach(el=>{const i=el.dataset.w,d=A.sheet[i]||(A.sheet[i]=ASheet.blank());
+  ASheet.mount(el,d,{readonly:locked,onChange:()=>{A.written[i]=ASheet.toText(d);const c=document.querySelector('[data-c="'+i+'"]');if(c)c.textContent=wc(A.written[i])+' words';dirty=true;saveSoon()}})})}
+function setMode(i,m){
+ if((A.mode[i]||'text')===m)return;
+ if(m==='sheet'){if(!window.ASheet){alert('The spreadsheet could not load. Please refresh the page.');return}
+  A.tbak[i]=A.written[i]||'';A.sheet[i]=A.sheet[i]||ASheet.blank();A.written[i]=ASheet.toText(A.sheet[i])}
+ else{A.written[i]=A.tbak[i]||''}
+ A.mode[i]=m;dirty=true;saveSoon();buildAnswers()}
 function buildAnswers(){
+ A.mcq=A.mcq||{};A.written=A.written||{};A.mode=A.mode||{};A.sheet=A.sheet||{};A.tbak=A.tbak||{};
  const M=MOCK,opts='ABCDEFGH'.slice(0,M.optionCount||4).split('');let h='<div class="warn" id="wn" style="display:none"></div>';
  if(M.mcqCount>0){h+='<h3>Objective questions</h3>';for(let i=1;i<=M.mcqCount;i++){h+='<div class="q"><span class="n">'+i+'</span>'+opts.map(o=>'<button data-q="'+i+'" data-o="'+o+'" class="'+(A.mcq[i]===o?'on':'')+'">'+o+'</button>').join('')+'</div>'}}
  const P=partsOf(M);
  if(P.length){h+='<h3>Worksheet</h3><p style="color:var(--muted);margin:0 0 4px;font-size:13px">Type your answers below. They save automatically. Use “Focus worksheet” above for a wider writing area.</p>';
-  P.forEach((p,k)=>{const i=k+1,t=A.written[i]||'';h+='<div class="ws"><h4>'+esc(p.label)+(p.marks?' <span class="mkq">('+esc(p.marks)+' marks)</span>':'')+'</h4>'+(p.text?'<div class="rqt">'+esc(p.text)+'</div>':'')+'<textarea data-w="'+i+'" placeholder="Write your answer here…">'+esc(t)+'</textarea><div class="wc" data-c="'+i+'">'+wc(t)+' words</div></div>'})}
+  P.forEach((p,k)=>{const i=k+1,t=A.written[i]||'',sh=A.mode[i]==='sheet';
+   const tg=locked?'':'<div class="amode"><button type="button" data-md="'+i+'" data-m="text" class="'+(sh?'':'on')+'">✎ Text</button><button type="button" data-md="'+i+'" data-m="sheet" class="'+(sh?'on':'')+'">▦ Spreadsheet</button></div>';
+   h+='<div class="ws"><div class="wsh"><h4>'+esc(p.label)+(p.marks?' <span class="mkq">('+esc(p.marks)+' marks)</span>':'')+'</h4>'+tg+'</div>'+(p.text?'<div class="rqt">'+esc(p.text)+'</div>':'')+
+   (sh?'<div class="sheetmount" data-w="'+i+'"></div><div class="wc" data-c="'+i+'">'+wc(t)+' words</div>':'<textarea data-w="'+i+'" placeholder="Write your answer here…">'+esc(t)+'</textarea><div class="wc" data-c="'+i+'">'+wc(t)+' words</div>')+'</div>'})}
  if(!M.mcqCount&&!P.length)h+='<p>Answer on your own paper as instructed by your tutor.</p>';
- $('#ans').innerHTML=h;
- $('#ans').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b||locked)return;const q=b.dataset.q,o=b.dataset.o;if(A.mcq[q]===o)delete A.mcq[q];else A.mcq[q]=o;document.querySelectorAll('button[data-q="'+q+'"]').forEach(x=>x.classList.toggle('on',A.mcq[q]===x.dataset.o));dirty=true;saveSoon()};
+ $('#ans').innerHTML=h;mountSheets();
+ $('#ans').onclick=e=>{const md=e.target.closest('button[data-md]');if(md&&!locked){setMode(md.dataset.md,md.dataset.m);return}const b=e.target.closest('button[data-q]');if(!b||locked)return;const q=b.dataset.q,o=b.dataset.o;if(A.mcq[q]===o)delete A.mcq[q];else A.mcq[q]=o;document.querySelectorAll('button[data-q="'+q+'"]').forEach(x=>x.classList.toggle('on',A.mcq[q]===x.dataset.o));dirty=true;saveSoon()};
  $('#ans').oninput=e=>{const t=e.target;if(t.dataset.w&&!locked){A.written[t.dataset.w]=t.value;const c=document.querySelector('[data-c="'+t.dataset.w+'"]');if(c)c.textContent=wc(t.value)+' words';dirty=true;saveSoon()}};
 }
 $('#wide').onclick=()=>{const w=$('#exam').classList.toggle('wide');$('#wide').textContent=w?'◧ Show question paper':'⛶ Focus worksheet';if(!w)setTimeout(redrawPaper,50)};
@@ -152,14 +170,34 @@ async function save(status){
  try{if(PRAC){P=Object.assign({},P,{answers:snap});if(status){P.status=status;P.submittedMs=Date.now()}await CLOUD.savePractice(id,USER.uid,P)}else await CLOUD.saveMock(id,USER.uid,snap,status);$('#sv').textContent='Saved '+new Date().toLocaleTimeString();saving=false;return true}
  catch(e){dirty=true;saving=false;$('#sv').textContent='Not saved ('+(e.code||'error')+')';return false}
 }
-setInterval(()=>{if(!locked&&dirty)save()},15000);
+setInterval(()=>{if(!locked&&dirty)save();if(!locked&&SWQ.length)flushSw()},15000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!locked&&dirty)save()});
-(function(){var t0=0;addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){t0=locked?0:Date.now()}else if(t0){var a=(Date.now()-t0)/1000;t0=0;if(a>=1&&window.CLOUD&&CLOUD.noteSwitch)CLOUD.noteSwitch({s:'MOCK',a:a})}})})();
+/* ---- tab / window switches during the mock: saved on the student's own attempt so the tutor sees them while marking ---- */
+let SWQ=[],swAway=0,swKind='';
+async function flushSw(){
+ if(PRAC||!SWQ.length||!USER)return;
+ const batch=SWQ.splice(0);
+ try{await CLOUD.noteMockSwitch(id,USER.uid,batch)}catch(e){SWQ=batch.concat(SWQ)}}
+function swBack(){
+ if(!swAway)return;const a=(Date.now()-swAway)/1000,k=swKind;swAway=0;swKind='';
+ if(locked||!MOCK||!deadline)return;
+ if(k==='blur'&&a<3)return; /* a quick click on the address bar is not a switch */
+ const ev={t:Date.now(),a:Math.round(a),k};
+ try{if(window.CLOUD&&CLOUD.noteSwitch)CLOUD.noteSwitch({s:'MOCK',a})}catch(e){}
+ if(!PRAC){SWQ.push(ev);flushSw()}
+ const n=document.getElementById('swn');if(n){n.dataset.n=(+n.dataset.n||0)+1;n.classList.remove('hide');n.textContent=n.dataset.n+' tab switch'+(n.dataset.n==='1'?'':'es')+' recorded'}}
+function swAwayNow(k){if(swAway||locked||!MOCK||!deadline)return;swAway=Date.now();swKind=k}
+document.addEventListener('visibilitychange',()=>document.visibilityState==='hidden'?swAwayNow('hidden'):swBack());
+addEventListener('blur',()=>swAwayNow('blur'));
+addEventListener('focus',swBack);
 addEventListener('pagehide',()=>{if(!locked&&dirty)save()});
 function runTimer(){clearInterval(tick);const f=()=>{const left=deadline-now();$('#tm').textContent=fmt(left);$('#tm').classList.toggle('low',left<5*60000);if(left<=0){clearInterval(tick);finish('timeup')}};f();tick=setInterval(f,1000)}
 async function finish(status){
- if(locked)return;locked=true;clearInterval(tick);clearTimeout(sT);
+ if(locked)return;
+ if(swAway&&!PRAC){const a=(Date.now()-swAway)/1000;SWQ.push({t:Date.now(),a:Math.round(a),k:swKind||'hidden'});swAway=0}
+ locked=true;clearInterval(tick);clearTimeout(sT);
  if(PRAC)return practiceFinish(status);
+ await flushSw();
  const ok=await save(status);
  done(status==='timeup'?'Time is up. The mock has closed'+(ok?' and your answers are saved.':'. We saved your answers up to your last automatic save.'):'Your mock has been submitted and your answers are saved.');
 }
