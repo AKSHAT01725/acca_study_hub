@@ -69,3 +69,4 @@ header .btn.pri{background:linear-gradient(135deg,#087f86,#0a9aa2);color:#fff;bo
 .account-brand .abmark{background:linear-gradient(135deg,#0f2747,#0a9aa2)!important}
 .section-title h2,.scen h3,.modal h3,.rep h2,.adm h2,.pdfwrap h1,.planner-head h1,.pulse-copy h2,.ring b{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;font-weight:800}
 .doubt-fab{background:linear-gradient(135deg,#0f2747,#0a9aa2)!important}
+.gatebox{margin:0 0 14px;border:1px solid color-mix(in srgb,var(--teal) 30%,transparent)}.gatebox span{flex:1;min-width:200px;font-weight:600;color:var(--navy)}

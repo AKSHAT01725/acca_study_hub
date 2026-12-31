@@ -932,18 +932,20 @@ function visibleNs(){
   return ses.ns.filter(n=> f==='flag'? ST.flags[n] : f==='wrong'? status(n)==='no' : f==='todo'? !(ST.ans[n]&&ST.ans[n].checked) && !(ses.exam&&ses.pending[n]!==undefined) : true);
 }
 
+/* a question whose stem holds a model answer (fold) keeps it hidden until the student says they attempted it */
+const _g=q=>{const sb=q.stemBlocks||[];return !locked(q.n)&&sb.some(x=>x.fold)&&!(ST.rev&&ST.rev[q.n])};
 function renderQuestion(q){
   const n=q.n, r=curResp(n), lk=locked(n), shown=lk, ses=ST.session;
   /* a question whose stem holds a model answer (fold): keep it hidden until the student says they have attempted it */
-  const _sb=q.stemBlocks||[], gate=!shown&&_sb.some(x=>x.fold)&&!(ST.rev&&ST.rev[n]);
+  const _sb=q.stemBlocks||[], gate=_g(q);
   const exam = ses.exam && !ses.finished;
   let h='';
   h+=`<div class="qhead"><span class="qnum">${esc(label(n))}</span><span class="marks">${q.marks||2} marks</span><span class="qtimer" id="qtimer" data-n="${n}" role="timer" aria-live="off"></span>
      <button class="flagbtn ${ST.flags[n]?'on':''}" data-act="flag" data-n="${n}" title="Flag (F)">🚩 ${ST.flags[n]?'Flagged':'Flag'}</button></div>`;
   h+=`<div class="stemwrap"><div class="stem">${richText(q.stem)}</div>`;
   if(_sb.length) h+=`<div class="rich" style="margin-bottom:12px">${blocks(gate?_sb.filter(x=>!x.fold):_sb)}</div>`;
-  if(gate) h+=`<div class="selfmark"><span>Try it on paper first. The model answer opens after you have attempted it.</span><button class="btn" data-act="reveal" data-n="${n}">📝 I've attempted it — show model answer</button></div>`;
   h+='</div>';
+  if(gate) h+=`<div class="selfmark gatebox"><span>Try it on paper first. The model answer opens after you have attempted it.</span><button class="btn" data-act="reveal" data-n="${n}">📝 I've attempted it — show model answer</button></div>`;
   const tCls=(sel,isAns)=> shown ? (isAns ? (sel?'right':'missed') : (sel?'wrong':'')) : (sel?'sel':'');
   if(q.type==='single'||q.type==='single-table'||q.type==='multi'){
     const multi=q.type==='multi';
@@ -1033,7 +1035,7 @@ function renderPractice(){
     ${exam?`<button class="btn" data-act="finish">Finish &amp; mark</button>`:''}</div>
   <details class="panel mobile-scen" ${solo?'hidden':''}><summary>📄 ${esc(sc.title)} — case details</summary><div class="rich">${blocks(sc.blocks)}</div></details>
   <div class="grid${solo?' solo':''}">
-    <aside class="panel scen scen-desk"><span class="tag">${esc(sc.topic)}</span><h3>${esc(solo?'Question '+label(n).replace(/^Q/,''):sc.title)}</h3><div class="rich">${solo?richText(q.stem)+(q.stemBlocks?blocks(q.stemBlocks):''):blocks(sc.blocks)}</div></aside>
+    <aside class="panel scen scen-desk"><span class="tag">${esc(sc.topic)}</span><h3>${esc(solo?'Question '+label(n).replace(/^Q/,''):sc.title)}</h3><div class="rich">${solo?richText(q.stem)+(q.stemBlocks?blocks(_g(q)?q.stemBlocks.filter(x=>!x.fold):q.stemBlocks):''):blocks(sc.blocks)}</div></aside>
     <section>
       <div class="panel qcard" id="qcard">${renderQuestion(q)}</div>
       <div class="navrow"><button class="btn ghost" data-act="prev" ${vi<=0?'disabled':''}>← Previous</button><span class="sub" style="align-self:center;color:var(--muted);font-size:13px">${vi+1} of ${vis.length}</span><button class="btn" data-act="next" ${vi>=vis.length-1?'disabled':''}>Next →</button></div>
