@@ -272,7 +272,7 @@ async function renderDash(){
  const plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),tp=plan.filter(x=>x.d===today);
  const ex=set.examDate?Math.ceil((new Date(set.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/DAYMS):null;
  const last=localStorage.getItem('ash_last_'+U),ls=last&&S.find(x=>x.c===last),lp=ls?Math.round(ld('ash_prog_'+U+'_'+ls.c,[]).length/ls.tp.length*100):0;
- const hc=$('#hCd');if(hc)hc.innerHTML=ex==null?'<small>Exam countdown</small><button type="button" id="hEx">Set exam date</button>':`<small>Exam countdown${set.examSubj?' · '+esc(set.examSubj):''}</small><b>${ex>0?ex+' day'+(ex===1?'':'s'):ex===0?'Today':'Passed'}</b>`;
+ const hc=$('#hCd');if(hc){const ic='<span class="hci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15.2" r="3"/><path d="M12 13.6v1.7l1.1.7"/></svg></span>';hc.innerHTML=ic+'<div class="hct">'+(ex==null?'<small>Exam countdown</small><button type="button" id="hEx">Set exam date</button>':`<small>Exam countdown${set.examSubj?' · '+esc(set.examSubj):''}</small><b>${ex>0?ex+' day'+(ex===1?'':'s'):ex===0?'Today':'Passed'}</b>`)+'</div>'}
  const he=$('#hEx');if(he)he.onclick=openProf;
  el.innerHTML=`<div class="kp4">
   <div><div class="ki" style="background:#fff3dc">⏱</div><div><b id="dTm">–</b><span>Total study time</span></div></div>

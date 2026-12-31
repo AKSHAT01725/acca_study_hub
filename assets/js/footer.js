@@ -23,7 +23,7 @@
  +'<li><a href="independence-disclaimer.html">Independence Disclaimer</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="privacy.html">Privacy Policy</a></li>'
  +'<li><a href="cookies.html">Cookie Policy</a></li><li><a href="copyright.html">Copyright &amp; Intellectual Property</a></li><li><a href="content-removal.html">Content Removal / Copyright Requests</a></li></ul></nav>'
  +'</div>'
- +'<div class="note" role="note"><h3>Independent Educational Platform</h3><p>ACCA Study Hub is an independent educational support platform. It is not affiliated with, associated with, authorised by, endorsed by or officially connected with ACCA (the Association of Chartered Certified Accountants). ACCA is a trademark of its respective owner.</p></div>'
+ +'<div class="note" role="note"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M12 8.5v.01M12 11.5v4"/></svg></span><div><h3>Independent Educational Platform</h3><p>ACCA Study Hub is an independent educational support platform. It is not affiliated with, associated with, authorised by, endorsed by or officially connected with ACCA (the Association of Chartered Certified Accountants). ACCA is a trademark of its respective owner.</p></div></div>'
  +'<div class="copy"><p>&copy; '+yr+' ACCA Study Hub. All Rights Reserved.</p><p>Independently operated student learning and practice platform.</p></div></div>';
  var f=document.createElement('footer');f.id='sf';f.setAttribute('aria-label','Site footer');f.innerHTML=h;
  document.body.appendChild(f);
