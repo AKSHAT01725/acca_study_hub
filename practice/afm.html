@@ -933,12 +933,15 @@ function visibleNs(){
 
 function renderQuestion(q){
   const n=q.n, r=curResp(n), lk=locked(n), shown=lk, ses=ST.session;
+  /* a question whose stem holds a model answer (fold): keep it hidden until the student says they have attempted it */
+  const _sb=q.stemBlocks||[], gate=!shown&&_sb.some(x=>x.fold)&&!(ST.rev&&ST.rev[n]);
   const exam = ses.exam && !ses.finished;
   let h='';
   h+=`<div class="qhead"><span class="qnum">${esc(label(n))}</span><span class="marks">${q.marks||2} marks</span><span class="qtimer" id="qtimer" data-n="${n}" role="timer" aria-live="off"></span>
      <button class="flagbtn ${ST.flags[n]?'on':''}" data-act="flag" data-n="${n}" title="Flag (F)">🚩 ${ST.flags[n]?'Flagged':'Flag'}</button></div>`;
   h+=`<div class="stemwrap"><div class="stem">${richText(q.stem)}</div>`;
-  if(q.stemBlocks&&q.stemBlocks.length) h+=`<div class="rich" style="margin-bottom:12px">${blocks(q.stemBlocks)}</div>`;
+  if(_sb.length) h+=`<div class="rich" style="margin-bottom:12px">${blocks(gate?_sb.filter(x=>!x.fold):_sb)}</div>`;
+  if(gate) h+=`<div class="selfmark"><span>Try it on paper first. The model answer opens after you have attempted it.</span><button class="btn" data-act="reveal" data-n="${n}">📝 I've attempted it — show model answer</button></div>`;
   h+='</div>';
   const tCls=(sel,isAns)=> shown ? (isAns ? (sel?'right':'missed') : (sel?'wrong':'')) : (sel?'sel':'');
   if(q.type==='single'||q.type==='single-table'||q.type==='multi'){
@@ -955,7 +958,7 @@ function renderQuestion(q){
         body=`<div class="cells" style="grid-template-columns:repeat(${hs[0]==='Option'?cols-1:cols},1fr)">${o.map((c,ci)=> hs[ci]==='Option'?'':`<div><small>${esc(hs[ci])}</small>${esc(c)}</div>`).join('')}</div>`;
       } else body=`<div>${esc(o)}</div>`;
       const key = q.type==='single-table' && q.headers[0]==='Option' ? o[0] : L(i);
-      h+=`<button class="opt ${multi?'multi':''} ${tCls(sel,isAns)}" data-act="pick" data-n="${n}" data-i="${i}" ${shown?'disabled':''}><span class="k">${shown&&isAns?'✓':shown&&sel?'✕':esc(key)}</span>${body}</button>`;
+      h+=`<button class="opt ${multi?'multi':''} ${tCls(sel,isAns)}" data-act="pick" data-n="${n}" data-i="${i}" ${shown||gate?'disabled':''}><span class="k">${shown&&isAns?'✓':shown&&sel?'✕':esc(key)}</span>${body}</button>`;
     });
     h+='</div>';
   } else if(q.type==='matrix'){
@@ -1416,7 +1419,8 @@ document.addEventListener('click',e=>{
       break; }
     case 'mx': { if(locked(n)) return; const r=[...curResp(n)]; r[+b.dataset.r]=+b.dataset.i; setResp(n,r); refreshQ(); break; }
     case 'check': check(n); break;
-    case 'retry': delete ST.ans[n]; delete ST.tOn[n]; save(); refreshQ(); break;
+    case 'reveal': ST.rev=ST.rev||{}; ST.rev[n]=1; save(); refreshQ(); break;
+    case 'retry': if(ST.rev) delete ST.rev[n]; delete ST.ans[n]; delete ST.tOn[n]; save(); refreshQ(); break;
     case 'report': renderReport(); break;
     case 'sec': ST.sec=b.dataset.s; save(); renderHome(); break;
     case 'bopen': ST.sec='B'; save(); renderB(b.dataset.n); break;
