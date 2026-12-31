@@ -1,0 +1,63 @@
+﻿{
+  "code": "FM",
+  "name": "Financial Management",
+  "kit": "FM Exam Kit 2025-26",
+  "pdf": "tools/FM_Exam_Kit.pdf",
+  "page_offset": 27,
+  "sections": [
+    {
+      "name": "Section A Objective Test Questions",
+      "type": "standalone",
+      "question_pages": [1, 60],
+      "answer_pages": [165, 210],
+      "first": 1,
+      "last": 228,
+      "expected": 228
+    },
+    {
+      "name": "Section B Objective Test Case Study Questions",
+      "type": "multitask",
+      "question_pages": [61, 124],
+      "answer_pages": [211, 262],
+      "first": 229,
+      "last": 274,
+      "expected": 46
+    },
+    {
+      "name": "Section C Constructed Response Questions",
+      "type": "written",
+      "question_pages": [125, 164],
+      "answer_pages": [263, 446],
+      "first": 275,
+      "last": 315,
+      "expected": 41
+    },
+    {
+      "name": "Specimen Section A",
+      "type": "standalone",
+      "question_pages": [447, 451],
+      "answer_pages": [461, 464],
+      "first": 1,
+      "last": 15,
+      "expected": 15
+    },
+    {
+      "name": "Specimen Section B",
+      "type": "standalone",
+      "question_pages": [452, 457],
+      "answer_pages": [465, 468],
+      "first": 16,
+      "last": 30,
+      "expected": 15
+    },
+    {
+      "name": "Specimen Section C",
+      "type": "written",
+      "question_pages": [458, 459],
+      "answer_pages": [469, 474],
+      "first": 31,
+      "last": 32,
+      "expected": 2
+    }
+  ]
+}
