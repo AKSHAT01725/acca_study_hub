@@ -1,0 +1,84 @@
+{
+  "code": "BT",
+  "name": "Business and Technology",
+  "kit": "BT Exam Kit 2025-26",
+  "pdf": "tools/BT_Exam_Kit.pdf",
+  "page_offset": 15,
+  "sections": [
+    {
+      "name": "Objective Test Questions - Section A",
+      "type": "standalone",
+      "question_pages": [
+        1,
+        64
+      ],
+      "answer_pages": [
+        105,
+        140
+      ],
+      "first": 1,
+      "last": 298,
+      "expected": 298
+    },
+    {
+      "name": "Multi-task Questions - Section B",
+      "type": "multitask",
+      "question_pages": [
+        65,
+        104
+      ],
+      "answer_pages": [
+        141,
+        153
+      ],
+      "first": 1,
+      "last": 43,
+      "expected": 43
+    },
+    {
+      "name": "Practice Simulation - Section A",
+      "type": "standalone",
+      "question_pages": [
+        155,
+        170
+      ],
+      "answer_pages": [
+        171,
+        180
+      ],
+      "first": 1,
+      "last": 46,
+      "expected": 46
+    },
+    {
+      "name": "Specimen Exam - Section A",
+      "type": "standalone",
+      "question_pages": [
+        181,
+        192
+      ],
+      "answer_pages": [
+        199,
+        204
+      ],
+      "first": 1,
+      "last": 46,
+      "expected": 46
+    },
+    {
+      "name": "Specimen Exam - Section B",
+      "type": "multitask",
+      "question_pages": [
+        192,
+        198
+      ],
+      "answer_pages": [
+        205,
+        205
+      ],
+      "first": 1,
+      "last": 6,
+      "expected": 6
+    }
+  ]
+}
