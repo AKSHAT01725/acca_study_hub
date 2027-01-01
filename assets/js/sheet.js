@@ -7,8 +7,8 @@ var COLS='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function colName(i){var s='';i++;while(i>0){var m=(i-1)%26;s=COLS[m]+s;i=Math.floor((i-1)/26)}return s}
 function colIdx(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+(s.charCodeAt(i)-64);return n-1}
 var MAXR=1000,MAXC=26;
-function blank(){return{r:50,c:10,cells:{}}}
-function norm(d){d=d||blank();d.r=Math.max(5,Math.min(MAXR,d.r|0||50));d.c=Math.max(2,Math.min(MAXC,d.c|0||10));d.cells=d.cells||{};return d}
+function blank(){return{r:500,c:10,cells:{}}}
+function norm(d){d=d||blank();d.r=Math.max(5,Math.min(MAXR,d.r|0||500));d.c=Math.max(2,Math.min(MAXC,d.c|0||10));d.cells=d.cells||{};return d}
 
 /* ---------- formula engine ---------- */
 function tokenize(s){
@@ -153,7 +153,7 @@ function injectCss(){if(document.getElementById('ash-sheet-css'))return;var s=do
 function mount(el,data,opts){
   opts=opts||{};injectCss();var d=norm(data),ro=!!opts.readonly,act=null,rows;
   if(ro){var used=0,k0,m0;for(k0 in d.cells){if(String(d.cells[k0]).trim()==='')continue;m0=/^([A-Z]+)(\d+)$/.exec(k0);if(m0)used=Math.max(used,+m0[2])}rows=Math.min(d.r,Math.max(10,used+2))}
-  else{if(d.r<50)d.r=50;if(d.c<10)d.c=10;rows=d.r}
+  else{if(d.r<500)d.r=500;if(d.c<10)d.c=10;rows=d.r}
   var sel=null,ptOn=false,lastPt=null,ptAnchor=null,ptEd=null,ptDrag=false,dragging=false;
   function rowHtml(r){var h='<tr><td class="rn">'+(r+1)+'</td>';for(var c=0;c<d.c;c++)h+='<td><input data-c="'+c+'" data-r="'+r+'" '+(ro?'readonly tabindex="-1" ':'')+'autocomplete="off" spellcheck="false"></td>';return h+'</tr>'}
   function build(){
@@ -162,7 +162,7 @@ function mount(el,data,opts){
     for(var c=0;c<d.c;c++)h+='<th>'+colName(c)+'</th>';
     h+='</tr></thead><tbody>';
     for(var r=0;r<rows;r++)h+=rowHtml(r);
-    h+='</tbody></table></div>'+(ro?'':'<div class="shfoot"><button type="button" data-sh="row">+ 20 Rows</button><button type="button" data-sh="col">+ Column</button><span class="shs" id="shs"></span><span class="sp"></span><span>Formulas start with =  ·  click or drag cells to insert references  ·  Enter moves down</span></div>')+'</div>';
+    h+='</tbody></table></div>'+(ro?'':'<div class="shfoot"><button type="button" data-sh="row">+ 50 Rows</button><button type="button" data-sh="col">+ Column</button><span class="shs" id="shs"></span><span class="sp"></span><span>Formulas start with =  ·  click or drag cells to insert references  ·  Enter moves down</span></div>')+'</div>';
     el.innerHTML=h;sel=null;paint()}
   function key(i){return colName(+i.dataset.c)+(+i.dataset.r+1)}
   function paint(){
@@ -207,7 +207,7 @@ function mount(el,data,opts){
   function addRows(n){var from=d.r;n=Math.min(n,MAXR-d.r);if(n<=0)return 0;var h='';d.r+=n;rows=d.r;for(var r=from;r<d.r;r++)h+=rowHtml(r);
     el.querySelector('tbody').insertAdjacentHTML('beforeend',h);paint();if(opts.onChange)opts.onChange(d);return n}
   function goTo(t){if(t[0]<0||t[0]>=d.c||t[1]<0)return;var n=cellEl(t[0],t[1]);
-    if(!n&&t[1]>=d.r){addRows(10);n=cellEl(t[0],t[1])}
+    if(!n&&t[1]>=d.r){addRows(50);n=cellEl(t[0],t[1])}
     if(n){n.focus();n.select()}}
   function cellOf(i){return[+i.dataset.c,+i.dataset.r]}
 
@@ -246,10 +246,8 @@ function mount(el,data,opts){
     var need=r0+lines.length-d.r;if(need>0)addRows(need);
     lines.forEach(function(ln,a){ln.split('\t').forEach(function(v,b){var c=c0+b,r=r0+a;if(c>=d.c||r>=d.r)return;var k=colName(c)+(r+1);if(v==='')delete d.cells[k];else d.cells[k]=v})});
     i.value=d.cells[key(i)]||'';fx.value=i.value;if(opts.onChange)opts.onChange(d);paint()});
-  el.addEventListener('scroll',function(e){var sc=e.target;if(!sc.classList||!sc.classList.contains('shscroll'))return;
-    if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-60&&d.r<MAXR)addRows(20)},true);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-sh]');if(!b)return;
-    if(b.dataset.sh==='row'){if(!addRows(20))return;return}
+    if(b.dataset.sh==='row'){addRows(50);return}
     if(b.dataset.sh==='col'&&d.c<MAXC)d.c+=1;else return;
     var sc=el.querySelector('.shscroll'),st=sc.scrollTop,sl=sc.scrollLeft;build();var s2=el.querySelector('.shscroll');s2.scrollTop=st;s2.scrollLeft=sl;
     if(opts.onChange)opts.onChange(d);
