@@ -93,7 +93,7 @@ window.CLOUD={
  async listSubmissions(){return (await getDocs(collection(db,'submissions'))).docs.map(d=>({id:d.id,...d.data()}))},
  async saveGrade(id,grade){await updateDoc(doc(db,'submissions',id),{grade,status:'graded',released:false,updatedAt:serverTimestamp()});try{await deleteDoc(doc(db,'results',id))}catch(e){}},
  async release(id,sub){const g=sub.grade;
-  await setDoc(doc(db,'results',id),{uid:sub.uid,n:String(sub.n),subAt:+sub.subAt,score:g.score,marks:g.marks||{},feedback:g.feedback||{},overall:g.overall||'',gradedAt:g.gradedAt,releasedAt:Date.now()});
+  await setDoc(doc(db,'results',id),{uid:sub.uid,...(sub.subject?{subject:sub.subject}:{}),n:String(sub.n),subAt:+sub.subAt,score:g.score,marks:g.marks||{},feedback:g.feedback||{},overall:g.overall||'',gradedAt:g.gradedAt,releasedAt:Date.now()});
   await updateDoc(doc(db,'submissions',id),{released:true,releasedAt:serverTimestamp()})},
  async unrelease(id){await deleteDoc(doc(db,'results',id));await updateDoc(doc(db,'submissions',id),{released:false})},
  /* ---------- timed mock exams ---------- */
@@ -168,26 +168,6 @@ window.CLOUD={
  /* student left the practice/mock tab: count it on today's usage doc (one doc per student per day) */
  async noteSwitch(ev){const u=auth.currentUser;if(!u)return;const d=today();
   try{await setDoc(doc(db,'usage',u.uid+'_'+d),{uid:u.uid,name:u.displayName||(uInfo&&uInfo.name)||'',email:u.email||'',date:d,seconds:increment(0),switches:increment(1),swEv:arrayUnion({t:Date.now(),s:String(ev.s||'').slice(0,12),a:Math.round(ev.a||0)}),updatedAt:serverTimestamp()},{merge:true})}catch(err){}},
- /* tab switches during a live mock: saved on the student's own attempt (admin sees them while marking) */
- async noteMockSwitch(mockId,uid,evs){await updateDoc(doc(db,'mockAttempts',mockId+'_'+uid),{swN:increment(evs.length),sw:arrayUnion(...evs.map(e=>({t:+e.t,a:Math.round(e.a||0),k:String(e.k||'').slice(0,8)})))})},
- /* model answer PDF of a mock: stored free in Firestore as 700 KB chunks, readable by a student only once their marks are released with it */
- async uploadModel(mockId,file,onProgress){
-  const CH=700000,buf=new Uint8Array(await file.arrayBuffer()),n=Math.ceil(buf.length/CH);
-  const old=await getDocs(collection(db,'mocks',mockId,'modelChunks')).catch(()=>({docs:[]}));
-  for(const d of old.docs)await deleteDoc(d.ref);
-  for(let i=0;i<n;i++){await setDoc(doc(db,'mocks',mockId,'modelChunks',String(i).padStart(3,'0')),{i,data:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});onProgress&&onProgress((i+1)/n)}
-  await setDoc(doc(db,'mocks',mockId),{modelChunks:n,modelSize:buf.length,modelName:String(file.name||'model-answer.pdf').slice(0,120)},{merge:true});
-  return {chunks:n,size:buf.length}},
- async deleteModel(mockId){
-  const old=await getDocs(collection(db,'mocks',mockId,'modelChunks')).catch(()=>({docs:[]}));
-  for(const d of old.docs)await deleteDoc(d.ref);
-  await setDoc(doc(db,'mocks',mockId),{modelChunks:0,modelSize:0,modelName:''},{merge:true})},
- async getModel(mockId){const q=await getDocs(collection(db,'mocks',mockId,'modelChunks'));
-  const parts=q.docs.map(d=>d.data()).sort((x,y)=>x.i-y.i).map(x=>x.data.toUint8Array());
-  if(!parts.length)throw Object.assign(new Error('Model answer not found'),{code:'not-found'});
-  const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out},
- /* turn the model answer on or off for students whose marks are already released */
- async flagModelResults(mockId,on){const q=await getDocs(query(collection(db,'mockResults'),where('mockId','==',mockId)));for(const d of q.docs)await updateDoc(d.ref,{model:!!on});return q.size},
  /* ---- study-notes library (admin-managed list of PDFs) ---- */
  async listLibraryDocs(){return (await getDocs(collection(db,'libraryDocs'))).docs.map(d=>({id:d.id,...d.data()}))},
  saveLibraryDoc(id,data){return setDoc(doc(db,'libraryDocs',id),Object.assign({},data,{updatedAt:Date.now()}))},
