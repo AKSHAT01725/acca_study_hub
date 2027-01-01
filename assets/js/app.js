@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20270101c&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20270101e&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){
@@ -308,12 +308,34 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dat
  if(v==='home'){pick()}else if(v==='subjects'){pick();setNav('subjects');goTo(subjHead)}else if(v==='plan')openPlan();else openProf()});
 
 let DASHC=null;
+/* below the subject cards: upcoming mocks, latest results, performance by subject */
+let MOCKC={t:0,u:'',list:[]};
+async function renderMore(perf){
+ let el=$('#more');if(!el){el=document.createElement('div');el.id='more';$('#rows').after(el)}
+ const done=perf.filter(x=>x.n).map(x=>Object.assign(x,{p:Math.round(x.ok/x.n*100)})).sort((a,b)=>a.p-b.p);
+ const weak=done.find(x=>x.n>=5&&x.p<100);
+ const perfHtml=done.length?done.map(x=>`<li class="${x===weak?'weak':''}"><div class="mrt"><b>${esc(subName(x.c))}</b>${x===weak?'<em>Weakest</em>':''}<small>${x.n} attempted · ${x.p}% correct</small><div class="lvb"><i style="width:${x.p}%"></i></div></div><button type="button" class="mbtn" data-pr="${x.c}">Practise now</button></li>`).join(''):'<li class="mpty">Answer some practice questions and your score for each subject shows here.</li>';
+ el.innerHTML=`<div class="mgrid"><section class="mcard"><h2>Upcoming live mocks</h2><ul id="mUp"><li class="mpty">Loading…</li></ul></section>
+  <section class="mcard"><h2>Latest results and feedback</h2><ul id="mRes"><li class="mpty">Loading…</li></ul></section></div>
+  <section class="mcard"><h2>Performance by subject</h2><ul>${perfHtml}</ul></section>`;
+ el.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{goSubject(b.dataset.pr);launchAA()});
+ const me=U;
+ (async()=>{try{if(MOCKC.u!==me||Date.now()-MOCKC.t>3e5){let failed=0;const l=await Promise.all(S.map(x=>CLOUD.listMocks(x.c).catch(()=>{failed++;return []})));if(failed===S.length)throw 0;MOCKC={t:Date.now(),u:me,list:l.flat()}}
+  const now=Date.now(),up=MOCKC.list.filter(m=>m.endMs>now).sort((a,b)=>a.startMs-b.startMs).slice(0,4),box=el.querySelector('#mUp');if(!box)return;
+  box.innerHTML=up.length?up.map(m=>{const live=m.startMs<=now,h=Math.ceil((m.startMs-now)/36e5),when=live?'Open now':h<24?'Starts in '+h+' h':'In '+Math.ceil(h/24)+' days';return `<li><div class="mrt"><b>${esc(m.title)}</b><em class="${live?'go':''}">${when}</em><small>${esc(subName(m.subject))} · ${esc(fdt(m.startMs))}</small></div><button type="button" class="mbtn" data-mk="${esc(m.subject)}">${live?'Open':'View'}</button></li>`}).join(''):'<li class="mpty">No live mocks are scheduled.</li>';
+  box.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>goSubject(b.dataset.mk,'live'))}
+  catch(e){const box=el.querySelector('#mUp');if(box)box.innerHTML='<li class="mpty">Could not load mocks. Refresh to try again.</li>'}})();
+ await refreshNotes().catch(()=>{});
+ const box=el.querySelector('#mRes');if(!box)return;
+ const res=NOTES.filter(x=>x.k==='mock'||x.k==='sb').slice(0,3);
+ box.innerHTML=res.length?res.map((x,i)=>`<li><div class="mrt"><b>${x.title}</b><small>${x.k==='mock'?x.sub:(x.r.subject?esc(subName(x.r.subject))+' · ':'')+'Score '+esc(x.r.score)} · ${nTime(x.t)}</small></div><button type="button" class="mbtn" data-rs="${i}">View feedback</button></li>`).join(''):'<li class="mpty">Released marks and tutor comments show here.</li>';
+ box.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const x=res[+b.dataset.rs];x.k==='mock'?viewResult(x.r):viewSB(x.r)})}
 async function renderDash(){
  const el=$('#dash');if(!el||!U)return;
  const set=getSet();let td=0,ta=0;S.forEach(s=>{ta+=s.tp.length;td+=ld('ash_prog_'+U+'_'+s.c,[]).length});
  const pct=ta?Math.round(td/ta*100):0;let fcK=0;FCS.forEach(c=>{const m=ld('ash_fc_'+U+'_'+c,{});fcK+=Object.values(m).filter(v=>v==='k').length});
- let aa=null;try{aa=JSON.parse(localStorage.getItem('ash-aa-ot-v1-'+U)||'null')}catch(e){}
- const L=aa&&Array.isArray(aa.log)?aa.log:[],q=L.length,ok=L.filter(x=>x.c).length,aaM=aa&&Array.isArray(aa.mocks)?aa.mocks.length:0;
+ const perf=PRACT.map(c=>{let v=null;try{v=JSON.parse(localStorage.getItem('ash-'+c.toLowerCase()+'-ot-v1-'+U)||'null')}catch(e){}const L=v&&Array.isArray(v.log)?v.log:[];return {c,n:L.length,ok:L.filter(x=>x.c).length,m:v&&Array.isArray(v.mocks)?v.mocks.length:0}});
+ const q=perf.reduce((n,x)=>n+x.n,0),ok=perf.reduce((n,x)=>n+x.ok,0),aaM=perf.reduce((n,x)=>n+x.m,0);
  const plan=ld('ash_plan_'+U,[]),today=dkey(Date.now()),tp=plan.filter(x=>x.d===today);
  const ex=set.examDate?Math.ceil((new Date(set.examDate+'T00:00:00')-new Date(today+'T00:00:00'))/DAYMS):null;
  const last=localStorage.getItem('ash_last_'+U),ls=last&&S.find(x=>x.c===last),lp=ls?Math.round(ld('ash_prog_'+U+'_'+ls.c,[]).length/ls.tp.length*100):0;
@@ -334,6 +356,7 @@ async function renderDash(){
   <div class="dc wk"><div class="wkh"><h2>Study time, last 7 days</h2><span id="dWt"></span></div><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
   <div class="dc tdy"><h2>Today’s plan</h2>${tp.length?'<ul class="tl2">'+tp.slice(0,5).map(x=>`<li class="${x.done?'dn2':''}"><span class="chip2" style="background:${lvColor(x.s)}">${esc(x.s||'•')}</span>${esc(x.t)}</li>`).join('')+'</ul>'+(tp.length>5?`<p class="dn">+${tp.length-5} more</p>`:''):'<p class="dn">Nothing planned for today.</p>'}<button class="mkb" type="button" id="dPl">Open study planner</button></div>
   <div class="dc exm"><h2>Exam countdown</h2>${ex==null?'<p class="dn">Set your exam date to see the days left.</p><button class="mkb" type="button" id="dEx">Set exam date</button>':`<div class="big">${ex>0?ex:ex===0?'Today':'–'}</div><p class="dn">${ex>0?'day'+(ex===1?'':'s')+' to go':ex===0?'Good luck!':'exam date has passed'}${set.examSubj?' · '+esc(set.examSubj):''}</p>`}</div></div>`;
+ renderMore(perf);
  $('#dPl').onclick=openPlan;const de=$('#dEx');if(de)de.onclick=openProf;const dc=$('#dCont');if(dc)dc.onclick=()=>openSub(last);
  let us=[],rs=[],pr=[];try{[us,rs,pr]=await Promise.all([CLOUD.myUsage(U),CLOUD.myMockResults(U).catch(()=>[]),CLOUD.myPractice(U).catch(()=>[])])}catch(e){if($('#dWk'))$('#dWk').innerHTML='<p class="dn">Could not load study time.</p>';return}
  if(!$('#dWk')||$('#dash')!==el)return;
@@ -381,17 +404,29 @@ function drawPlan(){
 function openProf(){closeAA();hideViews();$('#prof').classList.remove('hide');setNav('prof');drawProf();scrollTo(0,0)}
 function drawProf(){
  const set=getSet(),inf=CLOUD.accountInfo?CLOUD.accountInfo():{},fd2=s=>s?new Date(s).toLocaleDateString([], {dateStyle:'medium'}):'–';
- $('#prof').innerHTML=`<h1>Profile &amp; Settings</h1><p class="lead">Manage your account, password and study preferences.</p>
- <div class="pf2"><div class="dc"><div class="pid"><div class="av big">${esc(NAME.trim().charAt(0).toUpperCase())}</div><div><b>${esc(NAME)}</b><small>${esc(EMAIL)}</small><small>Member since ${fd2(inf.created)} · Last login ${fd2(inf.last)}</small></div></div>
-  <h3>Your name</h3><form id="fNm" class="frm"><input id="nmI" maxlength="60" value="${esc(NAME)}" required><button class="mkb pri" type="submit">Save name</button></form><span id="nmM" class="msg hide"></span></div>
- <div class="dc"><h3 style="margin-top:0">Study settings</h3><form id="fSt" class="frm col"><label>Daily study goal<select id="stG">${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${m===+set.goal?'selected':''}>${m} minutes</option>`).join('')}</select></label>
-  <label>Exam subject<select id="stS"><option value="">Not set</option>${S.map(s=>`<option value="${s.c}" ${s.c===set.examSubj?'selected':''}>${s.c} · ${esc(s.n)}</option>`).join('')}</select></label>
-  <label>Exam date<input id="stD" type="date" value="${esc(set.examDate)}"></label><button class="mkb pri" type="submit">Save settings</button></form><span id="stM" class="msg hide"></span></div>
- <div class="dc"><h3 style="margin-top:0">Change password</h3><form id="fPw" class="frm col" autocomplete="off"><label>Current password<input id="pwO" type="password" autocomplete="current-password" required></label><label>New password<input id="pwN" type="password" minlength="6" autocomplete="new-password" required></label><label>Repeat new password<input id="pwR" type="password" minlength="6" autocomplete="new-password" required></label><button class="mkb pri" type="submit">Update password</button></form><span id="pwM" class="msg hide"></span></div>
- <div class="dc"><h3 style="margin-top:0">Help &amp; account</h3><div class="plinks"><a href="faq.html">FAQ</a><a href="contact.html">Contact us</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a></div><button class="mkb" type="button" id="pfOut" style="margin-top:14px">Log out</button></div></div>`;
+ const ic=p=>`<span class="pfi"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`;
+ const head=(p,t,d)=>`<div class="pfh">${ic(p)}<div><h2>${t}</h2><p>${d}</p></div></div>`;
+ const left=set.examDate?Math.ceil((new Date(set.examDate+'T00:00:00')-new Date(dkey(Date.now())+'T00:00:00'))/DAYMS):null;
+ const pw=(id,label,auto,extra)=>`<label>${label}<span class="pwf"><input id="${id}" type="password" autocomplete="${auto}" ${extra} required><button type="button" data-eye="${id}" aria-label="Show ${label.toLowerCase()}">Show</button></span></label>`;
+ const link=(h,t)=>`<a href="${h}"><span>${t}</span><b aria-hidden="true">›</b></a>`;
+ $('#prof').innerHTML=`<div class="pfhero"><div class="pfav">${esc(NAME.trim().charAt(0).toUpperCase())}</div><div class="pfwho"><h1>${esc(NAME)}</h1><p>${esc(EMAIL)}</p></div>
+  <dl><div><dt>Member since</dt><dd>${fd2(inf.created)}</dd></div><div><dt>Last login</dt><dd>${fd2(inf.last)}</dd></div><div><dt>Daily goal</dt><dd>${esc(set.goal)} min</dd></div><div><dt>Exam${set.examSubj?' · '+esc(set.examSubj):''}</dt><dd>${left==null?'Not set':left>0?left+' day'+(left===1?'':'s')+' left':left===0?'Today':'Passed'}</dd></div></dl></div>
+ <div class="pfgrid"><div class="pfcol">
+  <section class="pfc">${head('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','Personal details','The name your tutor sees.')}
+   <form id="fNm" class="frm col"><label>Full name<input id="nmI" maxlength="60" value="${esc(NAME)}" required></label><label>Email<input value="${esc(EMAIL)}" disabled></label><button class="mkb pri" type="submit">Save name</button></form><span id="nmM" class="msg hide" role="status"></span></section>
+  <section class="pfc">${head('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','Study settings','Used for your goal and exam countdown.')}
+   <form id="fSt" class="frm col"><label>Daily study goal<select id="stG">${[30,45,60,90,120,180].map(m=>`<option value="${m}" ${m===+set.goal?'selected':''}>${m} minutes</option>`).join('')}</select></label>
+   <label>Exam subject<select id="stS"><option value="">Not set</option>${S.map(s=>`<option value="${s.c}" ${s.c===set.examSubj?'selected':''}>${s.c} · ${esc(s.n)}</option>`).join('')}</select></label>
+   <label>Exam date<input id="stD" type="date" value="${esc(set.examDate)}"></label><button class="mkb pri" type="submit">Save settings</button></form><span id="stM" class="msg hide" role="status"></span></section></div>
+  <div class="pfcol">
+  <section class="pfc">${head('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>','Password','Use at least 6 characters.')}
+   <form id="fPw" class="frm col" autocomplete="off">${pw('pwO','Current password','current-password','')}${pw('pwN','New password','new-password','minlength="6"')}${pw('pwR','Repeat new password','new-password','minlength="6"')}<button class="mkb pri" type="submit">Update password</button></form><span id="pwM" class="msg hide" role="status"></span></section>
+  <section class="pfc">${head('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>','Help &amp; account','Answers, contact and policies.')}
+   <div class="pflinks">${link('faq.html','FAQ')}${link('contact.html','Contact us')}${link('privacy.html','Privacy policy')}${link('terms.html','Terms &amp; conditions')}</div><button class="pfout" type="button" id="pfOut">Log out</button></section></div></div>`;
+ $('#prof').querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.eye),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Hide':'Show'});
  const msg=(id,t,ok)=>{const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'')};
- $('#fNm').onsubmit=async e=>{e.preventDefault();const n=$('#nmI').value.trim();if(!n)return;try{await CLOUD.updateName(n);NAME=n;$('#uname').textContent=n;$('#av').textContent=n.charAt(0).toUpperCase();$('#hello').textContent='Hello, '+n.split(' ')[0]+'! 👋';msg('#nmM','Name updated.',true);drawProf()}catch(x){msg('#nmM',CLOUD.nice(x))}};
- $('#fSt').onsubmit=e=>{e.preventDefault();sv('ash_set_'+U,{goal:+$('#stG').value,examSubj:$('#stS').value,examDate:$('#stD').value});msg('#stM','Settings saved.',true)};
+ $('#fNm').onsubmit=async e=>{e.preventDefault();const n=$('#nmI').value.trim();if(!n)return;try{await CLOUD.updateName(n);NAME=n;$('#uname').textContent=n;$('#av').textContent=n.charAt(0).toUpperCase();$('#hello').textContent='Hello, '+n.split(' ')[0]+'! 👋';drawProf();msg('#nmM','Name updated.',true)}catch(x){msg('#nmM',CLOUD.nice(x))}};
+ $('#fSt').onsubmit=e=>{e.preventDefault();sv('ash_set_'+U,{goal:+$('#stG').value,examSubj:$('#stS').value,examDate:$('#stD').value});drawProf();msg('#stM','Settings saved.',true)};
  $('#fPw').onsubmit=async e=>{e.preventDefault();if($('#pwN').value!==$('#pwR').value){msg('#pwM',CLOUD.nice({code:'app/password-mismatch'}));return}try{await CLOUD.changePassword($('#pwO').value,$('#pwN').value);$('#fPw').reset();msg('#pwM','Password updated.',true)}catch(x){msg('#pwM',CLOUD.nice(x))}};
  $('#pfOut').onclick=()=>$('#logout').click()}
 
