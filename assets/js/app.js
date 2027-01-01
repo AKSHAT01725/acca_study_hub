@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20261231d&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){
@@ -173,7 +173,7 @@ async function refreshNotes(){
  const [rs,sb,db]=await Promise.all([CLOUD.myMockResults(U).catch(()=>[]),CLOUD.fetchResults(U).catch(()=>[]),CLOUD.myDoubts(U).catch(()=>[])]);
  const n=[];
  rs.forEach(r=>n.push({t:r.releasedAt||0,k:'mock',ic:'📝',title:esc(r.title||'Mock')+': marks released',sub:esc(r.total)+' / '+esc(r.max)+(r.model?' · model answer attached':''),r}));
- sb.forEach(r=>n.push({t:r.releasedAt||r.gradedAt||0,k:'sb',ic:'✍️',title:'Section B marks released (Q'+esc(r.n)+')',sub:'Score '+esc(r.score)+'. Open the question in Practice to read your tutor’s comments.'}));
+ sb.forEach(r=>n.push({t:r.releasedAt||r.gradedAt||0,k:'sb',ic:'✍️',title:'Section B marks released (Q'+esc(r.n)+')',sub:'Score '+esc(r.score)+'. Tap to read your tutor’s comments.',r}));
  db.filter(d=>d.status==='answered'&&d.answeredAt).forEach(d=>n.push({t:d.answeredAt,k:'doubt',ic:'💬',title:'Your tutor answered your doubt',sub:esc((d.subject||'')+(d.topic?' · '+d.topic:''))}));
  NOTES=n.filter(x=>x.t).sort((a,b)=>b.t-a.t);drawNotes()}
 function drawNotes(openNow){
@@ -184,7 +184,18 @@ function drawNotes(openNow){
   const v=$('#nbV');if(v)v.onclick=()=>openBell();const d=$('#nbD');if(d)d.onclick=()=>{sv('ash_ns_'+U,Date.now());drawNotes()}}
  const p=$('#bellP');if(p&&openNow){
   p.innerHTML=`<div class="bph"><b>Notifications</b></div>`+(NOTES.length?NOTES.slice(0,12).map((x,i)=>`<button type="button" class="bni${x.t>seen?' nw':''}" data-i="${i}"><span class="bic">${x.ic}</span><span><b>${x.title}</b><small>${x.sub}</small><em>${nTime(x.t)}</em></span></button>`).join(''):'<p class="bpe">No updates yet. When your tutor releases marks or answers a doubt, it shows up here.</p>');
-  p.querySelectorAll('.bni').forEach(b=>b.onclick=()=>{const x=NOTES[+b.dataset.i];closeBell();if(!x)return;if(x.k==='mock'&&x.r)viewResult(x.r);else if(x.k==='doubt')doubtModal('mine')})}}
+  p.querySelectorAll('.bni').forEach(b=>b.onclick=()=>{const x=NOTES[+b.dataset.i];closeBell();if(!x)return;if(x.k==='mock'&&x.r)viewResult(x.r);else if(x.k==='sb')viewSB(x.r);else if(x.k==='doubt')doubtModal('mine')})}}
+/* subject of a marked Section B answer: matched from the practice history saved on this device */
+function sbSubject(r){for(let i=0;i<localStorage.length;i++){const m=(localStorage.key(i)||'').match(/^ash-([a-z]+)-ot-v1-(.+)$/);if(!m||m[2]!==U)continue;
+ try{const a=JSON.parse(localStorage.getItem(m[0])).bAns[r.n];if(a&&+a.sub===+r.subAt)return m[1].toUpperCase()}catch(e){}}return null}
+function viewSB(r){const code=sbSubject(r),txt=v=>`<p style="white-space:pre-wrap">${esc(v)}</p>`;
+ const fb=Object.entries(r.feedback||{}).filter(x=>x[1]).map(([k,v])=>`<h3>Part (${esc(k)})${r.marks&&r.marks[k]!=null?' · '+esc(r.marks[k])+' marks':''}</h3>${txt(v)}`).join('');
+ const o=mkModal(`<h2>Section B · Q${esc(r.n)}${code?' · '+code:''}</h2><p class="mkbig">${esc(r.score)} marks</p>${r.overall?txt(r.overall):''}${fb||(r.overall?'':'<p>Your tutor did not add written comments.</p>')}<div style="display:flex;gap:10px;margin-top:14px">${code?'<button type="button" class="mkb pri" id="sbo">Open question</button>':''}<button type="button" class="mkb" id="sbx">Close</button></div>`);
+ o.querySelector('#sbx').onclick=()=>o.remove();
+ const go=o.querySelector('#sbo');if(go)go.onclick=()=>{o.remove();closeAA();openSub(code);launchAA();
+  const f=document.querySelector('#aaWrap iframe');f&&f.addEventListener('load',()=>setTimeout(()=>{const d=f.contentDocument,app=d&&d.getElementById('app');if(!app)return;
+   const tap=(act,k,v)=>{const b=d.createElement('button');b.dataset.act=act;b.dataset[k]=v;app.appendChild(b);b.click();b.remove()};tap('sec','s','B');if(d.querySelector('[data-act=bopen][data-n="'+CSS.escape(String(r.n))+'"]'))tap('bopen','n',r.n)},1800))}}
+
 function openBell(){const p=$('#bellP');if(!p)return;drawNotes(true);p.classList.remove('hide');$('#bell').setAttribute('aria-expanded','true');
  /* everything shown now counts as seen; the blue highlight stays until the panel closes */
  sv('ash_ns_'+U,Date.now());const bn=$('#bellN');if(bn)bn.classList.add('hide');const nt=$('#dNote');if(nt)nt.innerHTML=''}
