@@ -106,7 +106,7 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20270101b&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20270101c&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
   if(subject==='aa'){
@@ -319,16 +319,19 @@ async function renderDash(){
  const last=localStorage.getItem('ash_last_'+U),ls=last&&S.find(x=>x.c===last),lp=ls?Math.round(ld('ash_prog_'+U+'_'+ls.c,[]).length/ls.tp.length*100):0;
  const hc=$('#hCd');if(hc){const ic='<span class="hci" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15.2" r="3"/><path d="M12 13.6v1.7l1.1.7"/></svg></span>';hc.innerHTML=ic+'<div class="hct">'+(ex==null?'<small>Exam countdown</small><button type="button" id="hEx">Set exam date</button>':`<small>Exam countdown${set.examSubj?' · '+esc(set.examSubj):''}</small><b>${ex>0?ex+' day'+(ex===1?'':'s'):ex===0?'Today':'Passed'}</b>`)+'</div>'}
  const he=$('#hEx');if(he)he.onclick=openProf;
+ const lv=[];S.forEach(x=>{const g=lv[x.l]||(lv[x.l]={c:lvColor(x.c),d:0,t:0});g.t+=x.tp.length;g.d+=ld('ash_prog_'+U+'_'+x.c,[]).length});
+ const lvRows=Object.entries(lv).map(([l,g])=>`<li><div><span>${esc(LV[l].t)}</span><em>${g.d} of ${g.t}</em></div><div class="lvb"><i style="width:${g.t?g.d/g.t*100:0}%;background:${g.c}"></i></div></li>`).join('');
  el.innerHTML=`<div class="kp4">
-  <div><div class="ki" style="background:#fff3dc">⏱</div><div><b id="dTm">–</b><span>Total study time</span></div></div>
-  <div><div class="ki" style="background:#e6f6f7">🎯</div><div><b>${q}</b><span>Questions attempted</span><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div></div>
-  <div><div class="ki" style="background:#ece8ff">📝</div><div><b id="dMk">–</b><span>Mocks completed</span></div></div>
-  <div><div class="ki" style="background:#e5f7ea">🗂</div><div><b>${fcK}</b><span>Flashcards known</span></div></div></div>
- ${ls?`<div class="cont"><div class="t"><small>Continue where you left off</small><h3>${ls.c} · ${esc(ls.n)}</h3><div class="cb"><i style="width:${lp}%"></i></div></div><button type="button" id="dCont">Open ${ls.c} →</button></div>`:''}
+  <div class="st c1"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span class="stl">Total study time</span><b id="dTm">–</b><small>Across all subjects</small></div>
+  <div class="st c2"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="stl">Questions attempted</span><b>${q}</b><small>${q?Math.round(ok/q*100)+'% correct':'Start practising'}</small></div>
+  <div class="st c3"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 13l2 2 4-4"/></svg></span><span class="stl">Mocks completed</span><b id="dMk">–</b><small>Live and practice mocks</small></div>
+  <div class="st c4"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg></span><span class="stl">Flashcards known</span><b>${fcK}</b><small>${fcK?'Keep revising':'Open a deck to begin'}</small></div>
+</div>
+ ${ls?`<div class="cont"><span class="ctile">${ls.c}</span><div class="t"><small>Continue where you left off</small><h3>${esc(ls.n)}</h3><div class="cbr"><div class="cb"><i style="width:${lp}%"></i></div><em>${lp}% complete</em></div></div><button type="button" id="dCont">Resume ${ls.c} →</button></div>`:''}
  <div class="dsh">
   <div class="dc prog"><h2>Your learning progress</h2><div class="pg"><div class="ring" style="--p:${pct}"><b>${pct}%</b><small>syllabus</small></div>
-   <div class="pgi"><b>${td} / ${ta}</b><span>syllabus topics ticked across all subjects</span></div></div></div>
-  <div class="dc wk"><h2>Study time, last 7 days</h2><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
+   <div class="pgi"><b>${td} / ${ta}</b><span>syllabus topics ticked</span></div></div><ul class="lvl2">${lvRows}</ul></div>
+  <div class="dc wk"><div class="wkh"><h2>Study time, last 7 days</h2><span id="dWt"></span></div><div class="wb" id="dWk"><p class="dn">Loading…</p></div><div class="goal"><div class="gb"><i id="dGb" style="width:0%"></i></div><span id="dGt">Today: – of ${set.goal} min goal</span></div></div>
   <div class="dc tdy"><h2>Today’s plan</h2>${tp.length?'<ul class="tl2">'+tp.slice(0,5).map(x=>`<li class="${x.done?'dn2':''}"><span class="chip2" style="background:${lvColor(x.s)}">${esc(x.s||'•')}</span>${esc(x.t)}</li>`).join('')+'</ul>'+(tp.length>5?`<p class="dn">+${tp.length-5} more</p>`:''):'<p class="dn">Nothing planned for today.</p>'}<button class="mkb" type="button" id="dPl">Open study planner</button></div>
   <div class="dc exm"><h2>Exam countdown</h2>${ex==null?'<p class="dn">Set your exam date to see the days left.</p><button class="mkb" type="button" id="dEx">Set exam date</button>':`<div class="big">${ex>0?ex:ex===0?'Today':'–'}</div><p class="dn">${ex>0?'day'+(ex===1?'':'s')+' to go':ex===0?'Good luck!':'exam date has passed'}${set.examSubj?' · '+esc(set.examSubj):''}</p>`}</div></div>`;
  $('#dPl').onclick=openPlan;const de=$('#dEx');if(de)de.onclick=openProf;const dc=$('#dCont');if(dc)dc.onclick=()=>openSub(last);
@@ -337,7 +340,8 @@ async function renderDash(){
  const by={};let all=0;us.forEach(u=>{by[u.date]=(by[u.date]||0)+u.seconds;all+=u.seconds});
  const days=[];for(let i=6;i>=0;i--){const t=Date.now()-i*DAYMS,k=dkey(t);days.push({k,l:new Date(t).toLocaleDateString([], {weekday:'short'}).slice(0,3),v:by[k]||0})}
  const mx=Math.max(1,...days.map(x=>x.v));
- $('#dWk').innerHTML=days.map(x=>`<div title="${esc(x.k+': '+fmtMin(x.v))}"><i style="height:${Math.max(3,Math.round(x.v/mx*100))}%"></i><small>${x.l}</small></div>`).join('');
+ $('#dWk').innerHTML=days.map((x,i)=>`<div class="${i===6?'now':''}" title="${esc(x.k+': '+fmtMin(x.v))}"><em>${x.v?fmtMin(x.v):''}</em><span><i style="height:${x.v?Math.max(6,Math.round(x.v/mx*100)):3}%"></i></span><small>${x.l}</small></div>`).join('');
+ $('#dWt').textContent=fmtMin(days.reduce((n,x)=>n+x.v,0))+' this week';
  const tdy=by[today]||0,gp=Math.min(100,Math.round(tdy/60/set.goal*100));
  $('#dGb').style.width=gp+'%';$('#dGt').textContent='Today: '+fmtMin(tdy)+' of '+set.goal+' min goal'+(gp>=100?' ✓':'');
  $('#dTm').textContent=fmtMin(all);
