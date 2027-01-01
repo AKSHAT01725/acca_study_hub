@@ -175,8 +175,8 @@ async function refreshNotes(){
  /* which subject each result belongs to */
  await Promise.all(rs.map(async r=>{try{const m=await CLOUD.getMock(r.mockId);if(m)r.subject=m.subject}catch(e){}}));
  sb.forEach(r=>{r.subject=r.subject||sbSubject(r)});
- rs.forEach(r=>n.push({t:r.releasedAt||0,k:'mock',ic:'📝',title:esc(r.title||'Mock')+': marks released',sub:(r.subject?esc(subName(r.subject))+' · ':'')+esc(r.total)+' / '+esc(r.max)+(r.model?' · model answer attached':''),r}));
- sb.forEach(r=>n.push({t:r.releasedAt||r.gradedAt||0,k:'sb',ic:'✍️',title:(r.subject?esc(r.subject)+' · ':'')+'Section B marks released (Q'+esc(r.n)+')',sub:(r.subject?esc(subName(r.subject))+' · ':'')+'Score '+esc(r.score)+'. Tap to read your tutor’s comments.',r}));
+ rs.forEach(r=>n.push({t:r.releasedAt||0,k:'mock',ic:'📝',title:(r.subject?esc(subFull(r.subject))+' · ':'')+esc(r.title||'Mock')+': marks released',sub:(r.subject?esc(subName(r.subject))+' · ':'')+esc(r.total)+' / '+esc(r.max)+(r.model?' · model answer attached':''),r}));
+ sb.forEach(r=>n.push({t:r.releasedAt||r.gradedAt||0,k:'sb',ic:'✍️',title:(r.subject?esc(subFull(r.subject))+' · ':'')+'Section B marks released (Q'+esc(r.n)+')',sub:(r.subject?esc(subName(r.subject))+' · ':'')+'Score '+esc(r.score)+'. Tap to read your tutor’s comments.',r}));
  db.filter(d=>d.status==='answered'&&d.answeredAt).forEach(d=>n.push({t:d.answeredAt,k:'doubt',ic:'💬',title:'Your tutor answered your doubt',sub:esc((d.subject?subName(d.subject):'')+(d.topic?' · '+d.topic:''))}));
  NOTES=n.filter(x=>x.t).sort((a,b)=>b.t-a.t);drawNotes()}
 function drawNotes(openNow){
@@ -188,18 +188,19 @@ function drawNotes(openNow){
  const p=$('#bellP');if(p&&openNow){
   p.innerHTML=`<div class="bph"><b>Notifications</b></div>`+(NOTES.length?NOTES.slice(0,12).map((x,i)=>`<button type="button" class="bni${x.t>seen?' nw':''}" data-i="${i}"><span class="bic">${x.ic}</span><span><b>${x.title}</b><small>${x.sub}</small><em>${nTime(x.t)}</em></span></button>`).join(''):'<p class="bpe">No updates yet. When your tutor releases marks or answers a doubt, it shows up here.</p>');
   p.querySelectorAll('.bni').forEach(b=>b.onclick=()=>{const x=NOTES[+b.dataset.i];closeBell();if(!x)return;if(x.k==='mock'&&x.r)viewResult(x.r);else if(x.k==='sb')viewSB(x.r);else if(x.k==='doubt')doubtModal('mine')})}}
+const subFull=c=>{const x=S.find(y=>y.c===String(c).toUpperCase());return x?x.n:String(c)};
 const subName=c=>{const x=S.find(y=>y.c===String(c).toUpperCase());return x?x.c+' - '+x.n:String(c)};
 /* open a subject page; tool is the sidebar item to open on it */
 function goSubject(code,tool){closeAA();openSub(code);const t=tool&&document.querySelector('#side [data-aa="'+tool+'"]');if(t)t.click();scrollTo(0,0)}
 /* subject of a marked Section B answer: matched from the practice history saved on this device */
 function sbSubject(r){for(let i=0;i<localStorage.length;i++){const m=(localStorage.key(i)||'').match(/^ash-([a-z]+)-ot-v1-(.+)$/);if(!m||m[2]!==U)continue;
- try{const a=JSON.parse(localStorage.getItem(m[0])).bAns[r.n];if(a&&+a.sub===+r.subAt)return m[1].toUpperCase()}catch(e){}}return null}
+ try{const a=JSON.parse(localStorage.getItem(m[0])).bAns[r.n];if(a&&+a.sub===+r.subAt)return m[1].toUpperCase()}catch(e){}}return (window.BQS&&(BQS.byNT(r.n,r.title)||BQS.byN(r.n)))||null}
 function viewSB(r){const known=r.subject||sbSubject(r),txt=v=>`<p style="white-space:pre-wrap">${esc(v)}</p>`;
  const fb=Object.entries(r.feedback||{}).filter(x=>x[1]).map(([k,v])=>`<h3>Part (${esc(k)})${r.marks&&r.marks[k]!=null?' · '+esc(r.marks[k])+' marks':''}</h3>${txt(v)}`).join('');
- const pickSub=known?'':`<p>These marks were released before the subject was recorded. Choose the subject to open it.</p><select id="sbs" aria-label="Subject" style="width:100%;padding:9px;border-radius:8px"><option value="">Choose subject</option>${PRACT.map(c=>`<option value="${c}">${esc(subName(c))}</option>`).join('')}</select>`;
- const o=mkModal(`<h2>Section B marks · Question ${esc(r.n)}</h2>${known?`<p><b>Subject:</b> ${esc(subName(known))}</p>`:''}<p class="mkbig">${esc(r.score)} marks</p>${r.releasedAt?`<p>Released: ${esc(fdt(r.releasedAt))}</p>`:''}${r.overall?`<h3>Tutor comment</h3>${txt(r.overall)}`:''}${fb||(r.overall?'':'<p>Your tutor did not add written comments.</p>')}${pickSub}<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button type="button" class="mkb pri" id="sbo">${known?'Go to '+esc(known)+' marks':'Go to marks'}</button><button type="button" class="mkb" id="sbx">Close</button></div>`);
+ const pickSub='';
+ const o=mkModal(`<h2>${known?esc(subFull(known))+' · ':''}Section B marks · Question ${esc(r.n)}</h2><p class="mkbig">${esc(r.score)} marks</p>${r.releasedAt?`<p>Released: ${esc(fdt(r.releasedAt))}</p>`:''}${r.overall?`<h3>Tutor comment</h3>${txt(r.overall)}`:''}${fb||(r.overall?'':'<p>Your tutor did not add written comments.</p>')}${pickSub}<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">${known?`<button type="button" class="mkb pri" id="sbo">Open ${esc(known)} marks</button>`:''}<button type="button" class="mkb" id="sbx">Close</button></div>`);
  o.querySelector('#sbx').onclick=()=>o.remove();
- o.querySelector('#sbo').onclick=()=>{const code=known||o.querySelector('#sbs').value;if(!code){o.querySelector('#sbs').focus();return}o.remove();goSubject(code);launchAA();
+ const sbo=o.querySelector('#sbo');if(sbo)sbo.onclick=()=>{const code=known;o.remove();goSubject(code);launchAA();
   const f=document.querySelector('#aaWrap iframe');f&&f.addEventListener('load',()=>setTimeout(()=>{const d=f.contentDocument,app=d&&d.getElementById('app');if(!app)return;
    const tap=(act,k,v)=>{const b=d.createElement('button');b.dataset.act=act;b.dataset[k]=v;app.appendChild(b);b.click();b.remove()};tap('sec','s','B');if(d.querySelector('[data-act=bopen][data-n="'+CSS.escape(String(r.n))+'"]'))tap('bopen','n',r.n)},1800))}}
 

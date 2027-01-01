@@ -168,7 +168,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
     <div class="wrap"><table><thead><tr><th>Student</th><th>Type</th><th>Item</th><th>Waiting since</th><th>Waiting</th><th>Status</th></tr></thead><tbody id="iB"></tbody></table></div>
     <p id="iE" class="sub"></p></div></section>
    <section id="pM" class="hide"><div class="ph"><div><h1>Section B marking</h1><p class="sub" style="margin:0">Students’ written answers arrive here. Enter marks, save, then release. The student sees nothing until you release.</p></div></div><div class="card">
-    <div class="tools"><select id="fl"><option value="todo">Needs marking</option><option value="graded">Marked, not released</option><option value="released">Released</option><option value="all">All</option></select><select id="fsub" title="Filter by subject"><option value="all">All subjects</option></select><button class="go" id="rf2">Refresh</button><button class="btn2" id="relAll">Release all marked</button></div>
+    <div class="tools"><select id="fl"><option value="todo">Needs marking</option><option value="graded">Marked, not released</option><option value="released">Released</option><option value="all">All</option></select><select id="fsub" title="Filter by subject"><option value="all">All subjects</option></select><button class="go" id="rf2">Refresh</button><button class="btn2" id="relAll">Release all marked</button><button class="btn2" id="fillSub" title="Older answers have no subject saved. This fills it in from the question.">Fill missing subjects</button></div>
     <div class="wrap"><table><thead><tr><th>Student</th><th>Subject</th><th>Question</th><th>Submitted</th><th>Marks</th><th>Status</th></tr></thead><tbody id="mb"></tbody></table></div>
     <p id="em3" class="sub"></p></div></section>
    <section id="pK" class="hide"><div class="ph"><div><h1>Timed mock exams</h1><p class="sub" style="margin:0">Upload a mock PDF for a subject and set when students may start it. Time is checked on Firebase’s server clock.</p></div></div><div class="card">
@@ -216,7 +216,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal);box-s
 </div></div>
 <div id="modal" class="modal hide"><div class="mbox" id="mbox"></div></div>
 <script src="assets/js/firebase-config.js"></script>
-<script src="assets/vendor/cloud.bundle.js?v=20270101b"></script>
+<script src="assets/vendor/cloud.bundle.js?v=20270101c"></script>
+<script src="assets/js/bsubj.js?v=20270101c"></script>
 <script src="assets/js/sheet.js?v=20261230s"></script>
 <script>
 (function(){
@@ -798,7 +799,11 @@ document.querySelectorAll('#iChips .chip').forEach(function(c){c.onclick=functio
 $('#iSub').onchange=function(){INB.sub=this.value;drawInbox()};
 $('#rfI').onclick=function(){loadInbox()};
 function reload(){load().catch(function(e){$('#em2').textContent='Could not load: '+(e.code||e.message)})}
-$('#rf').onclick=reload;$('#rf2').onclick=reload;
+$('#rf').onclick=reload;$('#fillSub').onclick=async function(){var btn=this,miss=SUBS.filter(function(x){return !x.subject}),todo=miss.map(function(x){var c=window.BQS&&BQS.byNT(x.n,x.title);return c?{id:x.id,subject:c,released:!!x.released}:null}).filter(Boolean),rest=miss.length-todo.length;
+ if(!todo.length){alert(miss.length?'Could not match '+miss.length+' older answers to a subject.':'Every answer already has a subject.');return}
+ if(!confirm('Save the subject on '+todo.length+' older Section B answers (and on their released marks)?'))return;
+ btn.disabled=true;try{var n=await CLOUD.setSubjects(todo);todo.forEach(function(it){var x=SUBS.find(function(y){return y.id===it.id});if(x)x.subject=it.subject});drawSubs();alert('Done: '+n+' updated.'+(rest?' '+rest+' could not be matched.':''))}catch(e){alert('Could not update: '+(e.code||e.message))}btn.disabled=false};
+$('#rf2').onclick=reload;
 $('#f').onsubmit=async function(e){e.preventDefault();$('#le').textContent='';try{await CLOUD.login($('#em').value.trim(),$('#pw').value,true)}catch(x){$('#le').textContent=CLOUD.nice(x)}};
 $('#out').onclick=function(){CLOUD.logout()};
 $('#sbBrand').onclick=function(e){e.preventDefault();nav('D')};
