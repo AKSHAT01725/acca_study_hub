@@ -1,8 +1,8 @@
-.draftnote{border:1px solid #f0c36d;background:#fff8e6;color:#6b4a00;border-left:4px solid #e08a00;border-radius:10px;padding:12px 14px;margin:0 0 18px;font-size:14px}
-.pend{color:#8a5a00;background:#fff3d6;border-radius:6px;padding:1px 8px;font-size:.92em}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 6px}
 .kv>div{border:1px solid #dfe7ea;border-radius:10px;padding:10px 12px;background:#fff}
 .kv b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b70;margin-bottom:3px}
 .callout{border:1px solid #cfe3e6;background:#f0fafb;border-left:4px solid #0a9aa2;border-radius:10px;padding:4px 16px;margin:0 0 14px}
 .small{font-size:13px;color:#5b6b70}
 .kv a{overflow-wrap:anywhere}
+
+.kv [hidden]{display:none}
