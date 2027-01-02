@@ -574,6 +574,10 @@ function openSub(code){
  const bar=subBar(document,code);main.appendChild(bar);bar.style.order='-1';
  bar.querySelector('select').onchange=e=>openSub(e.target.value);
  side.querySelectorAll('[data-aa]').forEach(t=>t.addEventListener('click',()=>side.querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',x===t))));
+ /* phones: study tools are cards inside the subject page, above the syllabus; wider screens: left sidebar */
+ const mq=matchMedia('(max-width: 899px)'),syl=$('#tl').previousElementSibling,before=el.querySelector('.aanote')||syl;
+ const place=()=>{if(mq.matches){if(before.isConnected)before.before(side)}else if(side.isConnected)$('#app').insertBefore(side,main)};
+ mq.onchange=place;place();
  const upd=()=>{$('#pb').style.width=pct()+'%';$('#pt').textContent=pct()+'% of topics completed'};upd();
  loadMocks(code);
  $('#bk').onclick=pick;
