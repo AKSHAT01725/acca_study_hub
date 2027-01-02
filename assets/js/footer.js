@@ -3,6 +3,9 @@
  var CONTACT_EMAIL='info.accastudyhub@gmail.com';
  var CONTACT_PAGE='contact.html';
  var yr=new Date().getFullYear();
+ /* site root, so the footer also works on pages inside folders */
+ var ROOT=((document.currentScript||{}).src||'').split('assets/js/footer.js')[0];
+ function rebase(el){if(!ROOT)return;[].forEach.call(el.querySelectorAll('a[href],img[src]'),function(x){var k=x.tagName==='A'?'href':'src',v=x.getAttribute(k);if(!/^([a-z]+:|#|\/)/i.test(v))x.setAttribute(k,ROOT+v)})}
  var I={mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'};
  var h=''
  +'<div class="in"><div class="cols">'
@@ -28,6 +31,7 @@
  +'<nav class="pol" aria-label="More policies"><a href="disclaimer.html">Disclaimer</a><a href="academic-disclaimer.html">Academic Disclaimer</a><a href="grievance-redressal.html">Grievance Redressal</a><a href="account-deletion.html">Account Deletion</a><a href="data-protection.html">Data Protection</a><a href="accessibility.html">Accessibility</a></nav>'
  +'<div class="copy"><p>&copy; '+yr+' ACCA Study Hub. All Rights Reserved.</p><p>Independently operated student learning and practice platform.</p></div></div>';
  var f=document.createElement('footer');f.id='sf';f.setAttribute('aria-label','Site footer');f.innerHTML=h;
+ rebase(f);
  document.body.appendChild(f);
  /* student-only links: shown when a login is remembered on this device (Firebase keeps it in browser storage) */
  function remembered(){try{for(var i=0;i<localStorage.length;i++)if(localStorage.key(i).indexOf('firebase:authUser:')===0)return true;for(var j=0;j<sessionStorage.length;j++)if(sessionStorage.key(j).indexOf('firebase:authUser:')===0)return true}catch(e){}return false}
@@ -36,6 +40,7 @@
  var fab=document.createElement('a');fab.id='fab';fab.className='fab';fab.href='index.html#doubt';fab.setAttribute('aria-label','Ask a Doubt');
  fab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg><span>Ask a Doubt</span>';
  fab.addEventListener('click',function(e){if(window.ashDoubt){e.preventDefault();window.ashDoubt()}});
+ if(ROOT)fab.href=ROOT+'index.html#doubt';
  document.body.appendChild(fab);
  var app=document.getElementById('app');
  function sync(){document.body.classList.toggle('ash-in',app?!app.classList.contains('hide'):remembered())}

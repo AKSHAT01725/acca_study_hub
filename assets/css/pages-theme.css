@@ -1,0 +1,20 @@
+/* Subject guide pages: same look as the main website (navy + teal, wave background, white header) */
+:root{--n:#0b2a5b;--a:#0a9aa2;--g:#08a8b0;--bg:#f8fbff;--card:#fff;--t:#0f2747;--m:#5b6b86}
+body{background:#f8fbff url(../img/waves.svg) center/cover fixed no-repeat;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{max-width:1180px}
+.bar{background:#fff url(../img/waves-head.svg) center/100% 100% no-repeat;border-bottom:1px solid #e1eaf2}
+.bar .brand img{height:44px;width:auto}.bar .brand b{display:block;font-size:20px;line-height:1.15;color:#0b2a5b}.bar .brand b i{font-style:normal;color:#08939b}
+.bar .brand small{display:block;font-size:10.5px;font-weight:400;color:#6a7a92;line-height:1.3}
+.bar a:not(.btn):not(.brand):hover{color:#067f86}
+.hero,main .hero{background:none;border:0;color:#0f2747}
+header.hero{padding:26px 0 44px}
+header.hero>.w{background:linear-gradient(115deg,#0b2a5b,#0b5c80 65%,#08939b);color:#fff;border-radius:20px;padding:30px 34px 52px;box-shadow:0 14px 30px rgba(11,42,91,.18);width:min(1140px,calc(100% - 32px));box-sizing:border-box}
+header.hero h1{color:#fff}header.hero .btn{background:#fff;color:#0b2a5b}
+.facts{margin-top:-68px;padding:0 24px;position:relative}
+.facts div,.card,details{border:1px solid #e1eaf2;border-radius:16px;box-shadow:0 10px 26px rgba(11,42,91,.06);background:#fff}
+.card{border-top:3px solid #08a8b0}
+.toc a{background:#eef9fa;border-color:#bfe4e8;color:#0b2a5b}.toc a:hover{background:#d5f1f3}
+h2{color:#0b2a5b}h2:after{background:#08a8b0}
+table th{background:#eef9fa;color:#0b2a5b}
+#sf{margin-top:56px}
+@media(max-width:600px){header.hero>.w{padding:22px 18px 44px}.facts{padding:0 8px}.bar .brand small{display:none}}
