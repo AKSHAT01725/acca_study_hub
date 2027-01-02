@@ -106,9 +106,13 @@ function launchAA(){
  const subject=String(CUR||'AA').toLowerCase();
  const f=document.createElement('iframe');
  f.title=subject.toUpperCase()+' Exam Practice';
- f.src='practice/'+subject+'.html?v=20270101e&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
+ f.src='practice/'+subject+'.html?v=20270102f&uid='+encodeURIComponent(U)+'&name='+encodeURIComponent(NAME);
  const w=$('#aaWrap');w.innerHTML='';w.appendChild(f);
  f.addEventListener('load',()=>{
+  /* subject bar at the top of the practice screen */
+  try{const doc=f.contentDocument,app=doc.getElementById('app'),b=subBar(doc,subject.toUpperCase());app.parentNode.insertBefore(b,app);
+   b.style.cssText='max-width:1148px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box';
+   b.querySelector('select').onchange=e=>{const c=e.target.value;closeAA();openSub(c);if(PRACT.includes(c))launchAA()}}catch(e){}
   if(subject==='aa'){
    try{CLOUD.watch(f.contentDocument)}catch(e){}
    setTimeout(pullGrades,1500);
@@ -552,7 +556,9 @@ new ResizeObserver(()=>{const h=document.querySelector('.top').offsetHeight;if(h
 /* subject bar shown while a subject is open (dashboard and exam practice) */
 function subBar(doc,code){
  const d=doc.createElement('div');d.className='subbar';
- d.innerHTML='<span aria-hidden="true">📖</span><select aria-label="Change subject">'+S.map(x=>`<option value="${x.c}"${x.c===code?' selected':''}>For Exams from ${x.c==='TX'||x.c==='ATX'?'June 2026 to March 2027, and June 2027':'September 2026 to June 2027'} - (${x.c}) ${x.n}</option>`).join('')+'</select>';
+ const when=c=>'For exams from '+(c==='TX'||c==='ATX'?'June 2026 to March 2027, and June 2027':'September 2026 to June 2027');
+ const cur=S.find(x=>x.c===code)||{c:code,n:''};
+ d.innerHTML=`<span aria-hidden="true">📖</span><span class="sbt" aria-hidden="true"><b>(${cur.c}) ${cur.n}</b><small>${when(cur.c)}</small></span><i class="sbv" aria-hidden="true">▾</i><select aria-label="Change subject">`+S.map(x=>`<option value="${x.c}"${x.c===code?' selected':''}>${when(x.c)} - (${x.c}) ${x.n}</option>`).join('')+'</select>';
  return d}
 
 function openSub(code){
