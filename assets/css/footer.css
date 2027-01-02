@@ -99,3 +99,8 @@ body.ash-in #top{bottom:92px}
 @media(max-width:900px){#sf .cols{grid-template-columns:1fr 1fr;gap:28px 22px}}
 @media(max-width:480px){#sf{padding:0 16px 16px}#sf:before{margin:0 -16px 28px}#sf .copy{flex-direction:column;text-align:center;align-items:center}#sf .note{flex-direction:column}}
 body.ash-in #sf .copy{padding-right:200px}@media(max-width:820px){body.ash-in #sf .copy{padding-right:0;padding-bottom:64px}}
+
+/* v3: extra policy links */
+#sf .pol{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
+#sf .pol a{color:#b9c9de;font-size:13px;text-decoration:none}
+#sf .pol a:hover,#sf .pol a:focus-visible{color:#5fd6dc;text-decoration:underline}
