@@ -18,7 +18,7 @@
  +'<nav aria-label="Student resources"><h2>Student resources</h2><ul>'
  +'<li class="stu"><a href="index.html#grp-0">Applied Knowledge</a></li><li class="stu"><a href="index.html#grp-1">Applied Skills</a></li><li class="stu"><a href="index.html#grp-2">Strategic Professional</a></li>'
  +'<li class="stu"><a href="index.html#study">Study &amp; Practice</a></li><li class="stu"><a href="index.html#progress">Learning Progress</a></li>'
- +'<li><a href="faq.html">Frequently Asked Questions</a></li></ul></nav>'
+ +'<li><a href="acca-subjects/">ACCA Subject Guides</a></li><li><a href="acca-exam-structure/">ACCA Exam Structure</a></li><li><a href="acca-study-plan/">ACCA Study Plan</a></li><li><a href="acca-exam-tips/">ACCA Exam Tips</a></li><li><a href="acca-2027-changes/">ACCA 2027 Changes</a></li><li><a href="faq.html">Frequently Asked Questions</a></li></ul></nav>'
  +'<nav aria-label="Legal and policies"><h2>Legal &amp; policies</h2><ul>'
  +'<li><a href="independence-disclaimer.html">Independence Disclaimer</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="privacy.html">Privacy Policy</a></li>'
  +'<li><a href="refund-policy.html">Refund Policy</a></li><li><a href="cancellation-policy.html">Cancellation Policy</a></li>'
